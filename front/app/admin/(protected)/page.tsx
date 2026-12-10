@@ -7,6 +7,7 @@ import StatusBadge from '@/components/admin/StatusBadge'
 import ReservasChart from '@/components/admin/ReservasChart'
 import Link from 'next/link'
 import { formatPrecio } from '@/lib/format'
+import { formatFechaReserva } from '@/lib/admin/fecha-reserva'
 import { cuentaEnCifras, cuentaEnIngresos, esDePrueba, requiereRevision } from '@/lib/admin/pagos'
 
 export default function AdminOverviewPage() {
@@ -115,7 +116,7 @@ export default function AdminOverviewPage() {
             <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--admin-border-row)' }}>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700 }}>{r.nombre}</div>
-                <div style={{ fontSize: 12, color: 'var(--admin-text-muted)' }}>{new Date(r.fecha).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })}</div>
+                <div style={{ fontSize: 12, color: 'var(--admin-text-muted)' }}>{formatFechaReserva(r.fecha, { day: '2-digit', month: 'short' })}</div>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end' }}>
                 <StatusBadge estado={r.estado} />

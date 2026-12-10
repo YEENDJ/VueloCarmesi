@@ -10,6 +10,7 @@ import { useAvisar, Cargando } from './Avisos'
 import { BloqueosEstado } from './BloqueosEstado'
 import { esDePrueba, tienePagoAprobado } from '@/lib/admin/pagos'
 import { formatPrecio } from '@/lib/format'
+import { formatFechaReserva } from '@/lib/admin/fecha-reserva'
 import { opcionesEstado, contextoReserva, estadoVisible, estaRealizada } from '@/lib/admin/transiciones'
 import { codigoCorto } from '@/lib/admin/codigo'
 
@@ -97,7 +98,7 @@ export default function ReservaDrawer({
         <div className="admin-drawer-body">
           {reserva.estado === 'requiere_revision' && <AvisoRevision tipo="reserva" />}
           <Field label="Experiencia">{experienciaNombre}</Field>
-          <Field label="Fecha">{new Date(reserva.fecha).toLocaleDateString('es-CO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</Field>
+          <Field label="Fecha">{formatFechaReserva(reserva.fecha, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</Field>
           <Field label="Personas">{reserva.cantidadPersonas}</Field>
           <div style={{ height: 1, background: 'var(--admin-border)', margin: '16px 0' }} />
           <Field label="Teléfono">{reserva.telefono}</Field>
@@ -132,7 +133,7 @@ export default function ReservaDrawer({
           // Ya pasó: no hay nada que hacerle, y cancelarla sería un error.
           <div className="admin-drawer-footer">
             <p role="note" style={{ margin: 0, fontSize: 13, color: 'var(--admin-text-muted)' }}>
-              Ya se realizó el {new Date(reserva.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', timeZone: 'UTC' })}: no se puede cancelar ni cambiar.
+              Ya se realizó el {formatFechaReserva(reserva.fecha, { day: 'numeric', month: 'long' })}: no se puede cancelar ni cambiar.
             </p>
           </div>
         ) : (confirmar || cancelar) && (
