@@ -32,7 +32,8 @@ const EQUIPO: Miembro[] = [
     foto: '/images/personas/jonathan-rincon-cacao.jpg', foco: 'center 30%', parrafos: 3 },
   { nombre: 'Daniel Ramírez', clave: 'daniel', cargo: 'guiaAves',
     foto: '/images/personas/daniel-ramirez-aves.jpg', foco: 'center 0%', parrafos: 3 },
-  { nombre: 'Gabriela Romero', clave: 'gabriela', cargo: 'guiaInterprete', parrafos: 2 },
+  { nombre: 'Gabriela Romero', clave: 'gabriela', cargo: 'guiaInterprete',
+    foto: '/images/personas/gabriela-romero.jpg', foco: 'center 0%', parrafos: 2 },
 ]
 
 const GAP = 24

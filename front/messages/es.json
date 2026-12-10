@@ -596,15 +596,15 @@
       "si3": "Refrigerio tradicional o desayuno, según el plan",
       "si4": "Binoculares, en las jornadas con avistamiento",
       "si5": "Acceso a baños, zona de comida y botiquín",
-      "noTitulo": "No incluye, en ningún plan",
+      "noTitulo": "No incluye",
       "no1": "Transporte hasta la finca y peajes",
-      "no2": "Almuerzo",
+      "no2": "Almuerzo, salvo en el plan Cafetalero por un día + Experiencia cacaotera",
       "no3": "Alojamiento: todos los planes son de un día, sin pernocte",
       "no4": "Gastos personales y compras en la finca",
       "no5": "Servicios médicos no cubiertos por la póliza de asistencia",
       "extrasTitulo": "Se puede sumar",
       "extra1": "Chocoterapia y refrigerio, también como servicio suelto",
-      "extra2": "Almuerzo de campo, se cotiza según el grupo",
+      "extra2": "Almuerzo de campo en los demás planes, se cotiza según el grupo",
       "extra3": "Productos de la finca: chocolate de mesa y derivados"
     },
     "logistica": {
@@ -690,7 +690,7 @@
       "p6": "¿Con cuánta anticipación hay que reservar?",
       "r6": "La reserva se confirma con el comprobante de pago y una anticipación mínima. Para grupos grandes conviene avisar con más tiempo, porque las fechas exclusivas se agendan por orden de confirmación.",
       "p7": "¿Hay opción de almuerzo?",
-      "r7": "Sí, como servicio adicional. El almuerzo de campo no está incluido en ningún plan y se cotiza según el tamaño del grupo.",
+      "r7": "Sí. El plan Cafetalero por un día + Experiencia cacaotera incluye almuerzo. En los demás planes el almuerzo de campo es un servicio adicional y se cotiza según el tamaño del grupo.",
       "p8": "¿Se puede combinar avistamiento de aves con la experiencia del cacao?",
       "r8": "Sí, es el plan de jornada completa: el avistamiento arranca al amanecer y la experiencia cacaotera va en la mañana, con desayuno y refrigerio en la misma jornada.",
       "p9": "¿Se necesita ser experto en aves para ir al plan de observación de aves?",
@@ -1326,7 +1326,7 @@
       "b3": "Sabe que contar aves es otra forma de cuidar el campo."
     },
     "gabriela": {
-      "alt": "",
+      "alt": "Gabriela Romero con sombrero rojo y la camisa de Vuelo Carmesí, frente a un mural",
       "b1": "Guía profesional de turismo, responsable de la experiencia de cata de chocolate y apoyo en las guianzas por el cultivo de cacao y las actividades de observación de aves.",
       "b2": "Su experiencia como guía bilingüe fortalece la atención y el acompañamiento de turistas extranjeros, creando experiencias auténticas que conectan a los visitantes con la naturaleza, la cultura del cacao y la vida campesina, promoviendo un turismo responsable y sostenible."
     },
