@@ -11,6 +11,7 @@ import {
 } from "@/lib/schemas/contacto";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Captcha, { useCaptcha } from "@/components/ui/Captcha";
 import AvisoDatos from "@/components/ui/AvisoDatos";
 import IconoWhatsapp from "@/components/ui/IconoWhatsapp";
 import {
@@ -58,9 +59,10 @@ export default function ContactoContenido() {
   const t = useTranslations("contacto");
   const tw = useTranslations("whatsapp");
 
-  const [estado, setEstado] = useState<"idle" | "loading" | "ok" | "error">(
-    "idle",
-  );
+  const [estado, setEstado] = useState<
+    "idle" | "loading" | "ok" | "error" | "captcha"
+  >("idle");
+  const captcha = useCaptcha("contacto");
   // Lo que responde el backend al guardar: con eso se arma el radicado, que la
   // Ley 2439 de 2024 pide para darle seguimiento a un reclamo.
   const [recibido, setRecibido] = useState<{ id: string; createdAt: string } | null>(null);
@@ -155,10 +157,18 @@ export default function ContactoContenido() {
     try {
       const res = await fetch(`${API}/contacto`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(await captcha.cabecera()),
+        },
         // El teléfono vacío no se manda: el DTO lo valida solo si viene.
         body: JSON.stringify({ ...data, telefono: data.telefono || undefined }),
       });
+      // 403: el captcha no se pudo comprobar.
+      if (res.status === 403) {
+        setEstado("captcha");
+        return;
+      }
       if (!res.ok) throw new Error();
       // Si el cuerpo no llega completo el mensaje igual quedó guardado: se
       // agradece sin radicado en vez de mostrar un error que no es cierto.
@@ -314,7 +324,8 @@ export default function ContactoContenido() {
                   {...register("website")}
                 />
               </div>
-              {estado === "error" && (
+              <Captcha {...captcha.props} />
+              {(estado === "error" || estado === "captcha") && (
                 <p
                   role="alert"
                   style={{
@@ -323,7 +334,9 @@ export default function ContactoContenido() {
                     margin: 0,
                   }}
                 >
-                  {t("error", { email: CONTACTO.email })}
+                  {estado === "captcha"
+                    ? t("errorCaptcha")
+                    : t("error", { email: CONTACTO.email })}
                 </p>
               )}
               <Button type="submit" disabled={estado === "loading"}>

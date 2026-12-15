@@ -9,6 +9,7 @@ import { Users } from 'lucide-react'
 import { Link, useRouter } from '@/lib/i18n/navigation'
 import AvisoDatos from '@/components/ui/AvisoDatos'
 import { Campo } from '@/components/ui/Input'
+import Captcha, { useCaptcha } from '@/components/ui/Captcha'
 import { usePersonasReserva } from '@/components/booking/ResumenReserva'
 import { reservaSchema, MAX_NOTAS, type ReservaFormValues } from '@/lib/schemas/reserva'
 import { fechaMinima, fechaMaximaReserva } from '@/lib/schemas/comunes'
@@ -33,6 +34,7 @@ export default function ReservaForm({
   const idioma = useLocale()
 
   const router = useRouter()
+  const captcha = useCaptcha('reserva')
   const [error, setError] = useState('')
   // La reserva ya creada cuyo pago no se pudo abrir: al volver a pulsar se
   // reintenta solo el pago, sin crear otra reserva.
@@ -109,7 +111,7 @@ export default function ReservaForm({
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/reservas`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await captcha.cabecera()) },
         // Las notas vacías no se mandan: son opcionales en el DTO.
         body: JSON.stringify({
           ...data,
@@ -117,6 +119,11 @@ export default function ReservaForm({
           experienciaId: experiencia.id,
         }),
       })
+      // 403: el captcha no se pudo comprobar.
+      if (res.status === 403) {
+        setError(t('campos.errorCaptcha'))
+        return
+      }
       if (!res.ok) throw new Error(`POST /reservas respondió ${res.status}`)
       const reserva = await res.json()
       // Para «Ver mi reserva» en la confirmación y en el resultado del pago.
@@ -254,6 +261,8 @@ export default function ReservaForm({
         <label htmlFor="website">Website</label>
         <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
+
+      <Captcha {...captcha.props} />
 
       {/* Error */}
       {error && (
