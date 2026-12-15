@@ -53,9 +53,24 @@ con los scripts de [`scripts/bd/`](../scripts/bd/):
    del backend viaja hasta la base: una región lejana suma ese viaje a todas.
    (Neon está en `us-east-1`, al otro lado del país.)
 2. Guardar la contraseña de la base en el gestor de contraseñas.
-3. **Desactivar la Data API**: *Project Settings → Data API → Enable Data API:
-   off*. Si queda encendida, las tablas que crea Prisma (sin RLS) quedan
-   expuestas por la API REST de Supabase a quien tenga la *anon key*.
+3. **Desactivar la Data API**: *Integrations → Data API → Overview → Enable
+   Data API: off*. En la pestaña *Settings* debe decir «Data API is disabled».
+   Si queda encendida, las tablas que crea Prisma (sin RLS) quedan expuestas
+   por la API REST de Supabase a quien tenga la *anon key*.
+
+   Como segundo seguro, quitar los permisos que Supabase da por defecto a los
+   roles públicos (*SQL Editor*; hecho en producción el 2026-12-15). No afecta
+   al backend, que entra como `postgres`, y cubre también las tablas que Prisma
+   cree después. En un proyecto nuevo hay que repetirlo: los respaldos no
+   llevan permisos.
+   ```sql
+   REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+   REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+   ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+     REVOKE ALL ON TABLES FROM anon, authenticated;
+   ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+     REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+   ```
 4. *Connect → Connection string → **Session pooler***. Copiar esa URL, con la
    contraseña puesta. **No usar la conexión directa**: es solo IPv6 y ni Render
    ni GitHub Actions salen por IPv6.
