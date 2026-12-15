@@ -1,6 +1,6 @@
 import 'reflect-metadata'
 import { Test } from '@nestjs/testing'
-import { NotificacionesService } from './notificaciones.service'
+import { MENSAJES_CON_CORREO_AL_DIA, NotificacionesService } from './notificaciones.service'
 import { EmailService } from './email.service'
 import { TelegramService } from './telegram.service'
 import { PrismaService } from '../prisma.service'
@@ -16,6 +16,8 @@ const mockEmail = {
 const mockTelegram = { send: jest.fn().mockResolvedValue(undefined) }
 
 const mockPrisma = {
+  contacto: { count: jest.fn().mockResolvedValue(1) },
+  solicitudGrupo: { count: jest.fn().mockResolvedValue(0) },
   siteConfig: { findUnique: jest.fn().mockResolvedValue({ value: 'admin@vuelocarmesi.com' }) },
 }
 
@@ -181,6 +183,25 @@ describe('NotificacionesService.enviarNuevoContacto', () => {
     expect(mockEmail.send.mock.calls[0][1]).toContain('VC-20260924-4F7K2Q')
     expect(mockTelegram.send.mock.calls[0][0]).toContain('VC-20260924-4F7K2Q')
     expect(mockEmail.templateAlertaAdmin.mock.calls[0][0].filas).toContain('VC-20260924-4F7K2Q')
+  })
+
+  const contacto = {
+    id: 'cmabcdef4f7k2q', nombre: 'Ana', email: 'ana@example.com', mensaje: 'Hola',
+    createdAt: new Date('2026-09-24T15:32:00Z'),
+  }
+
+  it('pasado el tope del día avisa solo por Telegram, sin gastar correos', async () => {
+    mockPrisma.contacto.count.mockResolvedValueOnce(MENSAJES_CON_CORREO_AL_DIA)
+    mockPrisma.solicitudGrupo.count.mockResolvedValueOnce(1)
+    await service.enviarNuevoContacto(contacto)
+    expect(mockEmail.send).not.toHaveBeenCalled()
+    expect(mockTelegram.send.mock.calls[0][0]).toContain('No se envió acuse por correo')
+  })
+
+  it('si no se puede contar, los correos salen igual', async () => {
+    mockPrisma.contacto.count.mockRejectedValueOnce(new Error('base caída'))
+    await service.enviarNuevoContacto(contacto)
+    expect(mockEmail.send).toHaveBeenCalledTimes(2)
   })
 })
 

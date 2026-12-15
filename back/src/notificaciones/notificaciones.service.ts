@@ -99,6 +99,16 @@ function fechaHoraColombia(fecha: Date | string): string {
 /** El número corto que el cliente ve en pantalla y cita por WhatsApp. */
 const codigoCorto = (id: string) => `VC-${id.slice(-6).toUpperCase()}`
 
+/**
+ * Mensajes de contacto y de grupos que mandan correo, por cada 24 horas. Cada
+ * uno gasta dos, y Resend gratis da 100 al día para todo: así quedan al menos 60
+ * para pedidos, pagos y reservas aunque alguien llene los formularios. Los que
+ * pasen del tope se guardan igual y avisan por Telegram.
+ */
+export const MENSAJES_CON_CORREO_AL_DIA = 20
+
+const SIN_CORREO = '\n\n⚠️ No se envió acuse por correo: se llegó al tope del día. Respóndele tú.'
+
 /** Lo que se cobró en línea, cuando lo hubo. Sin esto, el aviso es del flujo manual. */
 export interface PagoRecibido {
   monto: number
@@ -142,6 +152,27 @@ export class NotificacionesService {
         )
       }
     })
+  }
+
+  /**
+   * Si el mensaje recién guardado todavía manda correos. Se cuenta en la base y
+   * no en memoria: Render se duerme y se reinicia, y un contador volvería a cero.
+   * Si la cuenta falla, se manda.
+   */
+  private async quedaCupoDeCorreo(): Promise<boolean> {
+    const createdAt = { gte: new Date(Date.now() - 24 * 60 * 60_000) }
+    try {
+      const [contactos, grupos] = await Promise.all([
+        this.prisma.contacto.count({ where: { createdAt } }),
+        this.prisma.solicitudGrupo.count({ where: { createdAt } }),
+      ])
+      if (contactos + grupos <= MENSAJES_CON_CORREO_AL_DIA) return true
+      this.logger.warn(`${contactos + grupos} mensajes en 24 h: se avisa solo por Telegram para no agotar el correo`)
+      return false
+    } catch (err) {
+      this.logger.error('No se pudo contar los mensajes del día', err instanceof Error ? err.stack : String(err))
+      return true
+    }
   }
 
   /** El correo al que el cliente puede escribir, el mismo que usa el acuse de confirmación. */
@@ -384,35 +415,39 @@ export class NotificacionesService {
     // seguimiento a un reclamo y con lo que el equipo lo encuentra.
     const numero = radicado(contacto.id, contacto.createdAt)
     const recibido = fechaHoraRecibido(contacto.createdAt)
+    const conCorreo = await this.quedaCupoDeCorreo()
     await this.enviarPorSeparado(`Contacto ${contacto.id}`, {
       telegram: () => this.telegram.send(
         `✉️ <b>Nuevo Contacto</b> · ${numero}\nNombre: ${escapeHtml(contacto.nombre)}\nEmail: ${escapeHtml(contacto.email)}` +
         (telefono ? `\nTeléfono: ${escapeHtml(telefono)}` : '') +
-        `\nMensaje: ${escapeHtml(contacto.mensaje)}`,
+        `\nMensaje: ${escapeHtml(contacto.mensaje)}` +
+        (conCorreo ? '' : SIN_CORREO),
       ),
-      // Escapados como en la solicitud de grupo: son texto libre de un
-      // formulario público y van dentro del HTML de los dos correos.
-      'correo al cliente': () => this.email.send(
-        contacto.email,
-        `Recibimos tu mensaje (${numero}) — Vuelo Carmesí`,
-        this.email.templateContactoRecibido({
-          nombre: escapeHtml(contacto.nombre),
-          mensaje: escapeHtml(contacto.mensaje),
-          radicado: numero,
-          recibido,
+      ...(conCorreo && {
+        // Escapados como en la solicitud de grupo: son texto libre de un
+        // formulario público y van dentro del HTML de los dos correos.
+        'correo al cliente': () => this.email.send(
+          contacto.email,
+          `Recibimos tu mensaje (${numero}) — Vuelo Carmesí`,
+          this.email.templateContactoRecibido({
+            nombre: escapeHtml(contacto.nombre),
+            mensaje: escapeHtml(contacto.mensaje),
+            radicado: numero,
+            recibido,
+          }),
+        ),
+        'correo al admin': () => this.alertarAdmin(`[Contacto] ${numero} · Mensaje de ${contacto.nombre}`, {
+          tipo: '✉️ Nuevo Mensaje de Contacto',
+          filas: [
+            filaHtml('Radicado', numero),
+            filaHtml('Recibido', recibido),
+            filaHtml('Nombre', escapeHtml(contacto.nombre)),
+            filaHtml('Email', escapeHtml(contacto.email)),
+            ...(telefono ? [filaHtml('Teléfono', escapeHtml(telefono))] : []),
+            filaHtml('Mensaje', escapeHtml(contacto.mensaje)),
+          ].join(''),
+          adminUrl: `${ADMIN_URL}/admin`,
         }),
-      ),
-      'correo al admin': () => this.alertarAdmin(`[Contacto] ${numero} · Mensaje de ${contacto.nombre}`, {
-        tipo: '✉️ Nuevo Mensaje de Contacto',
-        filas: [
-          filaHtml('Radicado', numero),
-          filaHtml('Recibido', recibido),
-          filaHtml('Nombre', escapeHtml(contacto.nombre)),
-          filaHtml('Email', escapeHtml(contacto.email)),
-          ...(telefono ? [filaHtml('Teléfono', escapeHtml(telefono))] : []),
-          filaHtml('Mensaje', escapeHtml(contacto.mensaje)),
-        ].join(''),
-        adminUrl: `${ADMIN_URL}/admin`,
       }),
     })
   }
@@ -455,6 +490,8 @@ export class NotificacionesService {
       ? `Sí${solicitud.nit ? ` · NIT ${solicitud.nit}` : ''}`
       : 'No'
 
+    const conCorreo = await this.quedaCupoDeCorreo()
+
     await this.enviarPorSeparado(`Solicitud de grupo ${solicitud.id}`, {
       telegram: () => this.telegram.send(
         `🏫 <b>Nueva solicitud de grupo</b>\n` +
@@ -465,42 +502,45 @@ export class NotificacionesService {
           `Fecha: ${fechaStr}\n` +
           `Celular: ${escapeHtml(solicitud.telefono)}\n` +
           `Email: ${escapeHtml(solicitud.email)}` +
-          (solicitud.mensaje ? `\n\n${escapeHtml(solicitud.mensaje)}` : ''),
+          (solicitud.mensaje ? `\n\n${escapeHtml(solicitud.mensaje)}` : '') +
+          (conCorreo ? '' : SIN_CORREO),
       ),
-      'correo al cliente': () => this.email.send(
-        solicitud.email,
-        `Recibimos tu solicitud de grupo — Vuelo Carmesí`,
-        this.email.templateSolicitudGrupoRecibida({
-          contacto: escapeHtml(solicitud.contacto),
-          institucion: escapeHtml(solicitud.institucion),
-          tipo: escapeHtml(solicitud.tipo),
-          personas: String(solicitud.personas),
-          fecha: fechaStr,
-          experiencias: escapeHtml(experienciasStr),
-          factura: escapeHtml(facturaStr),
-        }),
-      ),
-      'correo al admin': () => this.alertarAdmin(
-        `[Grupo] ${solicitud.institucion} · ${solicitud.personas} personas`,
-        {
-          tipo: '🏫 Nueva Solicitud de Grupo',
-          filas: [
-            filaHtml('Tipo', escapeHtml(solicitud.tipo)),
-            filaHtml('Institución', escapeHtml(solicitud.institucion)),
-            filaHtml('Contacto', escapeHtml(solicitud.contacto)),
-            ...(solicitud.cargo ? [filaHtml('Cargo', escapeHtml(solicitud.cargo))] : []),
-            filaHtml('Email', escapeHtml(solicitud.email)),
-            filaHtml('Teléfono', escapeHtml(solicitud.telefono)),
-            filaHtml('Personas', String(solicitud.personas)),
-            ...(solicitud.edades ? [filaHtml('Edades', escapeHtml(solicitud.edades))] : []),
-            filaHtml('Fecha tentativa', fechaStr),
-            filaHtml('Experiencias', escapeHtml(experienciasStr)),
-            filaHtml('Factura', escapeHtml(facturaStr)),
-            ...(solicitud.mensaje ? [filaHtml('Mensaje', escapeHtml(solicitud.mensaje))] : []),
-          ].join(''),
-          adminUrl: `${ADMIN_URL}/admin/grupos`,
-        },
-      ),
+      ...(conCorreo && {
+        'correo al cliente': () => this.email.send(
+          solicitud.email,
+          `Recibimos tu solicitud de grupo — Vuelo Carmesí`,
+          this.email.templateSolicitudGrupoRecibida({
+            contacto: escapeHtml(solicitud.contacto),
+            institucion: escapeHtml(solicitud.institucion),
+            tipo: escapeHtml(solicitud.tipo),
+            personas: String(solicitud.personas),
+            fecha: fechaStr,
+            experiencias: escapeHtml(experienciasStr),
+            factura: escapeHtml(facturaStr),
+          }),
+        ),
+        'correo al admin': () => this.alertarAdmin(
+          `[Grupo] ${solicitud.institucion} · ${solicitud.personas} personas`,
+          {
+            tipo: '🏫 Nueva Solicitud de Grupo',
+            filas: [
+              filaHtml('Tipo', escapeHtml(solicitud.tipo)),
+              filaHtml('Institución', escapeHtml(solicitud.institucion)),
+              filaHtml('Contacto', escapeHtml(solicitud.contacto)),
+              ...(solicitud.cargo ? [filaHtml('Cargo', escapeHtml(solicitud.cargo))] : []),
+              filaHtml('Email', escapeHtml(solicitud.email)),
+              filaHtml('Teléfono', escapeHtml(solicitud.telefono)),
+              filaHtml('Personas', String(solicitud.personas)),
+              ...(solicitud.edades ? [filaHtml('Edades', escapeHtml(solicitud.edades))] : []),
+              filaHtml('Fecha tentativa', fechaStr),
+              filaHtml('Experiencias', escapeHtml(experienciasStr)),
+              filaHtml('Factura', escapeHtml(facturaStr)),
+              ...(solicitud.mensaje ? [filaHtml('Mensaje', escapeHtml(solicitud.mensaje))] : []),
+            ].join(''),
+            adminUrl: `${ADMIN_URL}/admin/grupos`,
+          },
+        ),
+      }),
     })
   }
 
