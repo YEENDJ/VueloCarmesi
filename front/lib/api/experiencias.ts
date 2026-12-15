@@ -1,5 +1,6 @@
 import type { Experiencia } from '@/lib/types'
 import { CABECERA_FRONT } from './clave-front'
+import { conRespaldo } from './respaldo'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 const CACHE: RequestInit = { headers: CABECERA_FRONT, next: { revalidate: 60, tags: ['experiencias'] } }
@@ -73,28 +74,28 @@ export const MOCK_EXPERIENCIAS: Experiencia[] = [
   },
 ]
 
-export async function getExperiencias(idioma = 'es'): Promise<Experiencia[]> {
-  try {
+/** `null` si no se pudo cargar: el listado lo distingue de «no hay experiencias». */
+export async function cargarExperiencias(idioma = 'es'): Promise<Experiencia[] | null> {
+  const experiencias = await conRespaldo<Experiencia[]>(`experiencias:${idioma}`, async () => {
     const res = await fetch(conIdioma(`${BASE}/experiencias`, idioma), CACHE)
     if (!res.ok) throw new Error(`GET /experiencias respondió ${res.status}`)
     return res.json()
-  } catch (err) {
-    if (USAR_MOCKS) return MOCK_EXPERIENCIAS
-    console.error('[experiencias] no se pudo cargar el catálogo:', err)
-    return []
-  }
+  })
+  return experiencias ?? (USAR_MOCKS ? MOCK_EXPERIENCIAS : null)
+}
+
+/** Para donde la lista es un complemento y, sin ella, la sección no se muestra. */
+export async function getExperiencias(idioma = 'es'): Promise<Experiencia[]> {
+  return (await cargarExperiencias(idioma)) ?? []
 }
 
 export async function getExperienciasDestacadas(idioma = 'es'): Promise<Experiencia[]> {
-  try {
+  const destacadas = await conRespaldo<Experiencia[]>(`destacadas:${idioma}`, async () => {
     const res = await fetch(conIdioma(`${BASE}/experiencias?destacadas=true`, idioma), CACHE)
     if (!res.ok) throw new Error(`GET /experiencias?destacadas respondió ${res.status}`)
     return res.json()
-  } catch (err) {
-    if (USAR_MOCKS) return MOCK_EXPERIENCIAS.filter(e => e.destacada)
-    console.error('[experiencias] no se pudieron cargar las destacadas:', err)
-    return []
-  }
+  })
+  return destacadas ?? (USAR_MOCKS ? MOCK_EXPERIENCIAS.filter(e => e.destacada) : [])
 }
 
 export async function getExperienciaBySlug(

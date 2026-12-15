@@ -256,6 +256,11 @@ cada paquete lista cuáles hacen falta.
 > el `AdminGuard`, que exige `ADMIN_API_KEY`, no que la URL sea difícil de
 > encontrar. El CORS no protege nada aquí: solo lo respetan los navegadores.
 
+### Si algo se cae
+
+Qué ve el cliente, quién avisa y cómo se configura el monitoreo:
+[`docs/monitoreo.md`](docs/monitoreo.md).
+
 ### Cachés al desplegar
 
 Un cambio correcto puede tardar en verse, y no es un fallo:

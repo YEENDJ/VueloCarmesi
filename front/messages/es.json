@@ -41,6 +41,14 @@
     "volver": "Volver al inicio",
     "metaTitulo": "Página no encontrada"
   },
+  "falla": {
+    "titulo": "No pudimos cargar esta página",
+    "catalogoTitulo": "No pudimos cargar el catálogo",
+    "texto": "Es una falla nuestra y suele durar poco. Vuelve a intentarlo en un minuto o escríbenos por WhatsApp.",
+    "reintentar": "Volver a intentar",
+    "cargando": "Cargando…",
+    "whatsapp": "Escribir por WhatsApp"
+  },
   "experiencias": {
     "tituloListado": "Experiencias de cacao y aves en Cubarral, Meta",
     "metaDescripcion": "Pasadías de cacao, avistamiento de aves y visitas de grupo en la finca Vuelo Carmesí, en Cubarral (Meta). Duración, cupos y precio de cada experiencia."

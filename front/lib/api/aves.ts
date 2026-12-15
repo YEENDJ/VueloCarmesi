@@ -1,5 +1,6 @@
 import type { Ave } from '@/lib/types'
 import { CABECERA_FRONT } from './clave-front'
+import { conRespaldo } from './respaldo'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 const CACHE: RequestInit = { headers: CABECERA_FRONT, next: { revalidate: 60, tags: ['aves'] } }
@@ -25,13 +26,10 @@ export const MOCK_AVES: Ave[] = [
 
 /** Ya ordenadas: residentes primero y cada grupo por `orden`. */
 export async function getAves(idioma = 'es'): Promise<Ave[]> {
-  try {
+  const aves = await conRespaldo<Ave[]>(`aves:${idioma}`, async () => {
     const res = await fetch(`${BASE}/aves?idioma=${idioma}`, CACHE)
     if (!res.ok) throw new Error(`GET /aves respondió ${res.status}`)
     return res.json()
-  } catch (err) {
-    if (USAR_MOCKS) return MOCK_AVES
-    console.error('[aves] no se pudo cargar la lista:', err)
-    return []
-  }
+  })
+  return aves ?? (USAR_MOCKS ? MOCK_AVES : [])
 }

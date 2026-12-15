@@ -1,4 +1,5 @@
 import { CABECERA_FRONT } from './clave-front'
+import { conRespaldo } from './respaldo'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 
@@ -10,12 +11,11 @@ const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
  * lleva parámetro: así la URL de caché queda idéntica a la de antes del i18n.
  */
 export async function getSiteConfig(idioma = 'es'): Promise<Record<string, string>> {
-  try {
+  const config = await conRespaldo<Record<string, string>>(`site-config:${idioma}`, async () => {
     const url = idioma === 'es' ? `${BASE}/site-config` : `${BASE}/site-config?idioma=${idioma}`
     const res = await fetch(url, { headers: CABECERA_FRONT, next: { revalidate: 300, tags: ['site-config'] } })
-    if (!res.ok) throw new Error()
+    if (!res.ok) throw new Error(`GET /site-config respondió ${res.status}`)
     return res.json()
-  } catch {
-    return {}
-  }
+  })
+  return config ?? {}
 }

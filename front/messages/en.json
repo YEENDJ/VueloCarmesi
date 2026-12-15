@@ -41,6 +41,14 @@
     "volver": "Back to home",
     "metaTitulo": "Page not found"
   },
+  "falla": {
+    "titulo": "We couldn’t load this page",
+    "catalogoTitulo": "We couldn’t load the catalog",
+    "texto": "The problem is on our side and is usually brief. Try again in a minute or message us on WhatsApp.",
+    "reintentar": "Try again",
+    "cargando": "Loading…",
+    "whatsapp": "Message us on WhatsApp"
+  },
   "experiencias": {
     "tituloListado": "Cacao and bird tours in Cubarral, Colombia",
     "metaDescripcion": "Cacao tours, birdwatching and group visits at the Vuelo Carmesí farm in Cubarral, Meta. Duration, group size and price in Colombian pesos for each one."
