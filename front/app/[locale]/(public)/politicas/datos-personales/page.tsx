@@ -45,7 +45,7 @@ export async function generateMetadata({
  * El contenido no se inventó: se levantó de lo que los formularios realmente
  * piden —ver los campos en `prisma/schema.prisma` y en `lib/schemas/`— y de
  * dónde terminan esos datos —Vercel, Render, Supabase, las copias de respaldo
- * en Neon y Backblaze, el correo de Google, Telegram y Wompi, según el README de la
+ * en Neon y Backblaze, Resend, Telegram, Wompi y Cloudflare, según el README de la
  * raíz y docs/base-de-datos.md—. Si cambia un formulario o cambia un
  * proveedor, este texto queda desactualizado y hay que tocarlo: una política
  * que enumera datos que ya no se piden es tan incumplidora como no tenerla.
@@ -60,7 +60,7 @@ export async function generateMetadata({
  * proyecto. Si el negocio cambia de número, esta página cambia sola.
  *
  * La razón social y el NIT del responsable salen de `IDENTIDAD_LEGAL`, en
- * lib/contacto.ts. Mientras esté en null no se pintan.
+ * lib/contacto.ts.
  *
  * PENDIENTE: no está resuelto si le aplica el
  * registro de bases de datos ante la SIC (RNBD): depende del tamaño de sus
@@ -135,7 +135,7 @@ const SECCIONES: Seccion[] = [
     titulo: 'conservacionTitulo',
     indice: 'conservacion',
     Icono: Server,
-    parrafos: ['cs1', 'cs2', 'csPago', 'cs3', 'cs4'],
+    parrafos: ['cs1', 'cs2', 'csPago', 'csCaptcha', 'cs3', 'cs4'],
   },
   {
     id: 'menores',
