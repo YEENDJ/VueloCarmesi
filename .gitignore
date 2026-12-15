@@ -158,3 +158,8 @@ assets/originales/
 
 # Entregables de la skill auditoria-seo: informe para el usuario, no cambio del proyecto.
 auditoria-seo/
+
+# Datos del negocio: exportaciones de Search Console y documentos para el cliente.
+# El repo es público.
+/gsc/
+/docs/entregables/
