@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import MigaSuperior from '@/components/layout/MigaSuperior'
+import IdentidadLegal from '@/components/politicas/IdentidadLegal'
 
 export async function generateMetadata({
   params,
@@ -44,7 +45,7 @@ export async function generateMetadata({
  * El contenido no se inventó: se levantó de lo que los formularios realmente
  * piden —ver los campos en `prisma/schema.prisma` y en `lib/schemas/`— y de
  * dónde terminan esos datos —Vercel, Render, Supabase, las copias de respaldo
- * en Neon y Backblaze, el correo de Google y Telegram, según el README de la
+ * en Neon y Backblaze, el correo de Google, Telegram y Wompi, según el README de la
  * raíz y docs/base-de-datos.md—. Si cambia un formulario o cambia un
  * proveedor, este texto queda desactualizado y hay que tocarlo: una política
  * que enumera datos que ya no se piden es tan incumplidora como no tenerla.
@@ -58,10 +59,10 @@ export async function generateMetadata({
  * catálogo: se interpolan desde `lib/contacto.ts`, que es la fuente única del
  * proyecto. Si el negocio cambia de número, esta página cambia sola.
  *
- * PENDIENTE: la ley pide identificar al responsable del tratamiento con su
- * razón social y su NIT, y aquí solo tenemos el nombre comercial, la dirección
- * y los canales. Hay que pedirle al negocio los datos del registro mercantil y
- * sumarlos al recuadro de arriba. Tampoco está resuelto si le aplica el
+ * La razón social y el NIT del responsable salen de `IDENTIDAD_LEGAL`, en
+ * lib/contacto.ts. Mientras esté en null no se pintan.
+ *
+ * PENDIENTE: no está resuelto si le aplica el
  * registro de bases de datos ante la SIC (RNBD): depende del tamaño de sus
  * activos y hay que verificarlo, no suponerlo.
  */
@@ -96,7 +97,7 @@ const SECCIONES: Seccion[] = [
     titulo: 'datosTitulo',
     indice: 'datos',
     Icono: Database,
-    vinetas: ['d1', 'd2', 'd3', 'd4'],
+    vinetas: ['d1', 'd2', 'd3', 'd4', 'd5'],
     nota: { etiqueta: 'datosEtiqueta', texto: 'datosNota' },
   },
   {
@@ -134,7 +135,7 @@ const SECCIONES: Seccion[] = [
     titulo: 'conservacionTitulo',
     indice: 'conservacion',
     Icono: Server,
-    parrafos: ['cs1', 'cs2', 'cs3', 'cs4'],
+    parrafos: ['cs1', 'cs2', 'csPago', 'cs3', 'cs4'],
   },
   {
     id: 'menores',
@@ -206,13 +207,16 @@ export default async function PoliticaDatosPersonalesPage({
         <span className="politica-callout-icono" aria-hidden="true">
           <ScrollText size={24} strokeWidth={1.8} color="var(--color-gold)" />
         </span>
-        <p>
-          {t('responsable', {
-            direccion: CONTACTO.domicilio,
-            email: CONTACTO.email,
-            telefono: CONTACTO.telefono,
-          })}
-        </p>
+        <div className="politica-parrafos" style={{ minWidth: 0 }}>
+          <p>
+            {t('responsable', {
+              direccion: CONTACTO.domicilio,
+              email: CONTACTO.email,
+              telefono: CONTACTO.telefono,
+            })}
+          </p>
+          <IdentidadLegal />
+        </div>
       </div>
 
       <nav className="politica-indice" aria-label={tp('indiceAria')}>

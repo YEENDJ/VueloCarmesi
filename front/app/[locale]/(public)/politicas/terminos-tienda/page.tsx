@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import MigaSuperior from '@/components/layout/MigaSuperior'
+import IdentidadLegal from '@/components/politicas/IdentidadLegal'
 
 export async function generateMetadata({
   params,
@@ -41,11 +42,13 @@ export async function generateMetadata({
  * y la garantía legal. Publicarlas no las crea —ya existen—: lo que hace es
  * que el comprador sepa cómo ejercerlas y que nosotros sepamos qué responder.
  *
- * El texto describe la tienda que existe hoy, no una genérica: aquí NO se
- * cobra en línea. Confirmar el pedido crea una solicitud, y el pago y el envío
- * se acuerdan después por fuera del sitio —así lo dicen ya el checkout y la
- * ficha de producto—. De ahí que el aviso de arriba sea lo primero que se lee:
- * un comprador que cree que ya pagó reclama otra cosa muy distinta.
+ * El texto describe la tienda que existe hoy, no una genérica: se cobra en
+ * línea con Wompi al hacer el pedido, y el envío se cotiza después. De ahí que
+ * el aviso de arriba sea lo primero que se lee: un comprador que cree que el
+ * envío ya va incluido reclama al despachar. Los 30 minutos de apartado son
+ * `MINUTOS_APARTADO` en back/src/pagos/config.ts: si cambian, cambia el texto.
+ * Si algún día se apaga la pasarela (`PAGOS_PROVEEDOR` vacío), estos textos
+ * dejan de ser ciertos.
  *
  * Los tres plazos van como escala y no como párrafo por lo mismo que en la
  * política de cancelación: la pregunta real no es «qué dice la ley», es «en
@@ -65,8 +68,8 @@ export async function generateMetadata({
  * mismo, que es lo cierto—. Cuando los defina, el apartado de envío deja de
  * ser una promesa de acuerdo y pasa a ser una condición concreta.
  *
- * PENDIENTE: falta la razón social y el NIT del vendedor. El RNT 179868 y la
- * dirección sí están; los datos del registro mercantil hay que pedirlos.
+ * La razón social y el NIT del vendedor salen de `IDENTIDAD_LEGAL`, en
+ * lib/contacto.ts. Mientras esté en null no se pinta nada.
  */
 
 /** Los tres datos de la banda de resumen, en el orden en que se consultan. */
@@ -140,7 +143,7 @@ const SECCIONES: Seccion[] = [
     titulo: 'pagoTitulo',
     indice: 'pago',
     Icono: CreditCard,
-    parrafos: ['pa1', 'pa2', 'pa3'],
+    parrafos: ['pa1', 'pa2', 'paEstados', 'pa3'],
   },
   {
     id: 'envio',
@@ -219,8 +222,8 @@ export default async function PoliticaTerminosTiendaPage({
         ))}
       </div>
 
-      {/* Lo único que no puede malentenderse: confirmar no es pagar. Va antes
-          que el índice porque cambia lo que el comprador cree que tiene. */}
+      {/* Lo único que no puede malentenderse: se paga ya y el envío va aparte.
+          Va antes que el índice porque cambia lo que el comprador espera. */}
       <div className="politica-callout">
         <span className="politica-callout-icono" aria-hidden="true">
           <PackageCheck size={24} strokeWidth={1.8} color="var(--color-gold)" />
@@ -304,6 +307,7 @@ export default async function PoliticaTerminosTiendaPage({
                       })}
                     </p>
                   ))}
+                  {id === 'vendedor' && <IdentidadLegal />}
                 </div>
               )}
 
