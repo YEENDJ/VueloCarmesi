@@ -25,8 +25,11 @@ import { destinoIdioma, recordarIdioma } from '@/lib/i18n/destino-idioma'
  * Aquí el href ya viene resuelto y la cookie se actualiza al usarlo. El
  * `prefetch={false}` no se puede quitar: precargar la URL española con la cookie
  * en inglés guardaría en caché la redirección de vuelta a /en.
+ *
+ * `replace` lo pasa el navbar con el menú móvil abierto, para ocupar el paso de
+ * historial que ese menú agregó.
  */
-export default function SelectorIdioma() {
+export default function SelectorIdioma({ replace = false }: { replace?: boolean }) {
   const actual = useLocale() as Idioma
   const pathname = usePathname()
   const params = useParams()
@@ -59,6 +62,7 @@ export default function SelectorIdioma() {
   return (
     <NextLink
       href={destino}
+      replace={replace}
       prefetch={false}
       hrefLang={otro}
       // También con la rueda y el menú contextual: abrir en otra pestaña pasa

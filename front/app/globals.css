@@ -215,6 +215,12 @@ footer :focus-visible {
   list-style: none;
 }
 
+/* Con el carrito vacío CartBadge no pinta nada, pero su <li> seguía sumando un
+   hueco: el último botón terminaba 32px antes que el contenido de la página. */
+.navbar-links > li:empty {
+  display: none;
+}
+
 .navbar-link {
   position: relative;
   display: inline-block;
@@ -269,7 +275,7 @@ footer :focus-visible {
 .navbar-mobile-actions {
   display: none;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
 }
 
 .navbar-toggle {
@@ -281,10 +287,72 @@ footer :focus-visible {
   height: 44px;
   margin-right: -10px;
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   color: var(--color-cream);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease;
+}
+.navbar-toggle:active,
+.navbar-toggle[aria-expanded='true'] {
+  background-color: rgba(135, 43, 19, 0.45);
+}
+
+.navbar-barras {
+  display: grid;
+  gap: 5px;
+  width: 22px;
+}
+.navbar-barras span {
+  height: 2px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
+}
+/* 7px = los 2px de la barra más los 5px de separación: las tres se cruzan en
+   el centro. */
+.navbar-toggle[aria-expanded='true'] .navbar-barras span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.navbar-toggle[aria-expanded='true'] .navbar-barras span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.navbar-toggle[aria-expanded='true'] .navbar-barras span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Carrito con su contador */
+.cart-badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--color-cream);
+  text-decoration: none;
+}
+.cart-badge-n {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-gold);
+  color: var(--color-brown);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.navbar-mobile-actions .cart-badge {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+.navbar-mobile-actions .cart-badge-n {
+  top: 2px;
+  right: 0;
 }
 
 
@@ -349,12 +417,27 @@ footer :focus-visible {
   }
 }
 
-/* Panel desplegable — sólo existe en móvil */
-.navbar-panel {
+/* Menú desplegable — sólo existe en móvil y tablet.
+   Hoja crema bajo la barra y no carmesí sobre carmesí: ahí el dorado de la
+   página actual daba 3,3:1 y el texto pide 4,5:1. Sobre crema, el marrón da
+   7,5:1 y el carmesí 4,6:1.
+
+   Cerrado queda en display: none, no solo invisible: así sus enlaces no se
+   enfocan ni Next los precarga en cada visita. La salida se anima con
+   allow-discrete; el navegador que no lo entiende cierra de golpe. */
+.navbar-panel,
+.navbar-velo {
   display: none;
 }
 
 @media (max-width: 899px) {
+  .navbar {
+    padding-block: 10px;
+  }
+  .navbar-logo {
+    max-width: 42vw;
+  }
+
   .navbar-links {
     display: none;
   }
@@ -363,57 +446,215 @@ footer :focus-visible {
     display: flex;
   }
 
+  /* Con el menú abierto la página de atrás no se desplaza. */
+  html:has(.navbar-panel.open) {
+    overflow: hidden;
+  }
+
+  .navbar-velo {
+    position: fixed;
+    inset: 0;
+    /* Encima del botón de WhatsApp (95), debajo de la barra (100). */
+    z-index: 99;
+    background-color: rgba(43, 12, 5, 0.55);
+    opacity: 0;
+    transition: opacity 200ms ease, display 200ms allow-discrete;
+  }
+  .navbar-velo.open {
+    display: block;
+    opacity: 1;
+    animation: navbar-aparece 240ms ease;
+  }
+
   .navbar-panel {
-    display: none;
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
-    background-color: var(--color-crimson);
-    border-top: 1px solid rgba(255, 234, 202, 0.2);
-    box-shadow: 0 12px 24px rgba(135, 43, 19, 0.25);
-    padding: 8px 0 16px;
+    /* 100% es el alto de la barra. Con el celular acostado el menú no cabe y
+       se desplaza por dentro. */
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--color-cream);
+    border-radius: 0 0 20px 20px;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 200ms ease-in, display 200ms allow-discrete;
   }
   .navbar-panel.open {
     display: block;
+    clip-path: inset(0 0 0 0);
+    animation: navbar-despliega 360ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .navbar-panel ul {
+  /* El dorado no se ve sobre crema. */
+  .navbar-panel :focus-visible {
+    outline-color: var(--color-crimson);
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+
+  .navbar-panel-inner {
+    display: grid;
+    gap: 16px;
+    padding-block: 8px 20px;
+  }
+  .navbar-filas,
+  .navbar-gestiones {
     list-style: none;
+    min-width: 0;
   }
-  .navbar-panel .navbar-link {
-    display: block;
-    padding: 14px var(--contenido-margen);
-    font-size: 1.0625rem;
+
+  .navbar-fila {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    /* El texto sigue alineado con el logo; el marco de foco queda con aire. */
+    margin-inline: -10px;
+    padding-inline: 10px;
+    color: var(--color-brown);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms ease;
   }
-  /* En el panel el enlace ocupa la fila entera y un subrayado se perdería:
-     la misma pieza ::after pasa a ser una barra lateral. */
-  .navbar-panel .navbar-link::after {
-    inset: 0 auto 0 0;
-    width: 3px;
-    height: auto;
-    border-radius: 0;
-    transform: scaleY(0);
-    transform-origin: top;
+  .navbar-filas li + li {
+    border-top: 1px solid rgba(135, 43, 19, 0.16);
   }
-  .navbar-panel .navbar-link:hover,
-  .navbar-panel .navbar-link:focus-visible {
-    background-color: rgba(255, 234, 202, 0.08);
-    color: var(--color-gold);
+  /* La página actual no se distingue solo por color: lleva su barra delante. */
+  .navbar-fila[aria-current] {
+    color: var(--color-crimson);
   }
-  .navbar-panel .navbar-link:hover::after,
-  .navbar-panel .navbar-link:focus-visible::after,
-  .navbar-panel .navbar-link.activo::after {
-    transform: scaleY(1);
+  .navbar-fila[aria-current]::before {
+    content: '';
+    flex: none;
+    width: 4px;
+    height: 26px;
+    border-radius: 4px;
+    background-color: currentColor;
   }
-  /* Mismo criterio que en escritorio: la ruta actual ya viene marcada y el
-     hover la invierte en vez de repetir el dorado. */
-  .navbar-panel .navbar-link.activo {
-    background-color: rgba(255, 234, 202, 0.1);
-    color: var(--color-gold);
+
+  .navbar-apoyo {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
   }
-  .navbar-panel .navbar-link.activo:hover {
+  .navbar-gestiones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .navbar-gestion,
+  .navbar-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms ease;
+  }
+  .navbar-gestion {
+    border: 1px solid rgba(135, 43, 19, 0.7);
+    color: var(--color-brown);
+  }
+  .navbar-gestion[aria-current] {
+    border: 2px solid var(--color-crimson);
+    color: var(--color-crimson);
+  }
+  .navbar-whatsapp {
+    background-color: var(--color-crimson);
     color: var(--color-cream);
   }
+  .navbar-gestion span,
+  .navbar-whatsapp span {
+    min-width: 0;
+  }
+  .navbar-gestion svg,
+  .navbar-whatsapp svg {
+    flex: none;
+  }
+
+  .navbar-fila:active {
+    color: var(--color-crimson);
+  }
+  .navbar-gestion:active {
+    background-color: rgba(135, 43, 19, 0.1);
+  }
+  .navbar-whatsapp:active {
+    background-color: var(--color-brown);
+  }
+  /* Solo con ratón: en táctil el hover se queda pegado tras el toque. */
+  @media (hover: hover) {
+    .navbar-fila:hover {
+      color: var(--color-crimson);
+    }
+    .navbar-gestion:hover {
+      background-color: rgba(135, 43, 19, 0.1);
+    }
+    .navbar-whatsapp:hover {
+      background-color: var(--color-brown);
+    }
+  }
+}
+
+/* Tablet y celular acostado: las páginas a un lado y las gestiones al otro. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .navbar-panel-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    gap: 40px;
+  }
+  .navbar-apoyo {
+    padding-top: 12px;
+  }
+  .navbar-gestiones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A 320px el logo, el carrito, el idioma y el menú comparten 288px. */
+@media (max-width: 379px) {
+  .navbar-inner {
+    gap: 8px;
+  }
+  .navbar-mobile-actions {
+    gap: 2px;
+  }
+}
+
+@keyframes navbar-aparece {
+  from { opacity: 0; }
+}
+@keyframes navbar-despliega {
+  from { clip-path: inset(0 0 100% 0); }
+}
+@keyframes navbar-fila-entra {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Las filas entran en el orden en que se leen. Los retrasos viven aquí dentro
+   porque la regla global de reduced-motion acorta duraciones, no retrasos. */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .navbar-panel.open .navbar-filas li,
+  .navbar-panel.open .navbar-apoyo {
+    animation: navbar-fila-entra 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: 60ms;
+  }
+  .navbar-panel.open .navbar-filas li:nth-child(2) { animation-delay: 90ms; }
+  .navbar-panel.open .navbar-filas li:nth-child(3) { animation-delay: 120ms; }
+  .navbar-panel.open .navbar-filas li:nth-child(4) { animation-delay: 150ms; }
+  .navbar-panel.open .navbar-filas li:nth-child(5) { animation-delay: 180ms; }
+  .navbar-panel.open .navbar-apoyo { animation-delay: 210ms; }
 }
 
 /* ─────────────────────────────────────────────────────────
