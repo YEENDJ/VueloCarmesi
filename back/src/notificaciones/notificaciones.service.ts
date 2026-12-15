@@ -107,6 +107,12 @@ const codigoCorto = (id: string) => `VC-${id.slice(-6).toUpperCase()}`
  */
 export const MENSAJES_CON_CORREO_AL_DIA = 20
 
+/**
+ * Dónde se anota el último aviso de configuración. El doble guion bajo la deja
+ * fuera de `GET /site-config`, también en el panel (ver SiteConfigService).
+ */
+const CLAVE_ULTIMO_AVISO = '__ultimo_aviso_cobro'
+
 const SIN_CORREO = '\n\n⚠️ No se envió acuse por correo: se llegó al tope del día. Respóndele tú.'
 
 /** Lo que se cobró en línea, cuando lo hubo. Sin esto, el aviso es del flujo manual. */
@@ -301,6 +307,28 @@ export class NotificacionesService {
           filaHtml('Celular', escapeHtml(aviso.telefono)),
         ].join(''),
         adminUrl: `${ADMIN_URL}/admin/${seccion}`,
+      }),
+    })
+  }
+
+  /**
+   * El cobro en línea quedó mal configurado. Una vez al día por problema: se
+   * revisa en cada arranque, y Render gratis arranca muchas veces al día.
+   */
+  async alertarConfiguracion(problema: string): Promise<void> {
+    const key = CLAVE_ULTIMO_AVISO
+    const anterior = await this.prisma.siteConfig.findUnique({ where: { key } })
+    const [cuando, ...resto] = (anterior?.value ?? '').split('|')
+    if (resto.join('|') === problema && Date.now() - Date.parse(cuando) < 24 * 60 * 60_000) return
+
+    const value = `${new Date().toISOString()}|${problema}`
+    await this.prisma.siteConfig.upsert({ where: { key }, update: { value }, create: { key, value } })
+    await this.enviarPorSeparado('Configuración de cobros', {
+      telegram: () => this.telegram.send(`🚨 <b>Revisar los cobros</b>\n${escapeHtml(problema)}`),
+      'correo al admin': () => this.alertarAdmin('[Cobros] Revisar la configuración', {
+        tipo: '🚨 Revisar los cobros',
+        filas: filaHtml('Qué pasa', escapeHtml(problema)),
+        adminUrl: `${ADMIN_URL}/admin`,
       }),
     })
   }

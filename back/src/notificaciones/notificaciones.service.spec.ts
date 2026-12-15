@@ -374,3 +374,30 @@ describe('NotificacionesService: correos del cobro en línea', () => {
     expect(email.send.mock.calls[0][1]).toContain('#VC-XYZ789')
   })
 })
+
+describe('NotificacionesService.alertarConfiguracion', () => {
+  const telegram = { send: jest.fn().mockResolvedValue(undefined) }
+  const montar = (value?: string) => {
+    const siteConfig = {
+      findUnique: jest.fn(({ where }: { where: { key: string } }) =>
+        Promise.resolve(where.key.startsWith('__') && value ? { value } : null)),
+      upsert: jest.fn().mockResolvedValue(undefined),
+    }
+    telegram.send.mockClear()
+    return new NotificacionesService(mockEmail as any, telegram as any, { siteConfig } as any)
+  }
+  const hace = (horas: number, problema: string) =>
+    `${new Date(Date.now() - horas * 3_600_000).toISOString()}|${problema}`
+
+  it('avisa la primera vez, si cambió el problema o si pasó un día', async () => {
+    for (const anterior of [undefined, hace(1, 'otro'), hace(25, 'llaves')]) {
+      await montar(anterior).alertarConfiguracion('llaves')
+      expect(telegram.send).toHaveBeenCalledTimes(1)
+    }
+  })
+
+  it('no repite el mismo aviso en cada arranque', async () => {
+    await montar(hace(2, 'llaves')).alertarConfiguracion('llaves')
+    expect(telegram.send).not.toHaveBeenCalled()
+  })
+})

@@ -9,6 +9,13 @@ const CONFIG: ConfigWompi = {
   secretoIntegridad: 'test_integrity_secreto',
 }
 
+const PRODUCCION: ConfigWompi = {
+  llavePublica: 'pub_prod_abc',
+  llavePrivada: 'prv_prod_xyz',
+  secretoEventos: 'prod_events_secreto',
+  secretoIntegridad: 'prod_integrity_secreto',
+}
+
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
 
 function webhook(
@@ -42,8 +49,20 @@ describe('ProveedorWompi', () => {
   describe('configuración', () => {
     it('saca el modo del prefijo de las llaves', () => {
       expect(new ProveedorWompi(CONFIG).modo).toBe('prueba')
-      expect(new ProveedorWompi({ ...CONFIG, llavePublica: 'pub_prod_a', llavePrivada: 'prv_prod_b' }).modo)
-        .toBe('produccion')
+      expect(new ProveedorWompi(PRODUCCION).modo).toBe('produccion')
+    })
+
+    it('rechaza un secreto de otro ambiente: fallarían todos los cobros o todos los avisos', () => {
+      expect(() => new ProveedorWompi({ ...PRODUCCION, secretoIntegridad: CONFIG.secretoIntegridad }))
+        .toThrow(/secreto de integridad .* es de prueba/)
+      expect(() => new ProveedorWompi({ ...PRODUCCION, secretoEventos: CONFIG.secretoEventos }))
+        .toThrow(/secreto de eventos .* es de prueba/)
+      expect(() => new ProveedorWompi({ ...CONFIG, secretoEventos: PRODUCCION.secretoEventos }))
+        .toThrow(/secreto de eventos .* es de produccion/)
+    })
+
+    it('un secreto sin el formato conocido no apaga el cobro', () => {
+      expect(new ProveedorWompi({ ...PRODUCCION, secretoEventos: 'otro-formato' }).modo).toBe('produccion')
     })
 
     it('rechaza llaves de ambientes distintos', () => {

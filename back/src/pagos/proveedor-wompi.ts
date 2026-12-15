@@ -95,6 +95,18 @@ export class ProveedorWompi implements ProveedorPagos {
     if (!modoPublica || !modoPrivada) throw new Error('Las llaves de Wompi no tienen el formato pub_/prv_ esperado')
     if (modoPublica !== modoPrivada) throw new Error('La llave pública y la privada de Wompi son de ambientes distintos')
     this.modo = modoPublica
+
+    // Los secretos también traen el ambiente en el nombre. Con las llaves de
+    // producción y un secreto de prueba el backend arrancaba normal, y fallaban
+    // todos los cobros (integridad) o todos los avisos de pago (eventos).
+    for (const [nombre, secreto] of [
+      ['eventos', config.secretoEventos], ['integridad', config.secretoIntegridad],
+    ] as const) {
+      const modo = modoDeSecreto(secreto)
+      if (modo && modo !== this.modo) {
+        throw new Error(`El secreto de ${nombre} de Wompi es de ${modo} y las llaves son de ${this.modo}`)
+      }
+    }
   }
 
   crearCheckout(pago: PagoACobrar, cliente: DatosCliente | null, urlRetorno: string): Promise<Checkout> {
@@ -220,6 +232,13 @@ function aEvento(tx: TransaccionWompi, payload: unknown): EventoPago {
 function modoDeLlave(llave: string, tipo: 'pub' | 'prv'): 'prueba' | 'produccion' | null {
   if (llave.startsWith(`${tipo}_test_`)) return 'prueba'
   if (llave.startsWith(`${tipo}_prod_`)) return 'produccion'
+  return null
+}
+
+/** Null si no tiene el formato conocido: eso no basta para apagar el cobro. */
+function modoDeSecreto(secreto: string): 'prueba' | 'produccion' | null {
+  if (secreto.startsWith('test_')) return 'prueba'
+  if (secreto.startsWith('prod_')) return 'produccion'
   return null
 }
 
