@@ -1,7 +1,8 @@
 import type { Ave } from '@/lib/types'
+import { CABECERA_FRONT } from './clave-front'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
-const CACHE: RequestInit = { next: { revalidate: 60, tags: ['aves'] } }
+const CACHE: RequestInit = { headers: CABECERA_FRONT, next: { revalidate: 60, tags: ['aves'] } }
 
 /** Ver lib/api/productos.ts: los mocks solo sirven para levantar el front sin backend. */
 const USAR_MOCKS = process.env.NODE_ENV !== 'production'

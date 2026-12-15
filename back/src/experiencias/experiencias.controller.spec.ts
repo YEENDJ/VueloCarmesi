@@ -1,3 +1,5 @@
+import { ThrottlerModule } from '@nestjs/throttler'
+import { LIMITES_FORMULARIOS } from '../common/limite-formularios'
 import { Test } from '@nestjs/testing'
 import { ExperienciasController } from './experiencias.controller'
 import { ExperienciasService } from './experiencias.service'
@@ -14,6 +16,7 @@ describe('ExperienciasController', () => {
   beforeEach(async () => {
     jest.clearAllMocks()
     const module = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot(LIMITES_FORMULARIOS)],
       controllers: [ExperienciasController],
       providers: [{ provide: ExperienciasService, useValue: mockService }],
     }).compile()

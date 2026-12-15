@@ -4,7 +4,8 @@ import {
 } from '@nestjs/common'
 import type { Request } from 'express'
 import { AdminGuard } from '../common/guards/admin.guard'
-import { LimiteFormularios } from '../common/limite-formularios'
+import { CatalogoPublico } from '../common/cache-catalogo'
+import { LimiteConsultas, LimiteFormularios } from '../common/limite-formularios'
 import { CrearPagoDto, ReintentarPagoDto } from './dto/crear-pago.dto'
 import { PagosService } from './pagos.service'
 import { FirmaInvalidaError } from './proveedor'
@@ -18,7 +19,7 @@ export class PagosController {
   ) {}
 
   /** Si el sitio cobra en línea y qué porcentaje de una reserva. */
-  @Get('config')
+  @CatalogoPublico() @Get('config')
   config() {
     return this.pagos.configPublica()
   }
@@ -54,7 +55,7 @@ export class PagosController {
   }
 
   /** Lo que consulta la página de resultado. Sin datos personales. */
-  @Get('estado/:referencia')
+  @LimiteConsultas() @Get('estado/:referencia')
   estado(@Param('referencia') referencia: string) {
     return this.pagos.estadoPublico(referencia)
   }

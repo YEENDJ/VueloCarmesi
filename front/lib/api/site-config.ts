@@ -1,3 +1,5 @@
+import { CABECERA_FRONT } from './clave-front'
+
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 
 /**
@@ -10,7 +12,7 @@ const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 export async function getSiteConfig(idioma = 'es'): Promise<Record<string, string>> {
   try {
     const url = idioma === 'es' ? `${BASE}/site-config` : `${BASE}/site-config?idioma=${idioma}`
-    const res = await fetch(url, { next: { revalidate: 300, tags: ['site-config'] } })
+    const res = await fetch(url, { headers: CABECERA_FRONT, next: { revalidate: 300, tags: ['site-config'] } })
     if (!res.ok) throw new Error()
     return res.json()
   } catch {
