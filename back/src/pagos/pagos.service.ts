@@ -77,6 +77,9 @@ export class PagosService {
   /**
    * «Intentar de nuevo» desde la página de resultado, que solo conoce la
    * referencia del intento anterior (es lo que viaja en la URL de retorno).
+   *
+   * Esa referencia no prueba quién la tiene, y la URL de la pasarela puede llevar
+   * nombre, correo y teléfono: aquí va sin ellos y el cliente los escribe allá.
    */
   async reintentar(referencia: string, idioma: IdiomaRetorno = 'es', ahora = new Date()) {
     const anterior = await this.prisma.pago.findUnique({ where: { referencia } })
@@ -84,6 +87,7 @@ export class PagosService {
     return this.crearIntento(
       { pedidoId: anterior.pedidoId ?? undefined, reservaId: anterior.reservaId ?? undefined, idioma },
       ahora,
+      false,
     )
   }
 
@@ -95,6 +99,7 @@ export class PagosService {
   async crearIntento(
     dueno: { pedidoId?: string; reservaId?: string; idioma?: IdiomaRetorno },
     ahora = new Date(),
+    conDatosDelCliente = true,
   ): Promise<{ referencia: string; url: string; monto: number }> {
     const proveedor = this.proveedor
     if (!proveedor) throw new ServiceUnavailableException('El pago en línea no está disponible')
@@ -150,8 +155,10 @@ export class PagosService {
 
     try {
       const checkout = await proveedor.crearCheckout(
-        { referencia, monto, moneda: pago.moneda, descripcion },
-        { nombre: registro.nombre, email: registro.email, telefono: registro.telefono },
+        { referencia, monto, moneda: pago.moneda, descripcion, venceEn: registro.venceEn },
+        conDatosDelCliente
+          ? { nombre: registro.nombre, email: registro.email, telefono: registro.telefono }
+          : null,
         urlRetorno,
       )
       return { referencia, url: checkout.url, monto }
@@ -278,11 +285,25 @@ export class PagosService {
       this.logger.warn(`Evento para una referencia desconocida: ${evento.referencia}`)
       return
     }
-    // Otra transacción con la misma referencia: solo se acepta si es una
-    // aprobación que llega a un pago que no se cobró (caso 10). Cualquier otra
-    // cosa de una transacción ajena se ignora.
-    const reintentoAprobado = evento.estado === 'aprobado' && ['rechazado', 'expirado', 'error'].includes(pago.estado)
-    if (pago.proveedorTxId && pago.proveedorTxId !== evento.proveedorTxId && !reintentoAprobado) {
+    // Otra transacción con la misma referencia: el cliente reintentó dentro de
+    // la pasarela (caso 10). Se acepta la aprobación que llega a un pago que no
+    // se cobró. Y si el nuestro seguía en curso, también un rechazo: los eventos
+    // salen de consultar la referencia, que solo da una rechazada cuando no hay
+    // ninguna aprobada ni en curso. Ignorarlo dejaba el pedido esperando 24 h a
+    // una transacción que ya no iba a responder.
+    const otra = pago.proveedorTxId != null && pago.proveedorTxId !== evento.proveedorTxId
+    if (otra && evento.estado === 'aprobado' && pago.estado === 'aprobado') {
+      this.logger.error(`${pago.referencia}: segunda transacción aprobada, ${evento.proveedorTxId}`)
+      await this.avisar(pago.id, evento, {
+        tipo: 'alerta',
+        motivo: `Posible cobro doble: Wompi tiene otra transacción aprobada (${evento.proveedorTxId}) además de la registrada (${pago.proveedorTxId}). Revisar y reembolsar una`,
+      })
+      return
+    }
+    const reintento = pago.estado === 'pendiente'
+      ? evento.estado !== 'pendiente'
+      : evento.estado === 'aprobado' && ['rechazado', 'expirado', 'error'].includes(pago.estado)
+    if (otra && !reintento) {
       this.logger.warn(
         `${pago.referencia}: llegó la transacción ${evento.proveedorTxId}, pero el pago ya es de ${pago.proveedorTxId}. Se ignora`,
       )

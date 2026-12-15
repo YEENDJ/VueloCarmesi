@@ -97,11 +97,14 @@ export class ProveedorWompi implements ProveedorPagos {
     this.modo = modoPublica
   }
 
-  crearCheckout(pago: PagoACobrar, cliente: DatosCliente, urlRetorno: string): Promise<Checkout> {
+  crearCheckout(pago: PagoACobrar, cliente: DatosCliente | null, urlRetorno: string): Promise<Checkout> {
     if (!Number.isInteger(pago.monto) || pago.monto <= 0) {
       return Promise.reject(new Error(`Monto inválido para Wompi: ${pago.monto}`))
     }
     const centavos = pago.monto * 100
+    // ISO en UTC con milisegundos, como lo pide Wompi. Si va, entra en la firma
+    // entre la moneda y el secreto: con otro orden rechaza el checkout entero.
+    const vence = pago.venceEn?.toISOString() ?? ''
     const retorno = new URL(urlRetorno)
     retorno.searchParams.set('ref', pago.referencia)
 
@@ -111,17 +114,20 @@ export class ProveedorWompi implements ProveedorPagos {
     p.set('currency', pago.moneda)
     p.set('amount-in-cents', String(centavos))
     p.set('reference', pago.referencia)
-    p.set('signature:integrity', sha256(`${pago.referencia}${centavos}${pago.moneda}${this.config.secretoIntegridad}`))
+    p.set('signature:integrity', sha256(`${pago.referencia}${centavos}${pago.moneda}${vence}${this.config.secretoIntegridad}`))
+    if (vence) p.set('expiration-time', vence)
     // El firewall de Wompi responde 403 a todo el checkout si el retorno es
     // local. En desarrollo se omite: Wompi muestra su propio resultado y el
     // webhook actualiza el pedido igual.
     if (!esLocal(retorno)) p.set('redirect-url', retorno.toString())
-    p.set('customer-data:email', cliente.email)
-    p.set('customer-data:full-name', cliente.nombre)
-    const telefono = telefonoNacional(cliente.telefono)
-    if (telefono) {
-      p.set('customer-data:phone-number', telefono)
-      p.set('customer-data:phone-number-prefix', '+57')
+    if (cliente) {
+      p.set('customer-data:email', cliente.email)
+      p.set('customer-data:full-name', cliente.nombre)
+      const telefono = telefonoNacional(cliente.telefono)
+      if (telefono) {
+        p.set('customer-data:phone-number', telefono)
+        p.set('customer-data:phone-number-prefix', '+57')
+      }
     }
     return Promise.resolve({ url: url.toString() })
   }
@@ -162,7 +168,7 @@ export class ProveedorWompi implements ProveedorPagos {
 
   /**
    * Una referencia puede tener varias transacciones si el cliente reintenta
-   * dentro del checkout. Gana la aprobada; si no hay, la que siga en curso; si
+   * dentro del checkout. Gana la aprobada, y entre varias la última; si no hay, la que siga en curso; si
    * tampoco, la más reciente.
    */
   async consultarTransaccion(referencia: string): Promise<EventoPago | null> {
@@ -174,13 +180,15 @@ export class ProveedorWompi implements ProveedorPagos {
     if (!res.ok) throw new Error(`Wompi respondió ${res.status} al consultar ${referencia}`)
 
     const { data } = (await res.json()) as { data?: TransaccionWompi[] }
-    const txs = (data ?? []).filter(t => t.reference === referencia)
+    const txs = (data ?? [])
+      .filter(t => t.reference === referencia)
+      .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
     if (!txs.length) return null
 
     const tx =
       txs.find(t => t.status === 'APPROVED') ??
       txs.find(t => t.status === 'PENDING') ??
-      [...txs].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))[0]
+      txs[0]
     return aEvento(tx, tx)
   }
 }

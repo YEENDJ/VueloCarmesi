@@ -86,6 +86,24 @@ describe('ProveedorWompi', () => {
       expect(u.searchParams.get('customer-data:phone-number-prefix')).toBe('+57')
     })
 
+    it('con vencimiento, lo manda y lo firma entre la moneda y el secreto', async () => {
+      const venceEn = new Date('2026-12-15T20:28:50.000Z')
+      const { url } = await wompi.crearCheckout(
+        { referencia: 'VC-P-1', monto: 150000, moneda: 'COP', descripcion: 'x', venceEn }, cliente, 'https://a.co/r',
+      )
+      const p = new URL(url).searchParams
+      expect(p.get('expiration-time')).toBe('2026-12-15T20:28:50.000Z')
+      expect(p.get('signature:integrity'))
+        .toBe(sha256(`VC-P-115000000COP2026-12-15T20:28:50.000Z${CONFIG.secretoIntegridad}`))
+    })
+
+    it('sin cliente, la URL no lleva datos personales', async () => {
+      const { url } = await wompi.crearCheckout(
+        { referencia: 'VC-P-1', monto: 150000, moneda: 'COP', descripcion: 'x' }, null, 'https://a.co/r',
+      )
+      expect([...new URL(url).searchParams.keys()].filter(k => k.startsWith('customer-data'))).toEqual([])
+    })
+
     it('omite el retorno local: Wompi bloquea el checkout entero con él', async () => {
       const { url } = await wompi.crearCheckout(
         { referencia: 'VC-P-1', monto: 150000, moneda: 'COP', descripcion: 'x' },
@@ -173,6 +191,14 @@ describe('ProveedorWompi', () => {
         { ...TX, id: 'tx-2', status: 'APPROVED', created_at: '2026-10-01T10:05:00Z' },
       ])
       expect(await wompi.consultarTransaccion(TX.reference)).toMatchObject({ proveedorTxId: 'tx-2', estado: 'aprobado' })
+    })
+
+    it('con dos aprobadas toma la última, para que se note el cobro doble', async () => {
+      const { wompi } = conRespuesta([
+        { ...TX, id: 'tx-1', status: 'APPROVED', created_at: '2026-10-01T10:00:00Z' },
+        { ...TX, id: 'tx-2', status: 'APPROVED', created_at: '2026-10-01T10:05:00Z' },
+      ])
+      expect((await wompi.consultarTransaccion(TX.reference))?.proveedorTxId).toBe('tx-2')
     })
 
     it('sin aprobado ni en curso, toma el intento más reciente', async () => {

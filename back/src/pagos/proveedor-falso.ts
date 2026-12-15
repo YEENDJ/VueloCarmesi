@@ -24,7 +24,7 @@ export class ProveedorFalso implements ProveedorPagos {
   constructor(private readonly secreto = process.env.PAGOS_FALSO_SECRETO ?? '') {}
 
   /** Sin página de pago: devuelve al cliente directo a la de resultado. */
-  crearCheckout(pago: PagoACobrar, _cliente: DatosCliente, urlRetorno: string): Promise<Checkout> {
+  crearCheckout(pago: PagoACobrar, _cliente: DatosCliente | null, urlRetorno: string): Promise<Checkout> {
     const url = new URL(urlRetorno)
     url.searchParams.set('ref', pago.referencia)
     return Promise.resolve({ url: url.toString() })

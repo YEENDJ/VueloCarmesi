@@ -462,6 +462,55 @@ describe('Pagos: casos en que el pago no se completa', () => {
     expect(e.prisma.t.pedido[0].estado).toBe('pagado')
   })
 
+  it('caso 10 · el primero seguía en curso y el reintento se aprueba: cuenta de una vez', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    await e.webhook(referencia, 'pendiente', 100000, { proveedorTxId: 'tx-1' })
+    await e.webhook(referencia, 'aprobado', 100000, { proveedorTxId: 'tx-2' })
+
+    expect(e.pagoDe(referencia)).toMatchObject({ estado: 'aprobado', proveedorTxId: 'tx-2' })
+    expect(e.prisma.t.pedido[0].estado).toBe('pagado')
+    expect(e.notificaciones.enviarConfirmacionPedido).toHaveBeenCalledTimes(1)
+  })
+
+  it('caso 10 · el primero seguía en curso y el reintento se rechaza: puede volver a pagar', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    await e.webhook(referencia, 'pendiente', 100000, { proveedorTxId: 'tx-1' })
+    await e.webhook(referencia, 'rechazado', 100000, { proveedorTxId: 'tx-2' })
+
+    expect(e.pagoDe(referencia).estado).toBe('rechazado')
+    await expect(e.pagos.crearIntento({ pedidoId: 'ped1' }, new Date(T0.getTime() + 5 * MIN))).resolves.toBeDefined()
+  })
+
+  it('caso 10 · dos aprobadas con la misma referencia: avisa del cobro doble', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    await e.webhook(referencia, 'aprobado', 100000, { proveedorTxId: 'tx-1' })
+    await e.webhook(referencia, 'aprobado', 100000, { proveedorTxId: 'tx-2' })
+
+    expect(e.pagoDe(referencia).proveedorTxId).toBe('tx-1')
+    expect(e.prisma.t.pedido[0].estado).toBe('pagado')
+    expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
+      expect.objectContaining({ requiereRevision: false, motivo: expect.stringContaining('cobro doble') }),
+    )
+  })
+
+  it('el checkout vence con lo apartado, y al reintentar no lleva datos del cliente', async () => {
+    const e = montar()
+    const p = e.pedido()
+    const crear = jest.spyOn(e.proveedor, 'crearCheckout')
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    expect(crear.mock.calls[0][0].venceEn).toEqual(p.venceEn)
+    expect(crear.mock.calls[0][1]).toMatchObject({ email: 'ana@x.co' })
+
+    await e.pagos.reintentar(referencia, 'es', T0)
+    expect(crear.mock.calls[1][1]).toBeNull()
+  })
+
   it('caso 10 · una transacción ajena que no es aprobación no toca el pago', async () => {
     const e = montar()
     e.pedido()
