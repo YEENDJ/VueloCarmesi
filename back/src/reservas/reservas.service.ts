@@ -196,10 +196,18 @@ export class ReservasService {
     })
     if (motivo) throw new BadRequestException(motivo)
 
-    const updated = await this.prisma.reserva.update({
-      where: { id },
+    // Con el estado que vio el panel en el WHERE: si mientras tanto llegó su
+    // abono o venció, no se pisa ese cambio ni se le escribe al cliente.
+    const { count } = await this.prisma.reserva.updateMany({
+      where: { id, estado: reserva.estado },
       // La hora de la confirmación, para el avance de «mi reserva».
       data: { estado: dto.estado, ...(dto.estado === 'confirmada' ? { confirmadaEn: new Date() } : {}) },
+    })
+    if (count === 0) {
+      throw new ConflictException('La reserva cambió mientras la editabas. Recarga la página y revisa cómo quedó')
+    }
+    const updated = await this.prisma.reserva.findUniqueOrThrow({
+      where: { id },
       include: { experiencia: { select: { id: true, nombre: true } }, pagos: PAGOS_PANEL },
     })
 

@@ -9,13 +9,14 @@ import { PAGOS_PANEL } from '../pagos/panel'
 import { PagosService } from '../pagos/pagos.service'
 import { VencimientoService } from '../pagos/vencimiento.service'
 import { venceEnDesde } from '../pagos/config'
-import { devolverStock } from './stock.util'
+import { devolverStock, reapartarStock, StockInsuficienteError } from './stock.util'
 import { fechasAlPasarA } from './fechas-estado'
 import { ConsultarPedidoDto } from './dto/consultar-pedido.dto'
 import { generarTokenConsulta, normalizarCodigo, vistaPublica, codigoPedido } from './consulta.util'
 import type { Bloqueo } from '../common/borrado-con-historial'
 import { motivoRechazoCambio } from '../common/transiciones-estado'
 import { tienePagoEnCurso } from '../pagos/estados'
+import { repetirSiChoca } from '../common/choque'
 
 /** Lo que necesita la vista pública: productos y pagos, sin nada del cliente. */
 const CONSULTA_INCLUDE = {
@@ -235,21 +236,38 @@ export class PedidosService {
     })
     if (motivo) throw new BadRequestException(motivo)
 
-    return this.prisma.$transaction(async (tx) => {
+    return repetirSiChoca(() => this.prisma.$transaction(async (tx) => {
+      // Con el estado que vio el panel en el WHERE: si mientras tanto llegó su
+      // pago o venció, no se pisa ese cambio.
+      const { count } = await tx.pedido.updateMany({
+        where: { id, estado: actual.estado },
+        // La hora de cada paso, para el avance de «mi pedido».
+        data: { estado: dto.estado, ...fechasAlPasarA(dto.estado, actual) },
+      })
+      if (count === 0) {
+        throw new ConflictException('El pedido cambió mientras lo editabas. Recarga la página y revisa cómo quedó')
+      }
       // Al crear el pedido se descontó el stock; si no se va a vender, vuelve.
       // Sin esto cada pedido cancelado dejaba unidades fantasma fuera de la
       // tienda. `devolverStock` mira `stockApartado` y no el estado: un pedido
       // en revisión puede tenerlas o no según por qué llegó ahí.
       if (dto.estado === 'cancelado') {
         await devolverStock(tx, id, actual.items)
+      } else if (actual.stockApartado === false) {
+        // Salió de revisión hacia adelante, pero sus unidades habían vuelto a la
+        // tienda: si no se apartan otra vez, se venden dos veces.
+        await reapartarStock(tx, id, actual.items).catch(err => {
+          if (!(err instanceof StockInsuficienteError)) throw err
+          throw new BadRequestException(
+            'No hay unidades suficientes para este pedido. Súmalas en Productos y vuelve a intentarlo',
+          )
+        })
       }
-      return tx.pedido.update({
+      return tx.pedido.findUniqueOrThrow({
         where: { id },
-        // La hora de cada paso, para el avance de «mi pedido».
-        data: { estado: dto.estado, ...fechasAlPasarA(dto.estado, actual) },
         include: { items: { include: { producto: true } }, pagos: PAGOS_PANEL },
       })
-    })
+    }))
   }
 
   async remove(id: string) {

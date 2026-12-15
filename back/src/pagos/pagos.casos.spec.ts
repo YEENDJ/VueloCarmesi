@@ -154,6 +154,7 @@ function montar() {
     alertarPago: jest.fn().mockResolvedValue(undefined),
     enviarPagoRechazado: jest.fn().mockResolvedValue(undefined),
     enviarPagoEnRevisionCliente: jest.fn().mockResolvedValue(undefined),
+    alertarConfiguracion: jest.fn().mockResolvedValue(undefined),
   }
   const proveedor = new ProveedorFalso('secreto-de-prueba')
   const pagos = new PagosService(prisma as any, notificaciones as any, proveedor)
@@ -497,6 +498,110 @@ describe('Pagos: casos en que el pago no se completa', () => {
     expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
       expect.objectContaining({ requiereRevision: false, motivo: expect.stringContaining('cobro doble') }),
     )
+  })
+
+  /** Hace que `cambio` ocurra justo después de que el pago leyó a su dueño. */
+  function entreLecturaYCambio(e: ReturnType<typeof montar>, cambio: () => void) {
+    const leer = e.prisma.pago.findUniqueOrThrow
+    jest.spyOn(e.prisma.pago, 'findUniqueOrThrow').mockImplementationOnce(async a => {
+      const fila = await leer(a)
+      cambio()
+      return fila
+    })
+  }
+
+  it('choque · vence mientras se aprueba: queda pagado y con las unidades apartadas otra vez', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    entreLecturaYCambio(e, () => {
+      Object.assign(e.prisma.t.pedido[0], { estado: 'expirado', stockApartado: false })
+      e.prisma.t.producto[0].stock = 3
+    })
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.prisma.t.pedido[0]).toMatchObject({ estado: 'pagado', stockApartado: true })
+    expect(e.stock()).toBe(1)
+  })
+
+  it('choque · el pago mismo vence entre la lectura y el cambio: no se descarta', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    const transaccion = e.prisma.$transaction.bind(e.prisma)
+    jest.spyOn(e.prisma, '$transaction').mockImplementationOnce(async cb => {
+      e.pagoDe(referencia).estado = 'expirado'
+      Object.assign(e.prisma.t.pedido[0], { estado: 'expirado', stockApartado: false })
+      e.prisma.t.producto[0].stock = 3
+      return transaccion(cb)
+    })
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.pagoDe(referencia).estado).toBe('aprobado')
+    expect(e.prisma.t.pedido[0]).toMatchObject({ estado: 'pagado', stockApartado: true })
+  })
+
+  it('choque · otro pago lo aprueba primero: avisa del cobro doble', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    entreLecturaYCambio(e, () => { e.prisma.t.pedido[0].estado = 'pagado' })
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.notificaciones.enviarConfirmacionPedido).not.toHaveBeenCalled()
+    expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
+      expect.objectContaining({ motivo: expect.stringContaining('Cobro doble') }),
+    )
+  })
+
+  it('choque · cancelan la reserva mientras se aprueba su abono: a revisión, no se pisa', async () => {
+    const e = montar()
+    e.reserva()
+    const { referencia } = await e.pagos.crearIntento({ reservaId: 'res1' }, T0)
+    entreLecturaYCambio(e, () => { e.prisma.t.reserva[0].estado = 'cancelada' })
+    await e.webhook(referencia, 'aprobado', 60000)
+
+    expect(e.prisma.t.reserva[0].estado).toBe('requiere_revision')
+  })
+
+  it('choque · si la base deshace la transacción por un deadlock, se repite', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    jest.spyOn(e.prisma, '$transaction').mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'P2034' }))
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.prisma.t.pedido[0].estado).toBe('pagado')
+    expect(e.notificaciones.enviarConfirmacionPedido).toHaveBeenCalledTimes(1)
+  })
+
+  it('un pago de las llaves de prueba no se aprueba con las de producción puestas', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    e.pagoDe(referencia).modo = 'produccion' // el proveedor de las pruebas es de «prueba»
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.prisma.t.pedido[0].estado).toBe('pendiente_pago')
+    const consultar = jest.spyOn(e.proveedor, 'consultarTransaccion')
+    await e.vencimiento.conciliar(new Date(T0.getTime() + 15 * MIN))
+    expect(consultar).not.toHaveBeenCalled()
+  })
+
+  it('al arrancar avisa del cobro mal configurado, solo en Render', () => {
+    const env = { ...process.env }
+    const e = montar()
+    try {
+      process.env.PAGOS_PROVEEDOR = 'falso'
+      delete process.env.RENDER
+      e.pagos.onApplicationBootstrap()
+      expect(e.notificaciones.alertarConfiguracion).not.toHaveBeenCalled()
+      process.env.RENDER = 'true'
+      e.pagos.onApplicationBootstrap()
+      expect(e.notificaciones.alertarConfiguracion).toHaveBeenCalledWith(expect.stringContaining('PRUEBAS'))
+    } finally {
+      process.env = env
+    }
   })
 
   it('el checkout vence con lo apartado, y al reintentar no lleva datos del cliente', async () => {

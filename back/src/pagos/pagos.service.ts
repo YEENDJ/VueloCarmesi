@@ -1,6 +1,6 @@
 import {
   BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException,
-  Optional, ServiceUnavailableException,
+  Optional, ServiceUnavailableException, type OnApplicationBootstrap,
 } from '@nestjs/common'
 import { randomBytes } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
@@ -9,6 +9,8 @@ import { NotificacionesService } from '../notificaciones/notificaciones.service'
 import { reapartarStock, StockInsuficienteError } from '../pedidos/stock.util'
 import { puedeTransicionar, tienePagoEnCurso } from './estados'
 import { MAX_INTENTOS, SEGUNDOS_ENTRE_CONSULTAS } from './config'
+import { problemaDeCobro } from './configuracion'
+import { repetirSiChoca } from '../common/choque'
 import { CLAVE_ABONO, leerPorcentajeAbono } from './abono'
 import { PROVEEDOR_PAGOS, type EventoPago, type ProveedorPagos } from './proveedor'
 
@@ -47,7 +49,7 @@ const INCLUIR_DUENO = {
  * docs/superpowers/specs/2026-09-25-pasarela-pagos-design.md.
  */
 @Injectable()
-export class PagosService {
+export class PagosService implements OnApplicationBootstrap {
   private readonly logger = new Logger(PagosService.name)
 
   /** Cuándo se le preguntó a la pasarela por cada referencia. Ver `puedeConsultar`. */
@@ -58,6 +60,20 @@ export class PagosService {
     private notificaciones: NotificacionesService,
     @Optional() @Inject(PROVEEDOR_PAGOS) private proveedor: ProveedorPagos | null,
   ) {}
+
+  /**
+   * Al arrancar en Render, avisa si el cobro quedó mal configurado. Solo allí:
+   * en local lo normal son las llaves de prueba. Sin `await`: un aviso no puede
+   * demorar ni tumbar el arranque.
+   */
+  onApplicationBootstrap(): void {
+    if (process.env.RENDER !== 'true') return
+    const problema = problemaDeCobro(this.proveedor)
+    if (!problema) return
+    this.logger.error(problema)
+    this.notificaciones.alertarConfiguracion(problema)
+      .catch(err => this.logger.error(`No se pudo avisar: ${(err as Error).message}`))
+  }
 
   /** Si el sitio cobra en línea. Pedidos y reservas lo miran al crearse. */
   get activo(): boolean {
@@ -279,10 +295,16 @@ export class PagosService {
    * idempotente y tolera el desorden (caso 7): lo que no avanza el estado se
    * ignora.
    */
-  async aplicarEvento(evento: EventoPago): Promise<void> {
+  async aplicarEvento(evento: EventoPago, vuelta = 1): Promise<void> {
     const pago = await this.prisma.pago.findUnique({ where: { referencia: evento.referencia } })
     if (!pago) {
       this.logger.warn(`Evento para una referencia desconocida: ${evento.referencia}`)
+      return
+    }
+    // Un pago abierto con las llaves de prueba no se aprueba con las de
+    // producción puestas, ni al revés: la base es una sola para los dos.
+    if (this.proveedor && pago.modo !== this.proveedor.modo) {
+      this.logger.error(`${pago.referencia} es de ${pago.modo} y el cobro está en ${this.proveedor.modo}. Se ignora`)
       return
     }
     // Otra transacción con la misma referencia: el cliente reintentó dentro de
@@ -330,15 +352,22 @@ export class PagosService {
 
     let efecto: Efecto | null
     try {
-      efecto = await this.prisma.$transaction(tx => this.transicionar(tx, pago.id, pago.estado, evento, true))
+      efecto = await repetirSiChoca(() =>
+        this.prisma.$transaction(tx => this.transicionar(tx, pago.id, pago.estado, evento, true)))
     } catch (err) {
       if (!(err instanceof StockInsuficienteError)) throw err
       // Caso 5 sin stock: la primera pasada se deshizo entera. La segunda
       // registra el pago igual —el dinero ya se cobró— y deja el pedido para
       // que lo resuelva una persona.
-      efecto = await this.prisma.$transaction(tx => this.transicionar(tx, pago.id, pago.estado, evento, false))
+      efecto = await repetirSiChoca(() =>
+        this.prisma.$transaction(tx => this.transicionar(tx, pago.id, pago.estado, evento, false)))
     }
-    if (efecto) await this.avisar(pago.id, evento, efecto)
+    // Otro proceso movió el pago entre la lectura y el cambio: lo venció, o llegó
+    // el mismo evento dos veces. Se decide de nuevo con lo que quedó; si ya está
+    // aplicado, la segunda vuelta no hace nada. Sin esto, un pago aprobado justo
+    // cuando vencía el pedido se descartaba.
+    if (!efecto) return vuelta < 3 ? this.aplicarEvento(evento, vuelta + 1) : undefined
+    await this.avisar(pago.id, evento, efecto)
   }
 
   /**
@@ -391,36 +420,57 @@ export class PagosService {
     return evento.estado === 'rechazado' ? { tipo: 'rechazado' } : { tipo: 'ninguno' }
   }
 
+  /**
+   * El estado de origen va en el WHERE. Entre leer el pedido y cambiarlo puede
+   * vencer o cancelarse desde el panel; escribiendo solo por id quedaba pagado
+   * con las unidades ya devueltas, y dos aprobaciones a la vez no avisaban el
+   * cobro doble. Si otro llegó antes, se vuelve a leer y se decide de nuevo.
+   */
   private async aprobarPedido(
     tx: Tx, pedido: { id: string; estado: string; items: { productoId: string | null; cantidad: number }[] },
     intentarReapartar: boolean,
   ): Promise<Efecto> {
+    const mover = async (data: Prisma.PedidoUpdateManyMutationInput) =>
+      (await tx.pedido.updateMany({ where: { id: pedido.id, estado: pedido.estado }, data })).count > 0
+    const otraVez = async () => {
+      const { estado } = await tx.pedido.findUniqueOrThrow({ where: { id: pedido.id }, select: { estado: true } })
+      return this.aprobarPedido(tx, { ...pedido, estado }, intentarReapartar)
+    }
+
     if (pedido.estado === 'pendiente_pago') {
-      await tx.pedido.update({ where: { id: pedido.id }, data: { estado: 'pagado', pagadoEn: new Date() } })
+      if (!(await mover({ estado: 'pagado', pagadoEn: new Date() }))) return otraVez()
       return { tipo: 'pagado' }
     }
     // Caso 5: pagó después de que el pedido venció y soltó el stock.
     if (pedido.estado === 'expirado') {
       if (intentarReapartar) {
+        if (!(await mover({ estado: 'pagado', pagadoEn: new Date() }))) return otraVez()
         await reapartarStock(tx, pedido.id, pedido.items)
-        await tx.pedido.update({ where: { id: pedido.id }, data: { estado: 'pagado', pagadoEn: new Date() } })
         return { tipo: 'pagado' }
       }
-      await tx.pedido.update({ where: { id: pedido.id }, data: { estado: 'requiere_revision' } })
+      if (!(await mover({ estado: 'requiere_revision' }))) return otraVez()
       return {
         tipo: 'revision',
         motivo: 'Pagó después de que el pedido venció y ya no hay stock. Reponer o reembolsar',
       }
     }
     if (pedido.estado === 'cancelado') {
-      await tx.pedido.update({ where: { id: pedido.id }, data: { estado: 'requiere_revision' } })
+      if (!(await mover({ estado: 'requiere_revision' }))) return otraVez()
       return { tipo: 'revision', motivo: 'Se aprobó un pago de un pedido cancelado. Reembolsar o reactivar' }
     }
     // pagado, enviado, entregado, requiere_revision: ya había un pago bueno.
     return { tipo: 'alerta', motivo: `Cobro doble: el pedido ya estaba «${pedido.estado}». Reembolsar uno` }
   }
 
+  /** Con el estado de origen en el WHERE, por lo mismo que `aprobarPedido`. */
   private async aprobarReserva(tx: Tx, reserva: { id: string; estado: string }): Promise<Efecto> {
+    const mover = async (data: Prisma.ReservaUpdateManyMutationInput) =>
+      (await tx.reserva.updateMany({ where: { id: reserva.id, estado: reserva.estado }, data })).count > 0
+    const otraVez = async () => {
+      const { estado } = await tx.reserva.findUniqueOrThrow({ where: { id: reserva.id }, select: { estado: true } })
+      return this.aprobarReserva(tx, { id: reserva.id, estado })
+    }
+
     // Pasa a `pendiente`, el mismo estado del flujo manual: el admin la
     // confirma como siempre, ahora con el abono a la vista. Si se decide que
     // el abono la confirme sola, este es el único lugar que cambia.
@@ -428,11 +478,11 @@ export class PagosService {
     // Una expirada también vuelve: sin cupo por fecha no hay nada que se le
     // haya podido dar a otro mientras tanto.
     if (reserva.estado === 'pendiente_pago' || reserva.estado === 'expirada') {
-      await tx.reserva.update({ where: { id: reserva.id }, data: { estado: 'pendiente', abonoPagadoEn: new Date() } })
+      if (!(await mover({ estado: 'pendiente', abonoPagadoEn: new Date() }))) return otraVez()
       return { tipo: 'pagado' }
     }
     if (reserva.estado === 'cancelada') {
-      await tx.reserva.update({ where: { id: reserva.id }, data: { estado: 'requiere_revision' } })
+      if (!(await mover({ estado: 'requiere_revision' }))) return otraVez()
       return { tipo: 'revision', motivo: 'Se aprobó el abono de una reserva cancelada. Reembolsar o reactivar' }
     }
     return { tipo: 'alerta', motivo: `Cobro doble: la reserva ya estaba «${reserva.estado}». Reembolsar uno` }

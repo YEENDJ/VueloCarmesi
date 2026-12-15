@@ -19,6 +19,7 @@ const mockTx = {
     create: jest.fn().mockResolvedValue({ id: 'ped1' }),
     update: jest.fn().mockResolvedValue({ id: 'ped1' }),
     updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'ped1' }),
     delete: jest.fn(),
   },
   itemPedido: { deleteMany: jest.fn() },
@@ -196,17 +197,41 @@ describe('PedidosService.update', () => {
     mockPrisma.pedido.findUnique.mockResolvedValue(pedido('pagado'))
     await service.update('ped1', { estado: 'enviado' })
     expect(mockTx.producto.update).not.toHaveBeenCalled()
-    expect(mockTx.pedido.update).toHaveBeenCalled()
+    expect(mockTx.pedido.updateMany).toHaveBeenCalled()
   })
 
   it('al cancelar, devuelve el stock solo si el pedido todavía lo tiene apartado', async () => {
     mockPrisma.pedido.findUnique.mockResolvedValue(pedido('requiere_revision'))
-    mockTx.pedido.updateMany.mockResolvedValueOnce({ count: 0 }) // ya lo había soltado
+    mockTx.pedido.updateMany
+      .mockResolvedValueOnce({ count: 1 }) // el cambio de estado
+      .mockResolvedValueOnce({ count: 0 }) // ya lo había soltado
     await service.update('ped1', { estado: 'cancelado' })
     expect(mockTx.pedido.updateMany).toHaveBeenCalledWith({
       where: { id: 'ped1', stockApartado: true }, data: { stockApartado: false },
     })
     expect(mockTx.producto.update).not.toHaveBeenCalled()
+  })
+
+  it('si el pedido cambió mientras lo editaban, no pisa el cambio ni mueve stock', async () => {
+    mockPrisma.pedido.findUnique.mockResolvedValue(pedido('pendiente_pago'))
+    mockTx.pedido.updateMany.mockResolvedValueOnce({ count: 0 }) // llegó su pago
+    await expect(service.update('ped1', { estado: 'cancelado' })).rejects.toThrow(ConflictException)
+    expect(mockTx.pedido.updateMany.mock.calls[0][0].where).toEqual({ id: 'ped1', estado: 'pendiente_pago' })
+    expect(mockTx.producto.update).not.toHaveBeenCalled()
+  })
+
+  it('de revisión a pagado vuelve a apartar las unidades que había soltado', async () => {
+    mockPrisma.pedido.findUnique.mockResolvedValue({ ...pedido('requiere_revision'), stockApartado: false })
+    await service.update('ped1', { estado: 'pagado' })
+    expect(mockTx.producto.updateMany).toHaveBeenCalledWith({
+      where: { id: 'p1', stock: { gte: 2 } }, data: { stock: { decrement: 2 } },
+    })
+  })
+
+  it('de revisión a pagado sin unidades: lo dice en vez de vender lo que no hay', async () => {
+    mockPrisma.pedido.findUnique.mockResolvedValue({ ...pedido('requiere_revision'), stockApartado: false })
+    mockTx.producto.updateMany.mockResolvedValueOnce({ count: 0 })
+    await expect(service.update('ped1', { estado: 'pagado' })).rejects.toThrow('No hay unidades suficientes')
   })
 
   it('no reabre un pedido expirado', async () => {
@@ -217,7 +242,7 @@ describe('PedidosService.update', () => {
   it('no reabre un pedido cancelado', async () => {
     mockPrisma.pedido.findUnique.mockResolvedValue(pedido('cancelado'))
     await expect(service.update('ped1', { estado: 'pendiente' })).rejects.toThrow('«Cancelado»')
-    expect(mockTx.pedido.update).not.toHaveBeenCalled()
+    expect(mockTx.pedido.updateMany).not.toHaveBeenCalled()
   })
 
   it('no salta pasos: un pendiente no pasa a enviado sin estar pagado', async () => {
@@ -235,7 +260,7 @@ describe('PedidosService.update', () => {
   it('enviado vuelve a pagado como corrección', async () => {
     mockPrisma.pedido.findUnique.mockResolvedValue(pedido('enviado'))
     await service.update('ped1', { estado: 'pagado' })
-    expect(mockTx.pedido.update).toHaveBeenCalled()
+    expect(mockTx.pedido.updateMany).toHaveBeenCalled()
   })
 
   it('esperando pago no se marca pagado a mano con un pago en curso en el banco', async () => {
@@ -243,13 +268,13 @@ describe('PedidosService.update', () => {
       pedido('pendiente_pago', [{ estado: 'pendiente', proveedorTxId: 'tx1', createdAt: new Date() }]),
     )
     await expect(service.update('ped1', { estado: 'pagado' })).rejects.toThrow('pago en curso')
-    expect(mockTx.pedido.update).not.toHaveBeenCalled()
+    expect(mockTx.pedido.updateMany).not.toHaveBeenCalled()
   })
 
   it('esperando pago sí se marca pagado a mano si pagó por fuera', async () => {
     mockPrisma.pedido.findUnique.mockResolvedValue(pedido('pendiente_pago'))
     await service.update('ped1', { estado: 'pagado' })
-    expect(mockTx.pedido.update).toHaveBeenCalled()
+    expect(mockTx.pedido.updateMany).toHaveBeenCalled()
   })
 
   it('cancelar dos veces no devuelve el stock dos veces', async () => {

@@ -16,6 +16,8 @@ const mockPrisma = {
     findMany: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
+    updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    findUniqueOrThrow: jest.fn(),
     delete: jest.fn(),
   },
   pago: {
@@ -87,14 +89,17 @@ describe('ReservasService.cambiarEstado', () => {
   it('actualiza estado a confirmada y llama enviarReservaConfirmadaCliente', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({ ...reservaBase, estado: 'pendiente' })
     const updated = { ...reservaBase, estado: 'confirmada' }
-    mockPrisma.reserva.update.mockResolvedValue(updated)
+    mockPrisma.reserva.findUniqueOrThrow.mockResolvedValue(updated)
 
     const result = await service.cambiarEstado('1', { estado: 'confirmada' })
 
-    expect(mockPrisma.reserva.update).toHaveBeenCalledWith({
-      where: { id: '1' },
+    expect(mockPrisma.reserva.updateMany).toHaveBeenCalledWith({
+      where: { id: '1', estado: 'pendiente' },
       // Con la hora de la confirmación, para el avance de «mi reserva».
       data: { estado: 'confirmada', confirmadaEn: expect.any(Date) },
+    })
+    expect(mockPrisma.reserva.findUniqueOrThrow).toHaveBeenCalledWith({
+      where: { id: '1' },
       include: { experiencia: { select: { id: true, nombre: true } }, pagos: PAGOS_PANEL },
     })
     expect(result.estado).toBe('confirmada')
@@ -108,7 +113,7 @@ describe('ReservasService.cambiarEstado', () => {
   it('actualiza estado a cancelada y llama enviarReservaCanceladaCliente con motivo', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({ ...reservaBase, estado: 'pendiente' })
     const updated = { ...reservaBase, estado: 'cancelada' }
-    mockPrisma.reserva.update.mockResolvedValue(updated)
+    mockPrisma.reserva.findUniqueOrThrow.mockResolvedValue(updated)
 
     await service.cambiarEstado('1', { estado: 'cancelada', motivo: 'Sin disponibilidad' })
 
@@ -120,11 +125,18 @@ describe('ReservasService.cambiarEstado', () => {
     expect(mockNotificaciones.enviarReservaConfirmadaCliente).not.toHaveBeenCalled()
   })
 
+  it('si la reserva cambió mientras la editaban, no la pisa ni le escribe al cliente', async () => {
+    mockPrisma.reserva.findUnique.mockResolvedValue({ ...reservaBase, estado: 'pendiente_pago' })
+    mockPrisma.reserva.updateMany.mockResolvedValueOnce({ count: 0 })
+    await expect(service.cambiarEstado('1', { estado: 'cancelada' })).rejects.toThrow(ConflictException)
+    expect(mockNotificaciones.enviarReservaCanceladaCliente).not.toHaveBeenCalled()
+  })
+
   it('una confirmada no vuelve a pendiente: el cliente ya tiene el correo', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({ ...reservaBase, estado: 'confirmada' })
     await expect(service.cambiarEstado('1', { estado: 'pendiente' }))
       .rejects.toThrow('La reserva está «Confirmada» y no puede pasar a «Pendiente»')
-    expect(mockPrisma.reserva.update).not.toHaveBeenCalled()
+    expect(mockPrisma.reserva.updateMany).not.toHaveBeenCalled()
   })
 
   it('una confirmada cuya fecha pasó ya se realizó: no se cancela', async () => {
@@ -132,7 +144,7 @@ describe('ReservasService.cambiarEstado', () => {
       ...reservaBase, estado: 'confirmada', fecha: new Date(sumarDias(hoyBogota(), -1)),
     })
     await expect(service.cambiarEstado('1', { estado: 'cancelada' })).rejects.toThrow('ya se realizó')
-    expect(mockPrisma.reserva.update).not.toHaveBeenCalled()
+    expect(mockPrisma.reserva.updateMany).not.toHaveBeenCalled()
   })
 
   it('no se confirma a mano con un abono en curso en el banco', async () => {
@@ -149,9 +161,9 @@ describe('ReservasService.cambiarEstado', () => {
       // Abrió la pasarela y la cerró: el banco nunca tuvo la transacción.
       pagos: [{ estado: 'pendiente', proveedorTxId: null, createdAt: new Date() }],
     })
-    mockPrisma.reserva.update.mockResolvedValue({ ...reservaBase, estado: 'confirmada' })
+    mockPrisma.reserva.findUniqueOrThrow.mockResolvedValue({ ...reservaBase, estado: 'confirmada' })
     await service.cambiarEstado('1', { estado: 'confirmada' })
-    expect(mockPrisma.reserva.update).toHaveBeenCalled()
+    expect(mockPrisma.reserva.updateMany).toHaveBeenCalled()
   })
 })
 
