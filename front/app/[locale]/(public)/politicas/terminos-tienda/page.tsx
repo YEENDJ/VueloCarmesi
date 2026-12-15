@@ -69,7 +69,7 @@ export async function generateMetadata({
  * ser una promesa de acuerdo y pasa a ser una condición concreta.
  *
  * La razón social y el NIT del vendedor salen de `IDENTIDAD_LEGAL`, en
- * lib/contacto.ts. Mientras esté en null no se pinta nada.
+ * lib/contacto.ts.
  */
 
 /** Los tres datos de la banda de resumen, en el orden en que se consultan. */
