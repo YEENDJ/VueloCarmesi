@@ -26,6 +26,28 @@ con los scripts de [`scripts/bd/`](../scripts/bd/):
 | `respaldar.sh URL archivo.sql` | Copia el esquema `public` de una base |
 | `restaurar.sh URL archivo.sql` | **Borra** `public` del destino y carga la copia, en una sola transacción |
 | `verificar.sh URL archivo.sql` | Comprueba que cada tabla del destino tenga las mismas filas que la copia |
+| `simulacro.sh archivo.sql.gpg` | Descifra un respaldo, lo restaura en un Postgres desechable y dice cuánto tardó |
+
+### Quién lo lanza y quién avisa
+
+| Pieza | Hace |
+|---|---|
+| **cron-job.org** | Disparador principal: cada 6 h llama a la API de GitHub y lanza el workflow |
+| [`respaldo-bd-programado.yml`](../.github/workflows/respaldo-bd-programado.yml) | Repuesto: el temporizador de GitHub, por si falla el anterior |
+| **Healthchecks.io** | Avisa si un respaldo falla **o si pasan más de 7 h sin ninguno** |
+
+**Nada de esto pasa por Vercel**, a propósito: el disparador llama a GitHub y no
+a una ruta del sitio. Así un respaldo no gasta escrituras ISR ni funciones, y
+sigue corriendo aunque el sitio esté caído.
+
+El temporizador de GitHub no es puntual y descarta ejecuciones sin marcar
+error. Con el mismo horario de «cada 6 h», lo medido fue:
+
+| Periodo | Tiempo entre copias |
+|---|---|
+| 24 de octubre – 1 de noviembre de 2026 | 4 a 12 h |
+| Noviembre | 4 a 16 h, normalmente 10 a 13 |
+| Diciembre, hasta el 15 | 11 a 29 h |
 
 ### Por qué se eligió así (octubre 2026)
 
@@ -38,8 +60,8 @@ con los scripts de [`scripts/bd/`](../scripts/bd/):
   evitan dos fuentes independientes: el cron de pagos (cada 15 min, vía Vercel y
   Render) y este workflow (cada 6 h, directo desde GitHub).
 - En repos públicos, GitHub **desactiva los workflows programados tras 60 días
-  sin commits**. Si el repo va a estar quieto tanto tiempo, entrar a *Actions* y
-  volver a habilitarlo.
+  sin commits**. Por eso el temporizador está en un archivo aparte: si GitHub lo
+  desactiva, solo se pierde el repuesto. Se vuelve a habilitar en *Actions*.
 
 ---
 
@@ -123,6 +145,7 @@ abrir nunca.
 | `B2_BUCKET` | El nombre del bucket |
 | `B2_KEY_ID` | El *keyID* de la llave |
 | `B2_APPLICATION_KEY` | La *applicationKey* |
+| `LATIDO_URL` | La *ping URL* de Healthchecks (paso 5) |
 
 **Variables** (pestaña *Variables*): se crean **el día de la migración**, en el
 último paso, no antes.
@@ -131,6 +154,53 @@ abrir nunca.
 |---|---|
 | `RESPALDO_ACTIVO` | `true` |
 | `RESERVA_ACTIVA` | `true` |
+
+### 5. Healthchecks.io (la alerta)
+
+Va antes que el disparador, para que la primera ejecución ya quede vigilada.
+
+1. Crear una cuenta en [healthchecks.io](https://healthchecks.io) (plan gratis).
+2. *Add Check*: nombre `Respaldo Vuelo Carmesí`, *Simple*, **Period 6 hours**,
+   **Grace Time 1 hour**.
+3. *Integrations*: dejar el correo y, si se quiere, agregar Telegram.
+4. Copiar la *ping URL* (`https://hc-ping.com/…`), **sin barra al final**, en el
+   secret `LATIDO_URL` de GitHub. Quien la tenga puede fingir que un respaldo
+   salió bien: no va en el repo, que es público.
+
+Apagar `RESPALDO_ACTIVO` también hace saltar la alerta a las 7 h. Es a
+propósito: recuerda volver a encenderlo.
+
+### 6. cron-job.org (el disparador)
+
+1. **Token de GitHub:** *Settings (de la cuenta) → Developer settings →
+   Personal access tokens → Fine-grained tokens → Generate new token*.
+   - *Repository access*: **Only select repositories** → `VueloCarmesi`
+   - *Permissions → Repository permissions*: **Actions: Read and write**, y
+     nada más
+
+   Con ese permiso se pueden lanzar, cancelar y desactivar workflows, pero no
+   leer los secrets ni cambiar el código. Anotar cuándo vence: ese día dejan de
+   salir los respaldos puntuales y llega la alerta.
+2. **cron-job.org → Create cronjob:**
+
+   | Campo | Valor |
+   |---|---|
+   | URL | `https://api.github.com/repos/YEENDJ/VueloCarmesi/actions/workflows/respaldo-bd.yml/dispatches` |
+   | Horario | a las 0:05, 6:05, 12:05 y 18:05 |
+   | Método | `POST` |
+   | Cabecera `Authorization` | `Bearer <el token>` |
+   | Cabecera `Accept` | `application/vnd.github+json` |
+   | Cabecera `X-GitHub-Api-Version` | `2022-11-28` |
+   | Cabecera `Content-Type` | `application/json` |
+   | Cuerpo | `{"ref":"main"}` |
+
+   Activar también el aviso por fallo del propio cron-job.org.
+3. Probarlo con *Test run*: tiene que responder **204**. Con 401 o 403 el token
+   está mal copiado o le falta el permiso; con 404, no alcanza este repositorio.
+4. Comprobar que:
+   - [ ] en *Actions* aparece una ejecución nueva y termina en verde
+   - [ ] el resumen de la ejecución dice *«Simulacro correcto en … s»*
+   - [ ] Healthchecks marca el check como *up*
 
 ---
 
@@ -208,7 +278,8 @@ no pasa solo a Neon.
 2. **Render:** `DATABASE_URL` → la URL de Neon. Esperar el deploy.
 3. Comprobar lo mismo que en el paso 6 de la migración.
 
-Se pierden los pedidos y reservas de las últimas horas (hasta 6). Wompi los
+Se pierden los pedidos y reservas posteriores a la última copia (hasta 6 h si
+los respaldos van al día; la hora exacta está en *Actions*). Wompi los
 tiene: revisar en su panel los pagos posteriores al último respaldo.
 
 Mientras Neon sea producción vuelve a gastar cómputo como antes (las 100 CU-h).
@@ -235,7 +306,7 @@ migración y luego volver a poner `RESERVA_ACTIVA=true`.
 4. **Si solo faltan unos registros:** no restaurar entero. Buscar en
    `recuperado.sql` lo que falta y volver a crearlo.
 5. **Si hay que restaurar entero** (se pierde todo lo posterior al respaldo):
-   pausar cron-job.org y luego
+   pausar en cron-job.org el cron de pagos y luego
    ```bash
    bash scripts/bd/restaurar.sh "$SUPABASE_URL" recuperado.sql
    bash scripts/bd/verificar.sh "$SUPABASE_URL" recuperado.sql
@@ -245,13 +316,24 @@ migración y luego volver a poner `RESERVA_ACTIVA=true`.
 
 ### Probar que los respaldos sirven
 
-Un respaldo que nunca se restauró no es un respaldo. Una vez al trimestre:
-descargar el último de B2, descifrarlo y restaurarlo en un Postgres local
-(nunca en producción):
+Un respaldo que nunca se restauró no es un respaldo.
 
-```bash
-docker run -d --rm --name prueba -e POSTGRES_PASSWORD=x -p 5433:5432 postgres:17
-bash scripts/bd/restaurar.sh "postgresql://postgres:x@localhost:5433/postgres" recuperado.sql
-bash scripts/bd/verificar.sh "postgresql://postgres:x@localhost:5433/postgres" recuperado.sql
-docker stop prueba
-```
+**Automático, en cada respaldo:** el workflow descifra la copia que acaba de
+subir, la restaura en un Postgres desechable y deja el tiempo en el resumen de
+la ejecución. Si falla, Healthchecks avisa.
+
+**A mano, una vez al trimestre:** lo anterior no prueba que se pueda entrar a
+Backblaze ni que la clave del gestor de contraseñas sea la correcta. Con Docker
+abierto y **cronómetro en mano desde antes de entrar a Backblaze**:
+
+1. Descargar el último respaldo de B2 (Emergencias, B, paso 2).
+2. ```bash
+   bash scripts/bd/simulacro.sh vuelocarmesi-AAAA-MM-DD-HHMM.sql.gpg
+   ```
+   Pide la clave. No toca producción ni la reserva, y no deja la copia
+   descifrada en el disco.
+3. Anotar el resultado:
+
+| Fecha | Respaldo probado | Total, con la descarga | Solo el script |
+|---|---|---|---|
+| _pendiente_ | | | |

@@ -1,0 +1,23 @@
+# Disparador de repuesto del respaldo. El principal es cron-job.org, que lanza
+# respaldo-bd.yml por la API de GitHub cada 6 horas.
+#
+# El temporizador de GitHub no es puntual: con este mismo horario, en noviembre
+# de 2026 corría cada ~12 h y en diciembre cada 11-29 h. Solo cubre el caso de
+# que cron-job.org falle o su token venza.
+#
+# Va en un archivo aparte porque, en repos públicos, GitHub desactiva los
+# workflows con `schedule` tras 60 días sin commits: si estuviera dentro de
+# respaldo-bd.yml, se llevaría también el disparador principal.
+name: Respaldo de la base (repuesto)
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    uses: ./.github/workflows/respaldo-bd.yml
+    secrets: inherit

@@ -4,6 +4,13 @@
 # 2. Guarda la copia cifrada en Backblaze B2: historia de 30 días.
 # 3. Reemplaza la base de reserva (Neon) por esa copia, para poder cambiar a
 #    ella en minutos si producción cae.
+# 4. Simulacro: descifra la copia que acaba de subir y la restaura en un
+#    Postgres desechable, para saber que sirve y cuánto tarda.
+# 5. Avisa a Healthchecks que terminó. Si pasan más de 7 h sin ese aviso,
+#    Healthchecks escribe: también cuando el workflow ni siquiera arrancó.
+#
+# Lo lanza cron-job.org por la API de GitHub (workflow_dispatch). El `schedule`
+# de GitHub quedó solo de repuesto, en respaldo-bd-programado.yml.
 #
 # De paso mantiene despierta a Supabase: el plan free pausa el proyecto tras 7
 # días sin conexiones.
@@ -19,9 +26,8 @@
 name: Respaldo de la base
 
 on:
-  schedule:
-    - cron: '17 */6 * * *'
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: respaldo-bd
@@ -37,6 +43,19 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+
+      # Si Healthchecks no responde, el respaldo sigue: el aviso nunca puede
+      # impedir la copia.
+      - name: Avisar que empezó
+        continue-on-error: true
+        env:
+          LATIDO_URL: ${{ secrets.LATIDO_URL }}
+        run: |
+          if [ -z "$LATIDO_URL" ]; then
+            echo "::warning::Falta el secret LATIDO_URL: nadie avisará si los respaldos se detienen."
+            exit 0
+          fi
+          curl -fsS -m 10 --retry 3 -o /dev/null "$LATIDO_URL/start"
 
       - name: Instalar cliente de Postgres 17
         run: |
@@ -101,6 +120,27 @@ jobs:
           RESERVA_DATABASE_URL: ${{ secrets.RESERVA_DATABASE_URL }}
         run: bash scripts/bd/verificar.sh "$RESERVA_DATABASE_URL" respaldo.sql
 
+      # Va después de la reserva: si falla, la copia y Neon ya están al día.
+      - name: Simulacro de recuperación
+        # `shell: bash` activa pipefail: sin él, el `tee` taparía un fallo
+        shell: bash
+        env:
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          bash scripts/bd/simulacro.sh ./vuelocarmesi-*.sql.gpg | tee simulacro.txt
+          tail -n 1 simulacro.txt >> "$GITHUB_STEP_SUMMARY"
+
       - name: Borrar las copias del runner
         if: always()
         run: rm -f respaldo.sql ./*.sql.gpg
+
+      - name: Avisar cómo terminó
+        if: always()
+        continue-on-error: true
+        env:
+          LATIDO_URL: ${{ secrets.LATIDO_URL }}
+          ESTADO: ${{ job.status }}
+        run: |
+          [ -n "$LATIDO_URL" ] || exit 0
+          if [ "$ESTADO" = "success" ]; then fin=""; else fin="/fail"; fi
+          curl -fsS -m 10 --retry 3 -o /dev/null "$LATIDO_URL$fin"
