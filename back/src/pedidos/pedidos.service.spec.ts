@@ -26,7 +26,7 @@ const mockTx = {
 
 const mockPrisma = {
   $transaction: jest.fn((cb: (tx: typeof mockTx) => unknown) => cb(mockTx)),
-  pedido: { findUnique: jest.fn(), findFirst: jest.fn(), update: jest.fn(), delete: jest.fn() },
+  pedido: { count: jest.fn().mockResolvedValue(0), findUnique: jest.fn(), findFirst: jest.fn(), update: jest.fn(), delete: jest.fn() },
   pago: { count: jest.fn() },
 }
 
@@ -84,6 +84,22 @@ describe('PedidosService.create', () => {
     expect(mockNotificaciones.enviarConfirmacionPedido).not.toHaveBeenCalled()
   })
 
+  it('con dos pedidos sin pagar no deja apartar un tercero', async () => {
+    mockPagos.activo = true
+    mockPrisma.pedido.count.mockResolvedValueOnce(2)
+    await expect(service.create({ ...DATOS, items: [{ productoId: 'p1', cantidad: 1 }] })).rejects.toThrow(ConflictException)
+    expect(mockTx.pedido.create).not.toHaveBeenCalled()
+    expect(mockPrisma.pedido.count.mock.calls[0][0].where.venceEn.gt).toBeInstanceOf(Date)
+  })
+
+  it('repartir un producto en varias líneas no se salta el tope por producto', async () => {
+    mockTx.producto.findMany.mockResolvedValue([{ id: 'p1', nombre: 'Chocolate', precio: 1000, stock: 100 }])
+    await expect(service.create({
+      ...DATOS,
+      items: [{ productoId: 'p1', cantidad: 8 }, { productoId: 'p1', cantidad: 8 }],
+    })).rejects.toThrow('máxima por producto')
+  })
+
   it('suelta los pedidos vencidos antes de revisar el stock', async () => {
     await service.create({ ...DATOS, items: [{ productoId: 'p1', cantidad: 1 }] })
     expect(mockVencimiento.vencerPendientes).toHaveBeenCalled()
@@ -111,9 +127,10 @@ describe('PedidosService.create', () => {
   })
 
   it('junta las líneas repetidas del mismo producto antes de revisar el stock', async () => {
+    mockTx.producto.findMany.mockResolvedValue([{ id: 'p1', nombre: 'Chocolate', precio: 1000, stock: 6 }])
     await expect(service.create({
       ...DATOS,
-      items: [{ productoId: 'p1', cantidad: 8 }, { productoId: 'p1', cantidad: 8 }],
+      items: [{ productoId: 'p1', cantidad: 5 }, { productoId: 'p1', cantidad: 5 }],
     })).rejects.toThrow('Stock insuficiente')
     expect(mockTx.pedido.create).not.toHaveBeenCalled()
   })

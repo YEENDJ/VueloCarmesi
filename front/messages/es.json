@@ -357,7 +357,8 @@
       "cantidad": "Cantidad",
       "subtotalUnidades": "Subtotal {n, plural, one {# unidad} other {# unidades}} · ",
       "unidades": "{n, plural, one {# unidad} other {# unidades}}",
-      "disponiblesParen": "({n} disponibles)"
+      "disponiblesParen": "({n} disponibles)",
+      "maximoPorPedido": "Máximo {n} por pedido"
     },
     "carrito": {
       "vacio": "Tu carrito está vacío",

@@ -7,7 +7,7 @@
  */
 
 /** La misma regla de teléfono que valida el backend en `create-reserva.dto.ts`. */
-export const TELEFONO_REGEX = /^\+?(?:[\s-]*\d){7,15}[\s-]*$/
+export const TELEFONO_REGEX = /^(?=.{7,30}$)\+?(?:[\s-]*\d){7,15}[\s-]*$/
 
 const TZ = 'America/Bogota'
 

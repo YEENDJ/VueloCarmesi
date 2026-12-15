@@ -41,6 +41,16 @@ describe('CreatePedidoDto', () => {
     }
   })
 
+  it('acepta hasta 10 unidades por producto', async () => {
+    expect(await erroresDe({ ...BASE, items: [{ productoId: 'p1', cantidad: 10 }] })).toEqual([])
+    expect(await erroresDe({ ...BASE, items: [{ productoId: 'p1', cantidad: 11 }] })).toContain('items')
+  })
+
+  it('rechaza un teléfono inflado con espacios', async () => {
+    expect(await erroresDe({ ...BASE, telefono: '+57 300 123 45 67' })).toEqual([])
+    expect(await erroresDe({ ...BASE, telefono: `300${' '.repeat(5000)}1234567` })).toContain('telefono')
+  })
+
   it('rechaza un pedido sin productos', async () => {
     expect(await erroresDe({ ...BASE, items: [] })).toContain('items')
   })

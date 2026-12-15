@@ -68,6 +68,10 @@ function isCartItem(value: unknown): value is CartItem {
   )
 }
 
+/** Un carrito guardado antes de bajar el tope puede traer más: el backend lo rechazaría. */
+const conTope = (guardados: CartItem[]) =>
+  guardados.map(i => (i.q > MAX_POR_PRODUCTO ? { ...i, q: MAX_POR_PRODUCTO } : i))
+
 function persistCart() {
   if (typeof window === 'undefined') return
   window.localStorage.setItem(CART_KEY, JSON.stringify(items))
@@ -84,7 +88,7 @@ function hydrate() {
   try {
     const rawCart = window.localStorage.getItem(CART_KEY)
     const parsedCart = rawCart ? JSON.parse(rawCart) : []
-    items = Array.isArray(parsedCart) && parsedCart.every(isCartItem) ? parsedCart : []
+    items = Array.isArray(parsedCart) && parsedCart.every(isCartItem) ? conTope(parsedCart) : []
   } catch {
     items = []
   }
@@ -103,7 +107,7 @@ if (typeof window !== 'undefined') {
     if (event.key === CART_KEY) {
       try {
         const parsed = event.newValue ? JSON.parse(event.newValue) : []
-        items = Array.isArray(parsed) && parsed.every(isCartItem) ? parsed : []
+        items = Array.isArray(parsed) && parsed.every(isCartItem) ? conTope(parsed) : []
         emit()
       } catch { /* ignora escritura externa malformada */ }
     }
@@ -130,9 +134,9 @@ function showToast(aviso: AvisoCarrito) {
  * Tope por producto: el de `MAX_CANTIDAD_POR_PRODUCTO` en create-pedido.dto.ts.
  * Más que eso es venta al por mayor y el backend rechaza el pedido.
  */
-export const MAX_POR_PRODUCTO = 99
+export const MAX_POR_PRODUCTO = 10
 
-const tope = (stock: number) => Math.min(stock, MAX_POR_PRODUCTO)
+export const tope = (stock: number) => Math.min(stock, MAX_POR_PRODUCTO)
 
 /**
  * `abrirMiniCarrito`: al agregar se abre el panel lateral con el carrito y las

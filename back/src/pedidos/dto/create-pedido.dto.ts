@@ -8,8 +8,12 @@ import { TELEFONO_REGEX } from '../../reservas/dto/create-reserva.dto'
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value
 
-/** Tope por línea. Un pedido más grande es venta al por mayor y va por WhatsApp. */
-export const MAX_CANTIDAD_POR_PRODUCTO = 99
+/**
+ * Tope por producto. Un pedido más grande es venta al por mayor y va por
+ * WhatsApp. Bajo a propósito: cada pedido aparta stock sin haber pagado. Gemelo
+ * de `MAX_POR_PRODUCTO` en front/lib/cart/store.ts: si cambias uno, cambia el otro.
+ */
+export const MAX_CANTIDAD_POR_PRODUCTO = 10
 
 /** Tope de líneas. El catálogo entero cabe de sobra. */
 export const MAX_ITEMS_PEDIDO = 50
