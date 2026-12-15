@@ -3,11 +3,14 @@ import Hero from '@/components/layout/Hero'
 import Button from '@/components/ui/Button'
 import ExperienciaCard from '@/components/booking/ExperienciaCard'
 import Diferenciales from '@/components/secciones/Diferenciales'
+import ProductosPortada from '@/components/secciones/ProductosPortada'
 import SobreNosotros from '@/components/secciones/SobreNosotros'
 import Certificaciones from '@/components/secciones/Certificaciones'
 import PruebaSocial from '@/components/secciones/PruebaSocial'
 import { getSiteConfig } from '@/lib/api/site-config'
 import { getExperienciasDestacadas } from '@/lib/api/experiencias'
+import { getProductos } from '@/lib/api/productos'
+import { productosDePortada } from '@/lib/productos-portada'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { tarjetaOg } from '@/lib/og'
 import { alternatesDeIdioma } from '@/lib/i18n/alternates'
@@ -73,9 +76,10 @@ export default async function HomePage({
   // prerenderizado que pidio generateStaticParams en el layout de idioma.
   setRequestLocale(locale)
 
-  const [config, destacadas, t] = await Promise.all([
+  const [config, destacadas, productos, t] = await Promise.all([
     getSiteConfig(locale),
     getExperienciasDestacadas(locale),
+    getProductos(locale),
     getTranslations('portada'),
   ])
   const preview = destacadas.slice(0, 3)
@@ -114,6 +118,8 @@ export default async function HomePage({
       )}
 
       <Diferenciales />
+
+      <ProductosPortada productos={productosDePortada(productos)} />
 
       <SobreNosotros imagen={config.about_image || undefined} />
 

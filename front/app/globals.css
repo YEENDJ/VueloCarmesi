@@ -914,6 +914,18 @@ footer :focus-visible {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+/* La portada muestra cuatro productos: a tres columnas el último quedaba solo
+   en su fila. De dos pasa directo a cuatro. */
+@media (min-width: 720px) and (max-width: 999.98px) {
+  .tienda-grid--portada {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Estos anchos son de tableta: el botón se toca con el dedo aunque la tarjeta
+     sea ancha. Cuatro clases para ganarle al @container de más abajo. */
+  .tienda-grid.tienda-grid--portada .producto-card-pie .btn-card {
+    min-height: 44px;
+  }
+}
 
 .experiencias-grid {
   display: grid;
