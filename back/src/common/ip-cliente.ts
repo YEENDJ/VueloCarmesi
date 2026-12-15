@@ -35,5 +35,8 @@ function agrupar(ip: string): string {
   const fin = derecha ? derecha.split(':') : []
   const ceros = derecha === undefined ? 0 : 8 - inicio.length - fin.length
   const grupos = [...inicio, ...Array<string>(ceros).fill('0'), ...fin]
-  return `${grupos.slice(0, 4).map(g => parseInt(g, 16).toString(16)).join(':')}::/64`
+  return `${grupos
+    .slice(0, 4)
+    .map((g) => parseInt(g, 16).toString(16))
+    .join(':')}::/64`
 }

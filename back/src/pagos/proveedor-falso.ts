@@ -1,7 +1,11 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import {
-  FirmaInvalidaError, type Checkout, type DatosCliente, type EventoPago,
-  type PagoACobrar, type ProveedorPagos,
+  FirmaInvalidaError,
+  type Checkout,
+  type DatosCliente,
+  type EventoPago,
+  type PagoACobrar,
+  type ProveedorPagos,
 } from './proveedor'
 
 export const CABECERA_FIRMA_FALSA = 'x-firma-prueba'
@@ -24,13 +28,20 @@ export class ProveedorFalso implements ProveedorPagos {
   constructor(private readonly secreto = process.env.PAGOS_FALSO_SECRETO ?? '') {}
 
   /** Sin página de pago: devuelve al cliente directo a la de resultado. */
-  crearCheckout(pago: PagoACobrar, _cliente: DatosCliente, urlRetorno: string): Promise<Checkout> {
+  crearCheckout(
+    pago: PagoACobrar,
+    _cliente: DatosCliente | null,
+    urlRetorno: string,
+  ): Promise<Checkout> {
     const url = new URL(urlRetorno)
     url.searchParams.set('ref', pago.referencia)
     return Promise.resolve({ url: url.toString() })
   }
 
-  verificarWebhook(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): EventoPago {
+  verificarWebhook(
+    rawBody: Buffer,
+    headers: Record<string, string | string[] | undefined>,
+  ): EventoPago {
     const firma = headers[CABECERA_FIRMA_FALSA]
     if (!this.secreto || typeof firma !== 'string' || !firmaIgual(firma, this.firmar(rawBody))) {
       throw new FirmaInvalidaError()
@@ -59,7 +70,8 @@ export class ProveedorFalso implements ProveedorPagos {
     const anterior = this.transacciones.get(referencia)
     const evento: EventoPago = {
       referencia,
-      proveedorTxId: extra.proveedorTxId ?? anterior?.proveedorTxId ?? `falso_${randomBytes(6).toString('hex')}`,
+      proveedorTxId:
+        extra.proveedorTxId ?? anterior?.proveedorTxId ?? `falso_${randomBytes(6).toString('hex')}`,
       estado,
       monto,
       metodo: extra.metodo ?? 'tarjeta',

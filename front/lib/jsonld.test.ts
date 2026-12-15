@@ -165,9 +165,16 @@ const experiencia = (extra: Partial<typeof EXPERIENCIA> = {}) =>
 describe('nodoExperiencia', () => {
   it('es un TouristTrip con su oferta en pesos', () => {
     const e = experiencia()
-    expect(e['@type']).toBe('TouristTrip')
+    expect(e['@type']).toContain('TouristTrip')
     expect(e.offers.price).toBe(95000)
     expect(e.offers.priceCurrency).toBe('COP')
+  })
+
+  // Google solo lee la moneda de los Product: sin este tipo mostraba los pesos
+  // como «US$ 90.000,00» en los resultados.
+  it('con precio es también Product, y sin precio no', () => {
+    expect(experiencia()['@type']).toContain('Product')
+    expect(experiencia({ precio: 0 })['@type']).toBe('TouristTrip')
   })
 
   // La regla del encargo. Un Event pide startDate, y aquí no hay fechas fijas:

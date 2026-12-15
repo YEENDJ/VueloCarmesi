@@ -1,12 +1,23 @@
 import { Transform } from 'class-transformer'
 import {
-  ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsIn, IsInt,
-  IsOptional, IsString, Length, Matches, Max, MaxLength, Min,
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsEmail,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
 } from 'class-validator'
 import { TELEFONO_REGEX } from '../../reservas/dto/create-reserva.dto'
 
-const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value
+const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value)
 
 /**
  * Los cinco tipos de solicitante.
@@ -15,9 +26,7 @@ const trim = ({ value }: { value: unknown }) =>
  * contar: «cuántas solicitudes escolares entraron este semestre» no se responde
  * sobre un campo donde cada quien escribe lo que quiere.
  */
-export const TIPOS_SOLICITANTE = [
-  'colegio', 'universidad', 'empresa', 'agencia', 'otro',
-] as const
+export const TIPOS_SOLICITANTE = ['colegio', 'universidad', 'empresa', 'agencia', 'otro'] as const
 
 /**
  * Tope de personas por solicitud.
@@ -122,6 +131,7 @@ export class CreateSolicitudGrupoDto {
 
   // Honeypot anti-bots: los humanos nunca llenan este campo. Mismo patrón que
   // `create-reserva.dto.ts`.
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
   website?: string
 }

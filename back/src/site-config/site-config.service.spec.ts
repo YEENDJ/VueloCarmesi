@@ -46,8 +46,10 @@ describe('SiteConfigService.patch · porcentaje de abono', () => {
   })
 
   // Guardado a ciegas, «30%» haría que la reserva cobrara cero.
-  it.each(['30%', '0', '150', 'treinta'])('rechaza %p sin guardar nada', async valor => {
-    await expect(service.patch({ reservas_abono_porcentaje: valor, whatsapp: '+57 1' })).rejects.toThrow(BadRequestException)
+  it.each(['30%', '0', '150', 'treinta'])('rechaza %p sin guardar nada', async (valor) => {
+    await expect(
+      service.patch({ reservas_abono_porcentaje: valor, whatsapp: '+57 1' }),
+    ).rejects.toThrow(BadRequestException)
     expect(prisma.siteConfig.upsert).not.toHaveBeenCalled()
   })
 })

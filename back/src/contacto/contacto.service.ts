@@ -28,7 +28,7 @@ export class ContactoService {
 
     this.notificaciones
       .enviarNuevoContacto(contacto)
-      .catch(err => this.logger.error('Notificación de contacto fallida', err))
+      .catch((err) => this.logger.error('Notificación de contacto fallida', err))
 
     return { id: contacto.id, createdAt: contacto.createdAt }
   }

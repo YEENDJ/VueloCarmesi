@@ -27,7 +27,14 @@ describe('ReservasController', () => {
   })
 
   it('create delegates to service', async () => {
-    const dto = { experienciaId: 'exp-1', fecha: '2026-06-20', cantidadPersonas: 2, nombre: 'Test', email: 'test@test.com', telefono: '1234567890' }
+    const dto = {
+      experienciaId: 'exp-1',
+      fecha: '2026-06-20',
+      cantidadPersonas: 2,
+      nombre: 'Test',
+      email: 'test@test.com',
+      telefono: '1234567890',
+    }
     const result = await controller.create(dto as any)
     expect(mockService.create).toHaveBeenCalledWith(dto)
     expect(result).toEqual({ id: '1' })

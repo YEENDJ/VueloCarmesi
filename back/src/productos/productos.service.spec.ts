@@ -58,6 +58,8 @@ describe('ProductosService: slug estable', () => {
     mockSlugs.duenoAnterior.mockResolvedValue('p1')
 
     expect((await service.findBySlug('vino-de-cafe-x-375ml')).slug).toBe('vino-de-cafe-x-375-ml')
-    expect((await service.findBySlug('vino-de-cafe-x-375ml', 'en')).slug).toBe('coffee-wine-x-375-ml')
+    expect((await service.findBySlug('vino-de-cafe-x-375ml', 'en')).slug).toBe(
+      'coffee-wine-x-375-ml',
+    )
   })
 })

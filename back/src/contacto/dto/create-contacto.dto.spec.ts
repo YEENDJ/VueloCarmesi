@@ -10,7 +10,7 @@ const base = {
 
 async function erroresDe(data: Record<string, unknown>): Promise<string[]> {
   const errors = await validate(plainToInstance(CreateContactoDto, data))
-  return errors.map(e => e.property)
+  return errors.map((e) => e.property)
 }
 
 describe('CreateContactoDto', () => {
@@ -37,8 +37,9 @@ describe('CreateContactoDto', () => {
   })
 
   it('rechaza un mensaje por encima del tope', async () => {
-    expect(await erroresDe({ ...base, mensaje: 'x'.repeat(MAX_MENSAJE_CONTACTO + 1) }))
-      .toContain('mensaje')
+    expect(await erroresDe({ ...base, mensaje: 'x'.repeat(MAX_MENSAJE_CONTACTO + 1) })).toContain(
+      'mensaje',
+    )
   })
 
   it('rechaza un email inválido', async () => {
@@ -46,7 +47,11 @@ describe('CreateContactoDto', () => {
   })
 
   it('hace trim antes de guardar', async () => {
-    const dto = plainToInstance(CreateContactoDto, { ...base, nombre: '  Ana  ', telefono: ' 3001234567 ' })
+    const dto = plainToInstance(CreateContactoDto, {
+      ...base,
+      nombre: '  Ana  ',
+      telefono: ' 3001234567 ',
+    })
     expect(await validate(dto)).toEqual([])
     expect(dto.nombre).toBe('Ana')
     expect(dto.telefono).toBe('3001234567')

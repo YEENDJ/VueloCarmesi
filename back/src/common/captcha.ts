@@ -1,5 +1,9 @@
 import {
-  ForbiddenException, Injectable, Logger, type CanActivate, type ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  type CanActivate,
+  type ExecutionContext,
 } from '@nestjs/common'
 import type { Request } from 'express'
 
@@ -52,12 +56,15 @@ export class CaptchaGuard implements CanActivate {
 
     if (resultado.success === true) return true
     const codigos = resultado['error-codes'] ?? []
-    if (codigos.some(c => FALLAS_AJENAS.includes(c))) {
-      this.logger.error(`Captcha sin verificar, se deja pasar: ${codigos.join(', ')}. Revisar TURNSTILE_SECRET_KEY`)
+    if (codigos.some((c) => FALLAS_AJENAS.includes(c))) {
+      this.logger.error(
+        `Captcha sin verificar, se deja pasar: ${codigos.join(', ')}. Revisar TURNSTILE_SECRET_KEY`,
+      )
       return true
     }
     throw rechazo()
   }
 }
 
-const rechazo = () => new ForbiddenException('No se pudo comprobar que eres una persona. Intenta de nuevo')
+const rechazo = () =>
+  new ForbiddenException('No se pudo comprobar que eres una persona. Intenta de nuevo')

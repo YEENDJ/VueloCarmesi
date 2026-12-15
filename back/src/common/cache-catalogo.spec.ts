@@ -37,7 +37,8 @@ describe('catálogo público', () => {
   })
 
   const leer = (ruta = '/productos') => request(app.getHttpServer()).get(ruta)
-  const guardar = () => request(app.getHttpServer()).patch('/productos/p1').set('x-admin-key', CLAVE_ADMIN).send({})
+  const guardar = () =>
+    request(app.getHttpServer()).patch('/productos/p1').set('x-admin-key', CLAVE_ADMIN).send({})
 
   it('repetir la lectura no vuelve a la base, ni con parámetros inventados', async () => {
     expect((await leer()).body).toEqual([{ id: 'p1' }])
@@ -53,8 +54,8 @@ describe('catálogo público', () => {
   })
 
   it('muchas a la vez hacen una sola consulta', async () => {
-    service.findAll.mockImplementation(() => new Promise(r => setTimeout(() => r([]), 50)))
-    await Promise.all(Array.from({ length: 10 }, () => leer().then(r => r.status)))
+    service.findAll.mockImplementation(() => new Promise((r) => setTimeout(() => r([]), 50)))
+    await Promise.all(Array.from({ length: 10 }, () => leer().then((r) => r.status)))
     expect(service.findAll).toHaveBeenCalledTimes(1)
   })
 
@@ -74,7 +75,9 @@ describe('catálogo público', () => {
   })
 
   it('un fallo no se guarda', async () => {
-    service.findBySlug.mockRejectedValueOnce(new NotFoundException()).mockResolvedValue({ id: 'p1' })
+    service.findBySlug
+      .mockRejectedValueOnce(new NotFoundException())
+      .mockResolvedValue({ id: 'p1' })
     expect((await leer('/productos/slug/cafe')).status).toBe(404)
     expect((await leer('/productos/slug/cafe')).status).toBe(200)
   })

@@ -9,8 +9,11 @@ describe('fechas del avance', () => {
   })
 
   it('una corrección hacia atrás conserva la hora del paso al que vuelve', () => {
-    expect(fechasAlPasarA('pagado', { pagadoEn: antes, enviadoEn: ahora }, ahora))
-      .toEqual({ pagadoEn: antes, enviadoEn: null, entregadoEn: null })
+    expect(fechasAlPasarA('pagado', { pagadoEn: antes, enviadoEn: ahora }, ahora)).toEqual({
+      pagadoEn: antes,
+      enviadoEn: null,
+      entregadoEn: null,
+    })
   })
 
   it('cancelado, expirado y revisión no tocan las fechas', () => {

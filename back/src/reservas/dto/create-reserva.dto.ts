@@ -1,11 +1,18 @@
 import { Transform } from 'class-transformer'
 import {
-  IsDateString, IsEmail, IsInt, IsNotEmpty, IsOptional,
-  IsString, Length, Matches, MaxLength, Min,
+  IsDateString,
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  MaxLength,
+  Min,
 } from 'class-validator'
 
-const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value
+const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value)
 
 /**
  * De 7 a 15 dígitos, con espacios o guiones. El tope de 30 caracteres es por los
@@ -14,7 +21,8 @@ const trim = ({ value }: { value: unknown }) =>
 export const TELEFONO_REGEX = /^(?=.{7,30}$)\+?(?:[\s-]*\d){7,15}[\s-]*$/
 
 export class CreateReservaDto {
-  @IsString() @IsNotEmpty()
+  @IsString()
+  @IsNotEmpty()
   experienciaId: string
 
   // Solo el día, `YYYY-MM-DD`: el rango (de mañana a seis meses) lo revisa el
@@ -50,6 +58,7 @@ export class CreateReservaDto {
   notas?: string
 
   // Honeypot anti-bots: los humanos nunca llenan este campo
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
   website?: string
 }

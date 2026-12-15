@@ -112,8 +112,13 @@ describe('ExperienciasService: slug estable', () => {
     mockPrisma.experiencia.create.mockResolvedValue(FICHA)
 
     await service.create({
-      nombre: 'Ruta del Cacao', descripcionLarga: 'x', duracion: '3 horas',
-      precio: 95000, capacidad: 12, imagenes: ['a.jpg'], incluye: ['Guía'],
+      nombre: 'Ruta del Cacao',
+      descripcionLarga: 'x',
+      duracion: '3 horas',
+      precio: 95000,
+      capacidad: 12,
+      imagenes: ['a.jpg'],
+      incluye: ['Guía'],
     })
 
     expect(mockSlugs.libre).toHaveBeenCalledWith('experiencia', 'Ruta del Cacao')
@@ -131,8 +136,9 @@ describe('ExperienciasService.findBySlug', () => {
   // La URL vieja tiene que encontrar la ficha y devolverla con el slug de hoy:
   // con eso la página responde 308 a la nueva en vez de 404.
   it('un slug anterior devuelve la ficha con su slug vigente', async () => {
-    mockPrisma.experiencia.findUnique.mockImplementation(({ where }: { where: { slug?: string; id?: string } }) =>
-      Promise.resolve(where.id === 'exp1' ? FICHA : null),
+    mockPrisma.experiencia.findUnique.mockImplementation(
+      ({ where }: { where: { slug?: string; id?: string } }) =>
+        Promise.resolve(where.id === 'exp1' ? FICHA : null),
     )
     mockPrisma.experienciaTraduccion.findFirst.mockResolvedValue(null)
     mockSlugs.duenoAnterior.mockResolvedValue('exp1')
@@ -159,12 +165,15 @@ describe('ExperienciasService.findBySlug', () => {
   })
 
   it('404 si el slug anterior es de una archivada', async () => {
-    mockPrisma.experiencia.findUnique.mockImplementation(({ where }: { where: { slug?: string; id?: string } }) =>
-      Promise.resolve(where.id === 'exp1' ? { ...FICHA, archivada: true } : null),
+    mockPrisma.experiencia.findUnique.mockImplementation(
+      ({ where }: { where: { slug?: string; id?: string } }) =>
+        Promise.resolve(where.id === 'exp1' ? { ...FICHA, archivada: true } : null),
     )
     mockPrisma.experienciaTraduccion.findFirst.mockResolvedValue(null)
     mockSlugs.duenoAnterior.mockResolvedValue('exp1')
-    await expect(service.findBySlug('experiencia-cacaotera')).rejects.toBeInstanceOf(NotFoundException)
+    await expect(service.findBySlug('experiencia-cacaotera')).rejects.toBeInstanceOf(
+      NotFoundException,
+    )
   })
 
   it('404 si no es vigente ni anterior', async () => {

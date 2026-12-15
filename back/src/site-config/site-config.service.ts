@@ -60,7 +60,7 @@ export class SiteConfigService {
    */
   async getAll(idioma = IDIOMA_ORIGEN, conPrivadas = false): Promise<Record<string, string>> {
     const rows = await this.prisma.siteConfig.findMany()
-    const todo = Object.fromEntries(rows.map(r => [r.key, r.value]))
+    const todo = Object.fromEntries(rows.map((r) => [r.key, r.value]))
     const privadas: readonly string[] = CLAVES_PRIVADAS
 
     const salida: Record<string, string> = {}
@@ -121,11 +121,11 @@ export class SiteConfigService {
   private async traducirCambios(data: Record<string, string>): Promise<void> {
     if (!this.traduccion.disponible) return
 
-    const pendientes = CLAVES_TRADUCIBLES.filter(c => data[c]?.trim())
+    const pendientes = CLAVES_TRADUCIBLES.filter((c) => data[c]?.trim())
     if (pendientes.length === 0) return
 
     try {
-      const origen = Object.fromEntries(pendientes.map(c => [c, data[c]]))
+      const origen = Object.fromEntries(pendientes.map((c) => [c, data[c]]))
       const res = await this.traduccion.traducir(origen, pendientes, [])
       if (!res) return
 

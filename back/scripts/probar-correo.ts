@@ -16,7 +16,7 @@ async function main() {
     process.exit(1)
   }
   console.log(`Enviando desde ${process.env.EMAIL_FROM ?? '(EMAIL_FROM sin definir)'} a ${to}…`)
-  await new EmailService().send(
+  await new EmailService().enviarUnaVez(
     to,
     'Prueba de correo — Vuelo Carmesí',
     '<p>Si lees esto, los correos de Vuelo Carmesí salen bien por Resend.</p>',

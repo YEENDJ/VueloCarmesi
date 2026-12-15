@@ -1,11 +1,14 @@
 import { calcularAbono, leerPorcentajeAbono, porcentajeAbonoValido } from './abono'
 
 describe('porcentaje de abono', () => {
-  it.each(['1', '30', '100', ' 45 '])('acepta %p', v => expect(porcentajeAbonoValido(v)).toBe(true))
+  it.each(['1', '30', '100', ' 45 '])('acepta %p', (v) =>
+    expect(porcentajeAbonoValido(v)).toBe(true),
+  )
 
   // Cada uno de estos, guardado a ciegas, haría que la reserva cobrara cero o de más.
-  it.each(['0', '101', '30%', '30.5', 'treinta', '', '-5', '1000'])('rechaza %p', v =>
-    expect(porcentajeAbonoValido(v)).toBe(false))
+  it.each(['0', '101', '30%', '30.5', 'treinta', '', '-5', '1000'])('rechaza %p', (v) =>
+    expect(porcentajeAbonoValido(v)).toBe(false),
+  )
 
   it('sin clave usa el 30 sin marcarlo como error', () => {
     expect(leerPorcentajeAbono(undefined)).toEqual({ porcentaje: 30, valido: true })

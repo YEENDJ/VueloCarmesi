@@ -14,7 +14,12 @@ describe('LimiteFormularios', () => {
     const module = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot(LIMITES_FORMULARIOS)],
       controllers: [ContactoController],
-      providers: [{ provide: ContactoService, useValue: { create: jest.fn().mockResolvedValue({ id: 'c1' }) } }],
+      providers: [
+        {
+          provide: ContactoService,
+          useValue: { create: jest.fn().mockResolvedValue({ id: 'c1' }) },
+        },
+      ],
     }).compile()
     app = module.createNestApplication()
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }))

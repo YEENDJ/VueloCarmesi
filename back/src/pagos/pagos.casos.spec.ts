@@ -18,7 +18,10 @@ import { FirmaInvalidaError } from './proveedor'
 // --- Prisma en memoria ------------------------------------------------------
 
 type Fila = Record<string, any>
-type Tablas = Record<'pedido' | 'itemPedido' | 'producto' | 'reserva' | 'experiencia' | 'pago', Fila[]>
+type Tablas = Record<
+  'pedido' | 'itemPedido' | 'producto' | 'reserva' | 'experiencia' | 'pago',
+  Fila[]
+>
 
 function cumple(fila: Fila, where: Fila = {}): boolean {
   return Object.entries(where).every(([k, cond]) => {
@@ -52,18 +55,18 @@ class PrismaEnMemoria {
 
   private relaciones: Record<string, Record<string, (f: Fila) => Fila | Fila[] | null>> = {
     pedido: {
-      items: f => this.t.itemPedido.filter(i => i.pedidoId === f.id),
-      pagos: f => this.t.pago.filter(p => p.pedidoId === f.id),
+      items: (f) => this.t.itemPedido.filter((i) => i.pedidoId === f.id),
+      pagos: (f) => this.t.pago.filter((p) => p.pedidoId === f.id),
     },
     reserva: {
-      pagos: f => this.t.pago.filter(p => p.reservaId === f.id),
-      experiencia: f => this.t.experiencia.find(e => e.id === f.experienciaId) ?? null,
+      pagos: (f) => this.t.pago.filter((p) => p.reservaId === f.id),
+      experiencia: (f) => this.t.experiencia.find((e) => e.id === f.experienciaId) ?? null,
     },
     pago: {
-      pedido: f => this.t.pedido.find(p => p.id === f.pedidoId) ?? null,
-      reserva: f => this.t.reserva.find(r => r.id === f.reservaId) ?? null,
+      pedido: (f) => this.t.pedido.find((p) => p.id === f.pedidoId) ?? null,
+      reserva: (f) => this.t.reserva.find((r) => r.id === f.reservaId) ?? null,
     },
-    itemPedido: { producto: f => this.t.producto.find(p => p.id === f.productoId) ?? null },
+    itemPedido: { producto: (f) => this.t.producto.find((p) => p.id === f.productoId) ?? null },
     experiencia: {},
     producto: {},
   }
@@ -71,15 +74,22 @@ class PrismaEnMemoria {
   private vista(modelo: string, fila: Fila | undefined, args: Fila = {}): Fila | null {
     if (!fila) return null
     if (args.select) {
-      return Object.fromEntries(Object.keys(args.select).map(k => [k, fila[k]]))
+      return Object.fromEntries(Object.keys(args.select).map((k) => [k, fila[k]]))
     }
     const salida: Fila = { ...fila }
     for (const [rel, sub] of Object.entries(args.include ?? {})) {
-      const destino = { pedido: 'pedido', reserva: 'reserva', items: 'itemPedido', pagos: 'pago', experiencia: 'experiencia', producto: 'producto' }[rel]!
+      const destino = {
+        pedido: 'pedido',
+        reserva: 'reserva',
+        items: 'itemPedido',
+        pagos: 'pago',
+        experiencia: 'experiencia',
+        producto: 'producto',
+      }[rel]!
       const valor = this.relaciones[modelo][rel](fila)
       const subArgs = sub === true ? {} : (sub as Fila)
       salida[rel] = Array.isArray(valor)
-        ? valor.map(v => this.vista(destino, v, subArgs))
+        ? valor.map((v) => this.vista(destino, v, subArgs))
         : this.vista(destino, valor ?? undefined, subArgs)
     }
     return salida
@@ -88,35 +98,60 @@ class PrismaEnMemoria {
   private delegado(modelo: keyof Tablas) {
     const tabla = () => this.t[modelo]
     return {
-      findUnique: async (a: Fila) => this.vista(modelo, tabla().find(f => cumple(f, a.where)), a),
+      findUnique: async (a: Fila) =>
+        this.vista(
+          modelo,
+          tabla().find((f) => cumple(f, a.where)),
+          a,
+        ),
       findUniqueOrThrow: async (a: Fila) => {
-        const r = this.vista(modelo, tabla().find(f => cumple(f, a.where)), a)
+        const r = this.vista(
+          modelo,
+          tabla().find((f) => cumple(f, a.where)),
+          a,
+        )
         if (!r) throw new Error('no existe')
         return r
       },
       findMany: async (a: Fila = {}) =>
-        tabla().filter(f => cumple(f, a.where)).slice(0, a.take ?? Infinity).map(f => this.vista(modelo, f, a)),
+        tabla()
+          .filter((f) => cumple(f, a.where))
+          .slice(0, a.take ?? Infinity)
+          .map((f) => this.vista(modelo, f, a)),
       create: async (a: Fila) => {
-        const base = modelo === 'pago'
-          ? { estado: 'pendiente', moneda: 'COP', proveedorTxId: null, metodo: null, motivo: null, payload: {}, pedidoId: null, reservaId: null, createdAt: this.reloj, updatedAt: this.reloj }
-          : {}
+        const base =
+          modelo === 'pago'
+            ? {
+                estado: 'pendiente',
+                moneda: 'COP',
+                proveedorTxId: null,
+                metodo: null,
+                motivo: null,
+                payload: {},
+                pedidoId: null,
+                reservaId: null,
+                createdAt: this.reloj,
+                updatedAt: this.reloj,
+              }
+            : {}
         const fila = { id: `${modelo}_${++this.seq}`, ...base, ...a.data }
-        if (modelo === 'pago' && tabla().some(p => p.referencia === fila.referencia)) throw new Error('referencia duplicada')
+        if (modelo === 'pago' && tabla().some((p) => p.referencia === fila.referencia))
+          throw new Error('referencia duplicada')
         tabla().push(fila)
         return { ...fila }
       },
       update: async (a: Fila) => {
-        const fila = tabla().find(f => cumple(f, a.where))
+        const fila = tabla().find((f) => cumple(f, a.where))
         if (!fila) throw new Error('no existe')
         aplicar(fila, a.data)
         return this.vista(modelo, fila, a)
       },
       updateMany: async (a: Fila) => {
-        const filas = tabla().filter(f => cumple(f, a.where))
-        filas.forEach(f => aplicar(f, a.data))
+        const filas = tabla().filter((f) => cumple(f, a.where))
+        filas.forEach((f) => aplicar(f, a.data))
         return { count: filas.length }
       },
-      count: async (a: Fila) => tabla().filter(f => cumple(f, a.where)).length,
+      count: async (a: Fila) => tabla().filter((f) => cumple(f, a.where)).length,
     }
   }
 
@@ -154,6 +189,7 @@ function montar() {
     alertarPago: jest.fn().mockResolvedValue(undefined),
     enviarPagoRechazado: jest.fn().mockResolvedValue(undefined),
     enviarPagoEnRevisionCliente: jest.fn().mockResolvedValue(undefined),
+    alertarConfiguracion: jest.fn().mockResolvedValue(undefined),
   }
   const proveedor = new ProveedorFalso('secreto-de-prueba')
   const pagos = new PagosService(prisma as any, notificaciones as any, proveedor)
@@ -166,37 +202,79 @@ function montar() {
   function pedido(extra: Fila = {}) {
     prisma.t.producto[0].stock -= 2
     const p = {
-      id: 'ped1', nombre: 'Ana', email: 'ana@x.co', telefono: '3001234567',
-      direccion: 'Calle 1', ciudad: 'Villavicencio', codigoPostal: '500001',
-      total: 100000, estado: 'pendiente_pago', venceEn: new Date(T0.getTime() + 30 * MIN),
-      stockApartado: true, createdAt: T0, ...extra,
+      id: 'ped1',
+      nombre: 'Ana',
+      email: 'ana@x.co',
+      telefono: '3001234567',
+      direccion: 'Calle 1',
+      ciudad: 'Villavicencio',
+      codigoPostal: '500001',
+      total: 100000,
+      estado: 'pendiente_pago',
+      venceEn: new Date(T0.getTime() + 30 * MIN),
+      stockApartado: true,
+      createdAt: T0,
+      ...extra,
     }
     prisma.t.pedido.push(p)
-    prisma.t.itemPedido.push({ id: 'it1', pedidoId: 'ped1', productoId: 'choco', cantidad: 2, precio: 50000 })
+    prisma.t.itemPedido.push({
+      id: 'it1',
+      pedidoId: 'ped1',
+      productoId: 'choco',
+      cantidad: 2,
+      precio: 50000,
+    })
     return p
   }
 
   function reserva(extra: Fila = {}) {
     const r = {
-      id: 'res1', experienciaId: 'cacao', fecha: new Date('2026-10-20'), cantidadPersonas: 2,
-      nombre: 'Luis', email: 'luis@x.co', telefono: '3007654321', notas: null,
-      total: 200000, porcentajeAbono: 30, montoAbono: 60000,
-      estado: 'pendiente_pago', venceEn: new Date(T0.getTime() + 30 * MIN), createdAt: T0, ...extra,
+      id: 'res1',
+      experienciaId: 'cacao',
+      fecha: new Date('2026-10-20'),
+      cantidadPersonas: 2,
+      nombre: 'Luis',
+      email: 'luis@x.co',
+      telefono: '3007654321',
+      notas: null,
+      total: 200000,
+      porcentajeAbono: 30,
+      montoAbono: 60000,
+      estado: 'pendiente_pago',
+      venceEn: new Date(T0.getTime() + 30 * MIN),
+      createdAt: T0,
+      ...extra,
     }
     prisma.t.reserva.push(r)
     return r
   }
 
   /** La pasarela llama al webhook con este resultado. */
-  async function webhook(referencia: string, estado: 'aprobado' | 'rechazado' | 'anulado' | 'pendiente', monto: number, extra = {}) {
+  async function webhook(
+    referencia: string,
+    estado: 'aprobado' | 'rechazado' | 'anulado' | 'pendiente',
+    monto: number,
+    extra = {},
+  ) {
     const { body, firma } = proveedor.simular(referencia, estado, monto, extra)
     await pagos.procesarWebhook(body, { [CABECERA_FIRMA_FALSA]: firma })
   }
 
   const stock = () => prisma.t.producto[0].stock
-  const pagoDe = (ref: string) => prisma.t.pago.find(p => p.referencia === ref)!
+  const pagoDe = (ref: string) => prisma.t.pago.find((p) => p.referencia === ref)!
 
-  return { prisma, notificaciones, proveedor, pagos, vencimiento, pedido, reserva, webhook, stock, pagoDe }
+  return {
+    prisma,
+    notificaciones,
+    proveedor,
+    pagos,
+    vencimiento,
+    pedido,
+    reserva,
+    webhook,
+    stock,
+    pagoDe,
+  }
 }
 
 // --- Casos -------------------------------------------------------------------
@@ -231,7 +309,10 @@ describe('Pagos: casos en que el pago no se completa', () => {
 
     await e.webhook(referencia, 'rechazado', 100000, { motivo: 'Fondos insuficientes' })
 
-    expect(e.pagoDe(referencia)).toMatchObject({ estado: 'rechazado', motivo: 'Fondos insuficientes' })
+    expect(e.pagoDe(referencia)).toMatchObject({
+      estado: 'rechazado',
+      motivo: 'Fondos insuficientes',
+    })
     expect(e.prisma.t.pedido[0].estado).toBe('pendiente_pago')
     expect(e.stock()).toBe(1)
     expect(e.notificaciones.enviarConfirmacionPedido).not.toHaveBeenCalled()
@@ -243,7 +324,10 @@ describe('Pagos: casos en que el pago no se completa', () => {
     const primero = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
     await e.webhook(primero.referencia, 'rechazado', 100000)
 
-    const segundo = await e.pagos.crearIntento({ pedidoId: 'ped1' }, new Date(T0.getTime() + 5 * MIN))
+    const segundo = await e.pagos.crearIntento(
+      { pedidoId: 'ped1' },
+      new Date(T0.getTime() + 5 * MIN),
+    )
     expect(segundo.referencia).not.toBe(primero.referencia)
     await e.webhook(segundo.referencia, 'aprobado', 100000)
 
@@ -264,8 +348,9 @@ describe('Pagos: casos en que el pago no se completa', () => {
     expect(e.prisma.t.pedido[0].estado).toBe('pendiente_pago')
     expect(e.stock()).toBe(1)
 
-    await expect(e.pagos.crearIntento({ pedidoId: 'ped1' }, new Date(T0.getTime() + 10 * MIN)))
-      .rejects.toThrow(ConflictException)
+    await expect(
+      e.pagos.crearIntento({ pedidoId: 'ped1' }, new Date(T0.getTime() + 10 * MIN)),
+    ).rejects.toThrow(ConflictException)
   })
 
   it('caso 4 · el estado avisa al checkout si el banco tiene el pago en curso', async () => {
@@ -274,14 +359,19 @@ describe('Pagos: casos en que el pago no se completa', () => {
     const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
 
     // Abrió la pasarela y la cerró: no hay transacción, puede reintentar ya.
-    expect(await e.pagos.estadoPublico(referencia, T0)).toMatchObject({ estado: 'pendiente', enCurso: false })
+    expect(await e.pagos.estadoPublico(referencia, T0)).toMatchObject({
+      estado: 'pendiente',
+      enCurso: false,
+    })
 
     await e.webhook(referencia, 'pendiente', 100000, { metodo: 'pse' })
-    expect(await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + 2 * HORA)))
-      .toMatchObject({ estado: 'pendiente', enCurso: true })
+    expect(
+      await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + 2 * HORA)),
+    ).toMatchObject({ estado: 'pendiente', enCurso: true })
     // Pasado el tope deja de contar como en curso, igual que en el vencimiento.
-    expect(await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + 25 * HORA)))
-      .toMatchObject({ enCurso: false })
+    expect(
+      await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + 25 * HORA)),
+    ).toMatchObject({ enCurso: false })
   })
 
   it('caso 4 · pasado el tope de 24 horas, vence igual', async () => {
@@ -322,7 +412,10 @@ describe('Pagos: casos en que el pago no se completa', () => {
 
     // El dinero ya se cobró: el pago queda aprobado aunque el pedido no avance.
     expect(e.pagoDe(referencia).estado).toBe('aprobado')
-    expect(e.prisma.t.pedido[0]).toMatchObject({ estado: 'requiere_revision', stockApartado: false })
+    expect(e.prisma.t.pedido[0]).toMatchObject({
+      estado: 'requiere_revision',
+      stockApartado: false,
+    })
     // Y el descuento a medias se deshizo: nadie perdió la unidad que quedaba.
     expect(e.stock()).toBe(1)
     expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
@@ -363,7 +456,12 @@ describe('Pagos: casos en que el pago no se completa', () => {
 
     const estado = await e.pagos.estadoPublico(referencia)
 
-    expect(estado).toMatchObject({ estado: 'aprobado', estadoDueno: 'pagado', tipo: 'pedido', monto: 100000 })
+    expect(estado).toMatchObject({
+      estado: 'aprobado',
+      estadoDueno: 'pagado',
+      tipo: 'pedido',
+      monto: 100000,
+    })
     // Sin datos personales: la referencia viaja en una URL.
     expect(JSON.stringify(estado)).not.toMatch(/ana@x\.co|Ana|3001234567/)
   })
@@ -374,7 +472,8 @@ describe('Pagos: casos en que el pago no se completa', () => {
     const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
     const consultar = jest.spyOn(e.proveedor, 'consultarTransaccion')
 
-    for (let i = 0; i < 10; i++) await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + i * 100))
+    for (let i = 0; i < 10; i++)
+      await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + i * 100))
     expect(consultar).toHaveBeenCalledTimes(1)
 
     await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + 4000))
@@ -392,7 +491,9 @@ describe('Pagos: casos en que el pago no se completa', () => {
     const e = montar()
     e.pedido()
     for (let i = 0; i < 6; i++) await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
-    const consultar = jest.spyOn(e.proveedor, 'consultarTransaccion').mockRejectedValue(new Error('timeout'))
+    const consultar = jest
+      .spyOn(e.proveedor, 'consultarTransaccion')
+      .mockRejectedValue(new Error('timeout'))
 
     expect(await e.vencimiento.conciliar(new Date(T0.getTime() + 15 * MIN))).toBe(0)
     expect(consultar).toHaveBeenCalledTimes(3)
@@ -462,6 +563,172 @@ describe('Pagos: casos en que el pago no se completa', () => {
     expect(e.prisma.t.pedido[0].estado).toBe('pagado')
   })
 
+  it('caso 10 · el primero seguía en curso y el reintento se aprueba: cuenta de una vez', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    await e.webhook(referencia, 'pendiente', 100000, { proveedorTxId: 'tx-1' })
+    await e.webhook(referencia, 'aprobado', 100000, { proveedorTxId: 'tx-2' })
+
+    expect(e.pagoDe(referencia)).toMatchObject({ estado: 'aprobado', proveedorTxId: 'tx-2' })
+    expect(e.prisma.t.pedido[0].estado).toBe('pagado')
+    expect(e.notificaciones.enviarConfirmacionPedido).toHaveBeenCalledTimes(1)
+  })
+
+  it('caso 10 · el primero seguía en curso y el reintento se rechaza: puede volver a pagar', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    await e.webhook(referencia, 'pendiente', 100000, { proveedorTxId: 'tx-1' })
+    await e.webhook(referencia, 'rechazado', 100000, { proveedorTxId: 'tx-2' })
+
+    expect(e.pagoDe(referencia).estado).toBe('rechazado')
+    await expect(
+      e.pagos.crearIntento({ pedidoId: 'ped1' }, new Date(T0.getTime() + 5 * MIN)),
+    ).resolves.toBeDefined()
+  })
+
+  it('caso 10 · dos aprobadas con la misma referencia: avisa del cobro doble', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    await e.webhook(referencia, 'aprobado', 100000, { proveedorTxId: 'tx-1' })
+    await e.webhook(referencia, 'aprobado', 100000, { proveedorTxId: 'tx-2' })
+
+    expect(e.pagoDe(referencia).proveedorTxId).toBe('tx-1')
+    expect(e.prisma.t.pedido[0].estado).toBe('pagado')
+    expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requiereRevision: false,
+        motivo: expect.stringContaining('cobro doble'),
+      }),
+    )
+  })
+
+  /** Hace que `cambio` ocurra justo después de que el pago leyó a su dueño. */
+  function entreLecturaYCambio(e: ReturnType<typeof montar>, cambio: () => void) {
+    const leer = e.prisma.pago.findUniqueOrThrow
+    jest.spyOn(e.prisma.pago, 'findUniqueOrThrow').mockImplementationOnce(async (a) => {
+      const fila = await leer(a)
+      cambio()
+      return fila
+    })
+  }
+
+  it('choque · vence mientras se aprueba: queda pagado y con las unidades apartadas otra vez', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    entreLecturaYCambio(e, () => {
+      Object.assign(e.prisma.t.pedido[0], { estado: 'expirado', stockApartado: false })
+      e.prisma.t.producto[0].stock = 3
+    })
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.prisma.t.pedido[0]).toMatchObject({ estado: 'pagado', stockApartado: true })
+    expect(e.stock()).toBe(1)
+  })
+
+  it('choque · el pago mismo vence entre la lectura y el cambio: no se descarta', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    const transaccion = e.prisma.$transaction.bind(e.prisma)
+    jest.spyOn(e.prisma, '$transaction').mockImplementationOnce(async (cb) => {
+      e.pagoDe(referencia).estado = 'expirado'
+      Object.assign(e.prisma.t.pedido[0], { estado: 'expirado', stockApartado: false })
+      e.prisma.t.producto[0].stock = 3
+      return transaccion(cb)
+    })
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.pagoDe(referencia).estado).toBe('aprobado')
+    expect(e.prisma.t.pedido[0]).toMatchObject({ estado: 'pagado', stockApartado: true })
+  })
+
+  it('choque · otro pago lo aprueba primero: avisa del cobro doble', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    entreLecturaYCambio(e, () => {
+      e.prisma.t.pedido[0].estado = 'pagado'
+    })
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.notificaciones.enviarConfirmacionPedido).not.toHaveBeenCalled()
+    expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
+      expect.objectContaining({ motivo: expect.stringContaining('Cobro doble') }),
+    )
+  })
+
+  it('choque · cancelan la reserva mientras se aprueba su abono: a revisión, no se pisa', async () => {
+    const e = montar()
+    e.reserva()
+    const { referencia } = await e.pagos.crearIntento({ reservaId: 'res1' }, T0)
+    entreLecturaYCambio(e, () => {
+      e.prisma.t.reserva[0].estado = 'cancelada'
+    })
+    await e.webhook(referencia, 'aprobado', 60000)
+
+    expect(e.prisma.t.reserva[0].estado).toBe('requiere_revision')
+  })
+
+  it('choque · si la base deshace la transacción por un deadlock, se repite', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    jest
+      .spyOn(e.prisma, '$transaction')
+      .mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'P2034' }))
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.prisma.t.pedido[0].estado).toBe('pagado')
+    expect(e.notificaciones.enviarConfirmacionPedido).toHaveBeenCalledTimes(1)
+  })
+
+  it('un pago de las llaves de prueba no se aprueba con las de producción puestas', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    e.pagoDe(referencia).modo = 'produccion' // el proveedor de las pruebas es de «prueba»
+    await e.webhook(referencia, 'aprobado', 100000)
+
+    expect(e.prisma.t.pedido[0].estado).toBe('pendiente_pago')
+    const consultar = jest.spyOn(e.proveedor, 'consultarTransaccion')
+    await e.vencimiento.conciliar(new Date(T0.getTime() + 15 * MIN))
+    expect(consultar).not.toHaveBeenCalled()
+  })
+
+  it('al arrancar avisa del cobro mal configurado, solo en Render', () => {
+    const env = { ...process.env }
+    const e = montar()
+    try {
+      process.env.PAGOS_PROVEEDOR = 'falso'
+      delete process.env.RENDER
+      e.pagos.onApplicationBootstrap()
+      expect(e.notificaciones.alertarConfiguracion).not.toHaveBeenCalled()
+      process.env.RENDER = 'true'
+      e.pagos.onApplicationBootstrap()
+      expect(e.notificaciones.alertarConfiguracion).toHaveBeenCalledWith(
+        expect.stringContaining('PRUEBAS'),
+      )
+    } finally {
+      process.env = env
+    }
+  })
+
+  it('el checkout vence con lo apartado, y al reintentar no lleva datos del cliente', async () => {
+    const e = montar()
+    const p = e.pedido()
+    const crear = jest.spyOn(e.proveedor, 'crearCheckout')
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    expect(crear.mock.calls[0][0].venceEn).toEqual(p.venceEn)
+    expect(crear.mock.calls[0][1]).toMatchObject({ email: 'ana@x.co' })
+
+    await e.pagos.reintentar(referencia, 'es', T0)
+    expect(crear.mock.calls[1][1]).toBeNull()
+  })
+
   it('caso 10 · una transacción ajena que no es aprobación no toca el pago', async () => {
     const e = montar()
     e.pedido()
@@ -484,7 +751,9 @@ describe('Pagos: casos en que el pago no se completa', () => {
     expect(e.pagoDe(referencia).estado).toBe('anulado')
     expect(e.prisma.t.pedido[0].estado).toBe('requiere_revision')
     expect(e.stock()).toBe(1) // no se devolvió: puede estar ya despachado
-    expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(expect.objectContaining({ requiereRevision: true }))
+    expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
+      expect.objectContaining({ requiereRevision: true }),
+    )
   })
 })
 
@@ -495,8 +764,9 @@ describe('Pagos: otras defensas', () => {
     const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
     const { body } = e.proveedor.simular(referencia, 'aprobado', 100000)
 
-    await expect(e.pagos.procesarWebhook(body, { [CABECERA_FIRMA_FALSA]: 'inventada' }))
-      .rejects.toThrow(FirmaInvalidaError)
+    await expect(
+      e.pagos.procesarWebhook(body, { [CABECERA_FIRMA_FALSA]: 'inventada' }),
+    ).rejects.toThrow(FirmaInvalidaError)
     expect(e.prisma.t.pedido[0].estado).toBe('pendiente_pago')
   })
 
@@ -507,11 +777,19 @@ describe('Pagos: otras defensas', () => {
     // Un aprobado auténtico de otro pago, reenviado con esta referencia. La
     // pasarela falsa firma el cuerpo entero; aquí se firma a mano para simular
     // lo que la firma de Wompi no cubre.
-    const alterado = Buffer.from(JSON.stringify({
-      referencia, proveedorTxId: 'tx-de-otro-pedido', estado: 'aprobado', monto: 100000, payload: {},
-    }))
+    const alterado = Buffer.from(
+      JSON.stringify({
+        referencia,
+        proveedorTxId: 'tx-de-otro-pedido',
+        estado: 'aprobado',
+        monto: 100000,
+        payload: {},
+      }),
+    )
 
-    await e.pagos.procesarWebhook(alterado, { [CABECERA_FIRMA_FALSA]: e.proveedor.firmar(alterado) })
+    await e.pagos.procesarWebhook(alterado, {
+      [CABECERA_FIRMA_FALSA]: e.proveedor.firmar(alterado),
+    })
 
     expect(e.pagoDe(referencia).estado).toBe('pendiente')
     expect(e.prisma.t.pedido[0].estado).toBe('pendiente_pago')
@@ -522,9 +800,15 @@ describe('Pagos: otras defensas', () => {
     e.pedido()
     const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
     e.proveedor.simular(referencia, 'rechazado', 100000, { proveedorTxId: 'tx-1' })
-    const dice = Buffer.from(JSON.stringify({
-      referencia, proveedorTxId: 'tx-1', estado: 'aprobado', monto: 100000, payload: {},
-    }))
+    const dice = Buffer.from(
+      JSON.stringify({
+        referencia,
+        proveedorTxId: 'tx-1',
+        estado: 'aprobado',
+        monto: 100000,
+        payload: {},
+      }),
+    )
 
     await e.pagos.procesarWebhook(dice, { [CABECERA_FIRMA_FALSA]: e.proveedor.firmar(dice) })
 
@@ -539,7 +823,9 @@ describe('Pagos: otras defensas', () => {
     const { body, firma } = e.proveedor.simular(referencia, 'aprobado', 100000)
     jest.spyOn(e.proveedor, 'consultarTransaccion').mockRejectedValueOnce(new Error('timeout'))
 
-    await expect(e.pagos.procesarWebhook(body, { [CABECERA_FIRMA_FALSA]: firma })).rejects.toThrow('timeout')
+    await expect(e.pagos.procesarWebhook(body, { [CABECERA_FIRMA_FALSA]: firma })).rejects.toThrow(
+      'timeout',
+    )
     expect(e.prisma.t.pedido[0].estado).toBe('pendiente_pago')
 
     await e.pagos.procesarWebhook(body, { [CABECERA_FIRMA_FALSA]: firma }) // el reintento
@@ -566,7 +852,10 @@ describe('Pagos: otras defensas', () => {
 
     expect(e.prisma.t.pedido[0].estado).toBe('pagado')
     expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
-      expect.objectContaining({ requiereRevision: false, motivo: expect.stringContaining('Cobro doble') }),
+      expect.objectContaining({
+        requiereRevision: false,
+        motivo: expect.stringContaining('Cobro doble'),
+      }),
     )
   })
 
@@ -583,15 +872,18 @@ describe('Pagos: otras defensas', () => {
   it('no abre intentos sobre algo vencido, ya pagado o sin pasarela', async () => {
     const e = montar()
     e.pedido()
-    await expect(e.pagos.crearIntento({ pedidoId: 'ped1' }, new Date(T0.getTime() + 31 * MIN)))
-      .rejects.toThrow(ConflictException)
+    await expect(
+      e.pagos.crearIntento({ pedidoId: 'ped1' }, new Date(T0.getTime() + 31 * MIN)),
+    ).rejects.toThrow(ConflictException)
 
     e.prisma.t.pedido[0].estado = 'pagado'
     await expect(e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)).rejects.toThrow(ConflictException)
 
     const apagado = new PagosService(e.prisma as any, e.notificaciones as any, null)
     expect(apagado.activo).toBe(false)
-    await expect(apagado.crearIntento({ pedidoId: 'ped1' }, T0)).rejects.toThrow(ServiceUnavailableException)
+    await expect(apagado.crearIntento({ pedidoId: 'ped1' }, T0)).rejects.toThrow(
+      ServiceUnavailableException,
+    )
   })
 
   it('cobra el monto guardado en el pedido, nunca uno que mande el cliente', async () => {
@@ -648,7 +940,10 @@ describe('Pagos: reservas, caso por caso', () => {
     const { referencia } = await e.pagos.crearIntento({ reservaId: 'res1' }, T0)
     await e.webhook(referencia, 'rechazado', 60000, { motivo: 'Fondos insuficientes' })
 
-    expect(e.pagoDe(referencia)).toMatchObject({ estado: 'rechazado', motivo: 'Fondos insuficientes' })
+    expect(e.pagoDe(referencia)).toMatchObject({
+      estado: 'rechazado',
+      motivo: 'Fondos insuficientes',
+    })
     expect(e.prisma.t.reserva[0].estado).toBe('pendiente_pago')
     expect(e.notificaciones.enviarConfirmacionReserva).not.toHaveBeenCalled()
   })
@@ -658,7 +953,10 @@ describe('Pagos: reservas, caso por caso', () => {
     e.reserva()
     const primero = await e.pagos.crearIntento({ reservaId: 'res1' }, T0)
     await e.webhook(primero.referencia, 'rechazado', 60000)
-    const segundo = await e.pagos.crearIntento({ reservaId: 'res1' }, new Date(T0.getTime() + 5 * MIN))
+    const segundo = await e.pagos.crearIntento(
+      { reservaId: 'res1' },
+      new Date(T0.getTime() + 5 * MIN),
+    )
     await e.webhook(segundo.referencia, 'aprobado', 60000)
 
     expect(segundo.referencia).not.toBe(primero.referencia)
@@ -674,8 +972,9 @@ describe('Pagos: reservas, caso por caso', () => {
 
     await e.vencimiento.vencerPendientes(new Date(T0.getTime() + 2 * HORA))
     expect(e.prisma.t.reserva[0].estado).toBe('pendiente_pago')
-    await expect(e.pagos.crearIntento({ reservaId: 'res1' }, new Date(T0.getTime() + 10 * MIN)))
-      .rejects.toThrow(ConflictException)
+    await expect(
+      e.pagos.crearIntento({ reservaId: 'res1' }, new Date(T0.getTime() + 10 * MIN)),
+    ).rejects.toThrow(ConflictException)
   })
 
   it('caso 4 · pasado el tope de 24 horas, vence igual', async () => {
@@ -789,15 +1088,21 @@ describe('Pagos: reservas, caso por caso', () => {
     await e.webhook(referencia, 'rechazado', 60000)
 
     expect(e.notificaciones.enviarPagoRechazado).toHaveBeenCalledWith({
-      tipo: 'reserva', nombre: 'Luis', email: 'luis@x.co', referencia, monto: 60000, venceEn,
+      tipo: 'reserva',
+      nombre: 'Luis',
+      email: 'luis@x.co',
+      referencia,
+      monto: 60000,
+      venceEn,
     })
   })
 
   it('no abre intentos sobre una reserva ya vencida o ya confirmada', async () => {
     const e = montar()
     e.reserva()
-    await expect(e.pagos.crearIntento({ reservaId: 'res1' }, new Date(T0.getTime() + 31 * MIN)))
-      .rejects.toThrow(ConflictException)
+    await expect(
+      e.pagos.crearIntento({ reservaId: 'res1' }, new Date(T0.getTime() + 31 * MIN)),
+    ).rejects.toThrow(ConflictException)
 
     e.prisma.t.reserva[0].estado = 'confirmada'
     await expect(e.pagos.crearIntento({ reservaId: 'res1' }, T0)).rejects.toThrow(ConflictException)
@@ -816,7 +1121,8 @@ describe('Pagos: avisos al cliente', () => {
     await e.webhook(referencia, 'aprobado', 100000)
 
     expect(e.notificaciones.enviarConfirmacionPedido).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'ped1' }), { monto: 100000 },
+      expect.objectContaining({ id: 'ped1' }),
+      { monto: 100000 },
     )
   })
 
@@ -827,7 +1133,8 @@ describe('Pagos: avisos al cliente', () => {
     await e.webhook(referencia, 'aprobado', 60000)
 
     expect(e.notificaciones.enviarConfirmacionReserva).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'res1', total: 200000, porcentajeAbono: 30 }), { monto: 60000 },
+      expect.objectContaining({ id: 'res1', total: 200000, porcentajeAbono: 30 }),
+      { monto: 60000 },
     )
   })
 
@@ -839,7 +1146,12 @@ describe('Pagos: avisos al cliente', () => {
     await e.webhook(referencia, 'rechazado', 100000, { motivo: 'Fondos insuficientes' })
 
     expect(e.notificaciones.enviarPagoRechazado).toHaveBeenCalledWith({
-      tipo: 'pedido', nombre: 'Ana', email: 'ana@x.co', referencia, monto: 100000, venceEn,
+      tipo: 'pedido',
+      nombre: 'Ana',
+      email: 'ana@x.co',
+      referencia,
+      monto: 100000,
+      venceEn,
     })
     expect(e.notificaciones.alertarPago).not.toHaveBeenCalled()
   })
@@ -884,7 +1196,11 @@ describe('Pagos: avisos al cliente', () => {
     await e.webhook(referencia, 'aprobado', 100000)
 
     expect(e.notificaciones.enviarPagoEnRevisionCliente).toHaveBeenCalledWith({
-      tipo: 'pedido', id: 'ped1', nombre: 'Ana', email: 'ana@x.co', monto: 100000,
+      tipo: 'pedido',
+      id: 'ped1',
+      nombre: 'Ana',
+      email: 'ana@x.co',
+      monto: 100000,
     })
   })
 
@@ -906,7 +1222,9 @@ describe('Pagos: avisos al cliente', () => {
     const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
     await e.webhook(referencia, 'aprobado', 1000) // monto distinto: a revisión
 
-    expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(expect.objectContaining({ requiereRevision: true }))
+    expect(e.notificaciones.alertarPago).toHaveBeenCalledWith(
+      expect.objectContaining({ requiereRevision: true }),
+    )
   })
 })
 
@@ -947,7 +1265,10 @@ describe('Pagos: lo que usa el front', () => {
     e.reserva()
     const { referencia } = await e.pagos.crearIntento({ reservaId: 'res1' }, T0)
     expect(await e.pagos.estadoPublico(referencia)).toMatchObject({
-      tipo: 'reserva', monto: 60000, total: 200000, codigo: 'VC-RES1',
+      tipo: 'reserva',
+      monto: 60000,
+      total: 200000,
+      codigo: 'VC-RES1',
     })
   })
 })

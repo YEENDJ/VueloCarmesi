@@ -55,12 +55,12 @@ export class HistorialSlugs {
       t.vigenteTraduccion(slug),
       t.anterior(slug),
     ])
-    return duenos.some(dueno => dueno !== null && dueno !== propioId)
+    return duenos.some((dueno) => dueno !== null && dueno !== propioId)
   }
 
   /** Slug libre derivado de un nombre. Solo para fichas o traducciones que nacen. */
   libre(entidad: EntidadConSlug, nombre: string, propioId?: string): Promise<string> {
-    return slugUnico(toSlug(nombre), slug => this.ocupado(entidad, slug, propioId))
+    return slugUnico(toSlug(nombre), (slug) => this.ocupado(entidad, slug, propioId))
   }
 
   /** El id de la ficha que usó este slug y ya no lo usa, o `null`. */
@@ -72,29 +72,39 @@ export class HistorialSlugs {
     const p = this.prisma
     if (entidad === 'experiencia') {
       return {
-        vigenteOrigen: slug =>
-          p.experiencia.findUnique({ where: { slug }, select: { id: true } }).then(r => r?.id ?? null),
-        vigenteTraduccion: slug =>
+        vigenteOrigen: (slug) =>
+          p.experiencia
+            .findUnique({ where: { slug }, select: { id: true } })
+            .then((r) => r?.id ?? null),
+        vigenteTraduccion: (slug) =>
           p.experienciaTraduccion
             .findFirst({ where: { slug }, select: { experienciaId: true } })
-            .then(r => r?.experienciaId ?? null),
-        anterior: slug =>
+            .then((r) => r?.experienciaId ?? null),
+        anterior: (slug) =>
           p.experienciaSlugAnterior
-            .findFirst({ where: { slug }, orderBy: { creadoEn: 'desc' }, select: { experienciaId: true } })
-            .then(r => r?.experienciaId ?? null),
+            .findFirst({
+              where: { slug },
+              orderBy: { creadoEn: 'desc' },
+              select: { experienciaId: true },
+            })
+            .then((r) => r?.experienciaId ?? null),
       }
     }
     return {
-      vigenteOrigen: slug =>
-        p.producto.findUnique({ where: { slug }, select: { id: true } }).then(r => r?.id ?? null),
-      vigenteTraduccion: slug =>
+      vigenteOrigen: (slug) =>
+        p.producto.findUnique({ where: { slug }, select: { id: true } }).then((r) => r?.id ?? null),
+      vigenteTraduccion: (slug) =>
         p.productoTraduccion
           .findFirst({ where: { slug }, select: { productoId: true } })
-          .then(r => r?.productoId ?? null),
-      anterior: slug =>
+          .then((r) => r?.productoId ?? null),
+      anterior: (slug) =>
         p.productoSlugAnterior
-          .findFirst({ where: { slug }, orderBy: { creadoEn: 'desc' }, select: { productoId: true } })
-          .then(r => r?.productoId ?? null),
+          .findFirst({
+            where: { slug },
+            orderBy: { creadoEn: 'desc' },
+            select: { productoId: true },
+          })
+          .then((r) => r?.productoId ?? null),
     }
   }
 }

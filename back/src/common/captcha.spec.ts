@@ -53,7 +53,10 @@ describe('captcha de los pedidos', () => {
   it('con un token bueno crea el pedido', async () => {
     responde({ success: true })
     expect((await enviar('bueno')).status).toBe(201)
-    expect(JSON.parse(http.mock.calls[0][1]!.body as string)).toEqual({ secret: 'secreto', response: 'bueno' })
+    expect(JSON.parse(http.mock.calls[0][1]!.body as string)).toEqual({
+      secret: 'secreto',
+      response: 'bueno',
+    })
   })
 
   it('un token falso, vencido o repetido se rechaza', async () => {

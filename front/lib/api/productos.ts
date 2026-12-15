@@ -1,5 +1,6 @@
 import type { Producto } from '@/lib/types'
 import { CABECERA_FRONT } from './clave-front'
+import { conRespaldo } from './respaldo'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 const CACHE: RequestInit = { headers: CABECERA_FRONT, next: { revalidate: 60, tags: ['productos'] } }
@@ -62,16 +63,19 @@ export const MOCK_PRODUCTOS: Producto[] = [
   },
 ]
 
-export async function getProductos(idioma = 'es'): Promise<Producto[]> {
-  try {
+/** `null` si no se pudo cargar: la tienda lo distingue de «no hay productos». */
+export async function cargarProductos(idioma = 'es'): Promise<Producto[] | null> {
+  const productos = await conRespaldo<Producto[]>(`productos:${idioma}`, async () => {
     const res = await fetch(conIdioma(`${BASE}/productos`, idioma), CACHE)
     if (!res.ok) throw new Error(`GET /productos respondió ${res.status}`)
     return res.json()
-  } catch (err) {
-    if (USAR_MOCKS) return MOCK_PRODUCTOS
-    console.error('[productos] no se pudo cargar el catálogo:', err)
-    return []
-  }
+  })
+  return productos ?? (USAR_MOCKS ? MOCK_PRODUCTOS : null)
+}
+
+/** Para donde la lista es un complemento y, sin ella, la sección no se muestra. */
+export async function getProductos(idioma = 'es'): Promise<Producto[]> {
+  return (await cargarProductos(idioma)) ?? []
 }
 
 export async function getProductoBySlug(

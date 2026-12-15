@@ -7,9 +7,7 @@ import { IsIn } from 'class-validator'
  * dos terminan el recorrido; se separan porque son justo la cuenta que importa:
  * de cada diez cotizaciones, cuántas se convierten en visita.
  */
-export const ESTADOS_SOLICITUD = [
-  'nueva', 'contactada', 'cotizada', 'cerrada', 'perdida',
-] as const
+export const ESTADOS_SOLICITUD = ['nueva', 'contactada', 'cotizada', 'cerrada', 'perdida'] as const
 
 export type EstadoSolicitud = (typeof ESTADOS_SOLICITUD)[number]
 

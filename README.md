@@ -216,7 +216,7 @@ nuevo y contenido de la base en español, porque el backend viejo ignora
 | Front | **Vercel** | https://www.vuelocarmesi.com | Automático al mergear a `main` |
 | Backend | **Render** | https://vuelocarmesi.onrender.com | Al mergear a `main` (verificar en Events si falló) |
 | Base de datos | **Supabase** (Postgres, Oregon) | — | No se despliega |
-| Reserva y respaldos | **Neon** + **Backblaze B2** | — | Workflow `respaldo-bd.yml`, cada 6 h |
+| Reserva y respaldos | **Neon** + **Backblaze B2** | — | Workflow `respaldo-bd.yml`, cada 6 h (lo lanza cron-job.org y lo vigila Healthchecks) |
 
 > ⚠️ **Hay UNA sola base de trabajo.** No existe entorno de pruebas separado: lo
 > que corras en local contra `DATABASE_URL` toca producción. Por eso las
@@ -255,6 +255,11 @@ cada paquete lista cuáles hacen falta.
 > impide consultarlas desde el panel. Lo que protege los endpoints de admin es
 > el `AdminGuard`, que exige `ADMIN_API_KEY`, no que la URL sea difícil de
 > encontrar. El CORS no protege nada aquí: solo lo respetan los navegadores.
+
+### Si algo se cae
+
+Qué ve el cliente, quién avisa y cómo se configura el monitoreo:
+[`docs/monitoreo.md`](docs/monitoreo.md).
 
 ### Cachés al desplegar
 

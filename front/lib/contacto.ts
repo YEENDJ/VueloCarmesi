@@ -75,13 +75,13 @@ export const CONTACTO = {
 /**
  * Quien responde legalmente por las ventas y por los datos: razon social (o el
  * nombre completo, si es persona natural) y NIT con digito de verificacion,
- * tal como salen en el RUT.
- *
- * PENDIENTE: el negocio no los ha entregado. Con `null` las politicas no
- * pintan la linea; al llenarlo aparece en terminos de la tienda, cancelacion y
- * datos personales, en los dos idiomas.
+ * tal como salen en el RUT. Lo entrego el negocio el 2026-12-15. Sale en
+ * terminos de la tienda, cancelacion y datos personales, en los dos idiomas.
  */
-export const IDENTIDAD_LEGAL: { razonSocial: string; nit: string } | null = null
+export const IDENTIDAD_LEGAL = {
+  razonSocial: 'Finca Agroturística Vuelo Carmesí',
+  nit: '31.037.221-4',
+} as const
 
 /**
  * Ubicacion de la finca, tomada del pin de Google Maps.

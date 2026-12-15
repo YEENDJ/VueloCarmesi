@@ -1,0 +1,5 @@
+# Commits de solo formato: GitHub los omite al mostrar quién escribió cada línea.
+# En local: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style(back): formatear todo con Prettier
+6bc08d91bac21611f5573fe2a909f923fba6f0ba

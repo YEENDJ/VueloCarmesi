@@ -1,4 +1,13 @@
-import { IsString, IsIn, IsOptional, IsNotEmpty, Matches, MaxLength, IsArray, ArrayNotEmpty } from 'class-validator'
+import {
+  IsString,
+  IsIn,
+  IsOptional,
+  IsNotEmpty,
+  Matches,
+  MaxLength,
+  IsArray,
+  ArrayNotEmpty,
+} from 'class-validator'
 import { TIPOS_AVE, PATRON_FOCO, MAX_ALT } from './create-ave.dto'
 
 export class UpdateAveDto {

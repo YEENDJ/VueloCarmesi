@@ -2,12 +2,7 @@ import { Injectable, Logger } from '@nestjs/common'
 import { DeepLClient, GlossaryEntries, type GlossaryInfo } from 'deepl-node'
 import { createHash } from 'crypto'
 import { ENTRADAS_GLOSARIO, CONTEXTO, INSTRUCCIONES } from './glosario'
-import {
-  camposACambiar,
-  huellasDe,
-  type MapaHuellas,
-  type MapaRevisados,
-} from './campos'
+import { camposACambiar, huellasDe, type MapaHuellas, type MapaRevisados } from './campos'
 
 /**
  * Techo duro de espera. El admin está mirando un spinner mientras esto corre,
@@ -95,9 +90,7 @@ export class TraduccionService {
       const campos = await this.conTope(this.pedirTraduccion(origen, pendientes, camposLista))
       return { campos, huellas }
     } catch (err) {
-      this.logger.error(
-        `No se pudo traducir (${pendientes.join(', ')}): ${(err as Error).message}`,
-      )
+      this.logger.error(`No se pudo traducir (${pendientes.join(', ')}): ${(err as Error).message}`)
       return null
     }
   }
@@ -143,7 +136,7 @@ export class TraduccionService {
       // saltos de línea.
       const parrafos = String(origen[campo] ?? '')
         .split(/\n\s*\n/)
-        .map(p => p.trim())
+        .map((p) => p.trim())
         .filter(Boolean)
 
       for (const parrafo of parrafos) {
@@ -180,7 +173,7 @@ export class TraduccionService {
 
     const salida: Record<string, Valor> = {}
     for (const [campo, partes] of trozos) {
-      const { union } = origenDe.find(o => o.campo === campo)!
+      const { union } = origenDe.find((o) => o.campo === campo)!
       salida[campo] = union === 'lista' ? partes : partes.join(union)
     }
     return salida
@@ -213,7 +206,7 @@ export class TraduccionService {
     const nombre = `${PREFIJO_GLOSARIO}${huella}`
 
     const existentes = await this.cliente!.listGlossaries()
-    const ya = existentes.find(g => g.name === nombre)
+    const ya = existentes.find((g) => g.name === nombre)
     if (ya) return ya
 
     // Se borran las versiones anteriores ANTES de crear la nueva.
@@ -223,7 +216,7 @@ export class TraduccionService {
     // responder «Too many glossaries» y se traduce sin glosario —en silencio,
     // porque el fallo está capturado—. Es decir, los nombres de aves dejarían
     // de aplicarse justo después de haberlos mejorado.
-    const viejos = existentes.filter(g => g.name.startsWith(PREFIJO_GLOSARIO))
+    const viejos = existentes.filter((g) => g.name.startsWith(PREFIJO_GLOSARIO))
     for (const viejo of viejos) {
       try {
         await this.cliente!.deleteGlossary(viejo)

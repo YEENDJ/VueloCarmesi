@@ -42,7 +42,10 @@ type PedidoConDetalle = {
   enviadoEn: Date | null
   entregadoEn: Date | null
   items: {
-    cantidad: number; precio: number; nombre: string; imagen: string
+    cantidad: number
+    precio: number
+    nombre: string
+    imagen: string
     producto: { nombre: string; imagen: string; slug: string } | null
   }[]
   pagos: { referencia: string; estado: string; createdAt: Date; proveedorTxId?: string | null }[]
@@ -55,10 +58,17 @@ type PedidoConDetalle = {
  * «mi reserva».
  */
 export function pagoEnCursoDe(
-  estado: string, pagos: { estado: string; createdAt: Date; proveedorTxId?: string | null }[], ahora = new Date(),
+  estado: string,
+  pagos: { estado: string; createdAt: Date; proveedorTxId?: string | null }[],
+  ahora = new Date(),
 ): boolean {
-  return estado === 'pendiente_pago'
-    && tienePagoEnCurso(pagos.map(p => ({ ...p, proveedorTxId: p.proveedorTxId ?? null })), ahora)
+  return (
+    estado === 'pendiente_pago' &&
+    tienePagoEnCurso(
+      pagos.map((p) => ({ ...p, proveedorTxId: p.proveedorTxId ?? null })),
+      ahora,
+    )
+  )
 }
 
 /**
@@ -69,7 +79,9 @@ export function pagoEnCursoDe(
 export function vistaPublica(pedido: PedidoConDetalle) {
   // El último intento de pago, para que la página pueda mandar a su resultado
   // (pendiente con el banco, o reintentar uno rechazado).
-  const ultimoPago = [...pedido.pagos].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]
+  const ultimoPago = [...pedido.pagos].sort(
+    (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+  )[0]
   return {
     codigo: codigoPedido(pedido.id),
     estado: pedido.estado,
@@ -85,7 +97,7 @@ export function vistaPublica(pedido: PedidoConDetalle) {
       entregado: pedido.entregadoEn,
     },
     referenciaPago: ultimoPago?.referencia ?? null,
-    items: pedido.items.map(i => ({
+    items: pedido.items.map((i) => ({
       // Sin producto (se eliminó) queda la copia del pedido y no hay ficha a la que enlazar.
       nombre: i.producto?.nombre ?? i.nombre,
       slug: i.producto?.slug ?? null,

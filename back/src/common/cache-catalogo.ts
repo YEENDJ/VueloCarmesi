@@ -1,6 +1,11 @@
 import {
-  applyDecorators, Injectable, UseGuards, UseInterceptors,
-  type CallHandler, type ExecutionContext, type NestInterceptor,
+  applyDecorators,
+  Injectable,
+  UseGuards,
+  UseInterceptors,
+  type CallHandler,
+  type ExecutionContext,
+  type NestInterceptor,
 } from '@nestjs/common'
 import type { Request } from 'express'
 import { from, lastValueFrom, tap, type Observable } from 'rxjs'
@@ -37,7 +42,11 @@ function claveDe(context: ExecutionContext): string {
   const { params, query } = context.switchToHttp().getRequest<Request>()
   const idioma = idiomaValido(typeof query.idioma === 'string' ? query.idioma : undefined)
   return JSON.stringify([
-    context.getClass().name, context.getHandler().name, params, idioma, query.destacadas === 'true',
+    context.getClass().name,
+    context.getHandler().name,
+    params,
+    idioma,
+    query.destacadas === 'true',
   ])
 }
 
@@ -74,9 +83,8 @@ export class VaciarAlGuardar implements NestInterceptor {
 }
 
 /** Para los `GET` públicos del catálogo: límite por IP y respuesta en memoria. */
-export const CatalogoPublico = () => applyDecorators(
-  UseGuards(LimiteCatalogoGuard), TOPES_CATALOGO, UseInterceptors(LeerDeCache),
-)
+export const CatalogoPublico = () =>
+  applyDecorators(UseGuards(LimiteCatalogoGuard), TOPES_CATALOGO, UseInterceptors(LeerDeCache))
 
 /** Para lo que cambia el catálogo o sus unidades. */
 export const CambiaCatalogo = () => UseInterceptors(VaciarAlGuardar)

@@ -17,7 +17,9 @@ export function radicado(id: string, recibido: Date | string): string {
 /** «24 de septiembre de 2026, 10:32 a. m.», en hora de Colombia. */
 export function fechaHoraRecibido(recibido: Date | string): string {
   return new Date(recibido).toLocaleString('es-CO', {
-    dateStyle: 'long', timeStyle: 'short', timeZone: ZONA,
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: ZONA,
   })
 }
 

@@ -38,10 +38,8 @@ import { NOMBRES_PROPIOS } from '../traduccion/glosario'
 export function capitalizarNombre(nombre: string): string {
   const palabras = nombre.trim().replace(/\s+/g, ' ').split(' ')
 
-  const normalizadas = palabras.map(palabra =>
-    esVersalita(palabra) && !CONSERVAR.has(clave(palabra))
-      ? palabra.toLowerCase()
-      : palabra,
+  const normalizadas = palabras.map((palabra) =>
+    esVersalita(palabra) && !CONSERVAR.has(clave(palabra)) ? palabra.toLowerCase() : palabra,
   )
 
   // La mayúscula va en la PRIMERA palabra y solo ahí. Si esa palabra no tiene
@@ -52,7 +50,7 @@ export function capitalizarNombre(nombre: string): string {
   // como «(Chocolate)» y no se quede con el paréntesis comiéndose el turno.
   const primera = normalizadas[0]
   if (primera !== undefined && !CONSERVAR.has(clave(primera))) {
-    normalizadas[0] = primera.replace(/\p{L}/u, l => l.toUpperCase())
+    normalizadas[0] = primera.replace(/\p{L}/u, (l) => l.toUpperCase())
   }
 
   return normalizadas.join(' ')
@@ -71,9 +69,7 @@ export function capitalizarNombre(nombre: string): string {
  * Los términos de varias palabras se parten: de «Vuelo Carmesí» se conservan
  * «vuelo» y «carmesí» por separado, porque la regla mira palabra a palabra.
  */
-const CONSERVAR = new Set(
-  NOMBRES_PROPIOS.flatMap(termino => termino.split(/\s+/)).map(clave),
-)
+const CONSERVAR = new Set(NOMBRES_PROPIOS.flatMap((termino) => termino.split(/\s+/)).map(clave))
 
 /**
  * La forma comparable de una palabra: sin acentos, sin signos y en minúsculas.

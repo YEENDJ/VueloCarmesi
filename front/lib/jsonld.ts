@@ -312,6 +312,13 @@ export function nodoProducto({
  * de la ficha, y además caducaría solo. Si algún día se abren salidas con fecha
  * cerrada, ese día se añade `Event` —no antes.
  *
+ * Con precio va además como `Product`, y no es decorativo: Google solo lee el
+ * precio y la moneda de los `Product`. Siendo `TouristTrip` a secas ignoraba el
+ * `COP` de la oferta, sacaba la cifra del texto de la ficha y tomaba el `$` por
+ * dólares: en los resultados salía «US$ 90.000,00». Las fichas de la tienda, que
+ * sí son `Product`, salían bien. Sin precio se queda en `TouristTrip`, porque un
+ * `Product` sin oferta ni reseñas es un error para Search Console.
+ *
  * `provider` va por `@id` contra la `Organization` del layout, por lo mismo que
  * en el producto: quien opera la salida ya está descrito una vez.
  *
@@ -340,7 +347,7 @@ export function nodoExperiencia({
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'TouristTrip',
+    '@type': precio ? ['Product', 'TouristTrip'] : 'TouristTrip',
     '@id': `${url}#experiencia`,
     url,
     name: experiencia.nombre,

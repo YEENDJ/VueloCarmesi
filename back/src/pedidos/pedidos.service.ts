@@ -1,5 +1,9 @@
 import {
-  Injectable, Logger, NotFoundException, BadRequestException, ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
 } from '@nestjs/common'
 import { PrismaService } from '../prisma.service'
 import { NotificacionesService } from '../notificaciones/notificaciones.service'
@@ -9,13 +13,14 @@ import { PAGOS_PANEL } from '../pagos/panel'
 import { PagosService } from '../pagos/pagos.service'
 import { VencimientoService } from '../pagos/vencimiento.service'
 import { venceEnDesde } from '../pagos/config'
-import { devolverStock } from './stock.util'
+import { devolverStock, reapartarStock, StockInsuficienteError } from './stock.util'
 import { fechasAlPasarA } from './fechas-estado'
 import { ConsultarPedidoDto } from './dto/consultar-pedido.dto'
 import { generarTokenConsulta, normalizarCodigo, vistaPublica, codigoPedido } from './consulta.util'
 import type { Bloqueo } from '../common/borrado-con-historial'
 import { motivoRechazoCambio } from '../common/transiciones-estado'
 import { tienePagoEnCurso } from '../pagos/estados'
+import { repetirSiChoca } from '../common/choque'
 
 /** Lo que necesita la vista pública: productos y pagos, sin nada del cliente. */
 const CONSULTA_INCLUDE = {
@@ -108,17 +113,24 @@ export class PedidosService {
     // dos líneas de 8 pasaban contra un stock de 10 y lo dejaban en -6.
     const items = agruparItems(dto.items)
     // El DTO revisa cada línea; repitiendo el producto en varias se pasaba del tope.
-    if (items.some(i => i.cantidad > MAX_CANTIDAD_POR_PRODUCTO)) {
-      throw new BadRequestException(`La cantidad máxima por producto es ${MAX_CANTIDAD_POR_PRODUCTO}`)
+    if (items.some((i) => i.cantidad > MAX_CANTIDAD_POR_PRODUCTO)) {
+      throw new BadRequestException(
+        `La cantidad máxima por producto es ${MAX_CANTIDAD_POR_PRODUCTO}`,
+      )
     }
 
     // Antes de revisar el stock se sueltan los pedidos que vencieron sin pago:
     // es justo cuando esas unidades hacen falta, y el backend puede haber
     // estado dormido sin que nada las devolviera. Si falla, se vende igual con
     // el stock que haya; nunca bloquea una compra.
-    await this.vencimiento.vencerPendientes().catch(err =>
-      this.logger.error('Vencimiento previo al pedido fallido', err instanceof Error ? err.stack : String(err)),
-    )
+    await this.vencimiento
+      .vencerPendientes()
+      .catch((err) =>
+        this.logger.error(
+          'Vencimiento previo al pedido fallido',
+          err instanceof Error ? err.stack : String(err),
+        ),
+      )
 
     const cobraEnLinea = this.pagos.activo
     if (cobraEnLinea) await this.exigirCupoSinPagar(email, telefono)
@@ -198,7 +210,7 @@ export class PedidosService {
     if (pedido.estado !== 'pendiente_pago') {
       this.notificaciones
         .enviarConfirmacionPedido(pedido)
-        .catch(err => this.logger.error('Notificación de pedido fallida', err))
+        .catch((err) => this.logger.error('Notificación de pedido fallida', err))
     }
 
     return pedido
@@ -235,21 +247,42 @@ export class PedidosService {
     })
     if (motivo) throw new BadRequestException(motivo)
 
-    return this.prisma.$transaction(async (tx) => {
-      // Al crear el pedido se descontó el stock; si no se va a vender, vuelve.
-      // Sin esto cada pedido cancelado dejaba unidades fantasma fuera de la
-      // tienda. `devolverStock` mira `stockApartado` y no el estado: un pedido
-      // en revisión puede tenerlas o no según por qué llegó ahí.
-      if (dto.estado === 'cancelado') {
-        await devolverStock(tx, id, actual.items)
-      }
-      return tx.pedido.update({
-        where: { id },
-        // La hora de cada paso, para el avance de «mi pedido».
-        data: { estado: dto.estado, ...fechasAlPasarA(dto.estado, actual) },
-        include: { items: { include: { producto: true } }, pagos: PAGOS_PANEL },
-      })
-    })
+    return repetirSiChoca(() =>
+      this.prisma.$transaction(async (tx) => {
+        // Con el estado que vio el panel en el WHERE: si mientras tanto llegó su
+        // pago o venció, no se pisa ese cambio.
+        const { count } = await tx.pedido.updateMany({
+          where: { id, estado: actual.estado },
+          // La hora de cada paso, para el avance de «mi pedido».
+          data: { estado: dto.estado, ...fechasAlPasarA(dto.estado, actual) },
+        })
+        if (count === 0) {
+          throw new ConflictException(
+            'El pedido cambió mientras lo editabas. Recarga la página y revisa cómo quedó',
+          )
+        }
+        // Al crear el pedido se descontó el stock; si no se va a vender, vuelve.
+        // Sin esto cada pedido cancelado dejaba unidades fantasma fuera de la
+        // tienda. `devolverStock` mira `stockApartado` y no el estado: un pedido
+        // en revisión puede tenerlas o no según por qué llegó ahí.
+        if (dto.estado === 'cancelado') {
+          await devolverStock(tx, id, actual.items)
+        } else if (actual.stockApartado === false) {
+          // Salió de revisión hacia adelante, pero sus unidades habían vuelto a la
+          // tienda: si no se apartan otra vez, se venden dos veces.
+          await reapartarStock(tx, id, actual.items).catch((err) => {
+            if (!(err instanceof StockInsuficienteError)) throw err
+            throw new BadRequestException(
+              'No hay unidades suficientes para este pedido. Súmalas en Productos y vuelve a intentarlo',
+            )
+          })
+        }
+        return tx.pedido.findUniqueOrThrow({
+          where: { id },
+          include: { items: { include: { producto: true } }, pagos: PAGOS_PANEL },
+        })
+      }),
+    )
   }
 
   async remove(id: string) {
@@ -283,8 +316,11 @@ export class PedidosService {
     if (pagos === 0) return null
     return {
       motivo: 'Tiene pagos registrados y no se puede eliminar. Cámbiale el estado a cancelado',
-      resumen: 'Tiene pagos registrados: el cobro es lo que responde un reclamo o un contracargo. Cámbiale el estado a cancelado.',
-      pendientes: [{ id, etiqueta: codigoPedido(id), estado: `${pagos} ${pagos === 1 ? 'pago' : 'pagos'}` }],
+      resumen:
+        'Tiene pagos registrados: el cobro es lo que responde un reclamo o un contracargo. Cámbiale el estado a cancelado.',
+      pendientes: [
+        { id, etiqueta: codigoPedido(id), estado: `${pagos} ${pagos === 1 ? 'pago' : 'pagos'}` },
+      ],
       restantes: 0,
     }
   }

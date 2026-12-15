@@ -1,0 +1,72 @@
+# Pruebas y compilación de front y back en cada pull request hacia main.
+#
+# No usa secretos ni toca la base: las pruebas simulan Prisma y el front compila
+# con una URL de API a la que nadie responde.
+#
+# El lint no está aquí a propósito: el back arrastra miles de avisos de formato
+# y dejaría todos los PR en rojo.
+#
+# «Back» y «Front» son los nombres que se eligen al proteger main. Si cambian
+# aquí, hay que cambiarlos también en esa regla.
+name: Pruebas
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Un push nuevo al mismo PR cancela la corrida anterior.
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  back:
+    name: Back
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Generar el cliente de Prisma
+        run: npx prisma generate
+        working-directory: back
+      - name: Pruebas
+        run: npm test --workspace=back
+      - name: Compilar
+        run: npm run build --workspace=back
+      # Un .ts suelto fuera de src/ corre la salida a dist/src/main.js sin dar
+      # error al compilar, y Render no arranca (ver back/AGENTS.md).
+      - name: Comprobar que existe dist/main.js
+        run: test -f back/dist/main.js
+
+  front:
+    name: Front
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Pruebas
+        run: npm test --workspace=front
+      # Las variables van solo aquí: las pruebas esperan el dominio real, que es
+      # el valor por defecto, y fallan si se les pasa otro.
+      - name: Compilar
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:3001
+          NEXT_PUBLIC_SITE_URL: https://www.vuelocarmesi.com
+        run: npm run build --workspace=front

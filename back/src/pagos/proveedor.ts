@@ -33,6 +33,8 @@ export interface PagoACobrar {
   monto: number
   moneda: string
   descripcion: string
+  /** Hasta cuándo se puede empezar a pagar: lo mismo que dura lo apartado. */
+  venceEn?: Date | null
 }
 
 /**
@@ -45,9 +47,17 @@ export interface ProveedorPagos {
   readonly nombre: string
   /** `prueba` en sandbox, `produccion` con credenciales reales. */
   readonly modo: 'prueba' | 'produccion'
-  crearCheckout(pago: PagoACobrar, cliente: DatosCliente, urlRetorno: string): Promise<Checkout>
+  /** `cliente` en null: el checkout no lleva sus datos prellenados. */
+  crearCheckout(
+    pago: PagoACobrar,
+    cliente: DatosCliente | null,
+    urlRetorno: string,
+  ): Promise<Checkout>
   /** Valida la firma sobre el body crudo. Lanza si el evento no es auténtico. */
-  verificarWebhook(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): EventoPago
+  verificarWebhook(
+    rawBody: Buffer,
+    headers: Record<string, string | string[] | undefined>,
+  ): EventoPago
   /** El estado actual según la pasarela, o null si no conoce la referencia. */
   consultarTransaccion(referencia: string): Promise<EventoPago | null>
 }

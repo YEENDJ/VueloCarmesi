@@ -4,14 +4,16 @@ import { toSlug } from './slug'
 describe('capitalizarNombre', () => {
   it('baja las versalitas y deja mayúscula de frase, no de título', () => {
     expect(capitalizarNombre('AVISTAMIENTO DE AVES')).toBe('Avistamiento de aves')
-    expect(capitalizarNombre('MASCARILLA DE CACAO + REFRIGERIO'))
-      .toBe('Mascarilla de cacao + refrigerio')
+    expect(capitalizarNombre('MASCARILLA DE CACAO + REFRIGERIO')).toBe(
+      'Mascarilla de cacao + refrigerio',
+    )
     expect(capitalizarNombre('EXPERIENCIA AVES + CACAO')).toBe('Experiencia aves + cacao')
   })
 
   it('sube la inicial de un nombre que empieza en minúscula', () => {
-    expect(capitalizarNombre('chocolate ARICAO 100% x 125 gramos'))
-      .toBe('Chocolate ARICAO 100% x 125 gramos')
+    expect(capitalizarNombre('chocolate ARICAO 100% x 125 gramos')).toBe(
+      'Chocolate ARICAO 100% x 125 gramos',
+    )
     expect(capitalizarNombre('coffee Rincón x 250 gramos')).toBe('Coffee Rincón x 250 gramos')
   })
 
@@ -20,16 +22,19 @@ describe('capitalizarNombre', () => {
   it('respeta las marcas del glosario', () => {
     expect(capitalizarNombre('chocolatina CARAO 70 gramos')).toBe('Chocolatina CARAO 70 gramos')
     expect(capitalizarNombre('Grageas MUJARI x 70 gramos')).toBe('Grageas MUJARI x 70 gramos')
-    expect(capitalizarNombre('Destilado de cacao PARADISO x 300 ml'))
-      .toBe('Destilado de cacao PARADISO x 300 ml')
-    expect(capitalizarNombre('chocolatina ARICAO 100, 85 y 50% x 60 gramos'))
-      .toBe('Chocolatina ARICAO 100, 85 y 50% x 60 gramos')
+    expect(capitalizarNombre('Destilado de cacao PARADISO x 300 ml')).toBe(
+      'Destilado de cacao PARADISO x 300 ml',
+    )
+    expect(capitalizarNombre('chocolatina ARICAO 100, 85 y 50% x 60 gramos')).toBe(
+      'Chocolatina ARICAO 100, 85 y 50% x 60 gramos',
+    )
   })
 
   it('reconoce la marca aunque venga sin tilde o pegada a un signo', () => {
     expect(capitalizarNombre('café RINCON x 250 gramos')).toBe('Café RINCON x 250 gramos')
-    expect(capitalizarNombre('chocolate (ARICAO) x 125 gramos'))
-      .toBe('Chocolate (ARICAO) x 125 gramos')
+    expect(capitalizarNombre('chocolate (ARICAO) x 125 gramos')).toBe(
+      'Chocolate (ARICAO) x 125 gramos',
+    )
   })
 
   it('no toca lo que ya está bien escrito', () => {

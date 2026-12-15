@@ -14,7 +14,7 @@ const base = {
 async function erroresDe(data: Record<string, unknown>): Promise<string[]> {
   const dto = plainToInstance(CreateSolicitudGrupoDto, data)
   const errors = await validate(dto)
-  return errors.map(e => e.property)
+  return errors.map((e) => e.property)
 }
 
 describe('CreateSolicitudGrupoDto', () => {
@@ -96,6 +96,6 @@ describe('CreateSolicitudGrupoDto', () => {
     // Simula el ValidationPipe global: nadie crea una solicitud ya «cotizada».
     const dto = plainToInstance(CreateSolicitudGrupoDto, { ...base, estado: 'cotizada' })
     const errors = await validate(dto, { whitelist: true, forbidNonWhitelisted: true })
-    expect(errors.map(e => e.property)).toContain('estado')
+    expect(errors.map((e) => e.property)).toContain('estado')
   })
 })

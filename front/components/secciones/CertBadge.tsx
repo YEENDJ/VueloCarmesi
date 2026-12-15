@@ -58,6 +58,8 @@ export default function CertBadge({ cert, variant = 'card' }: Props) {
       // Se sirve el PNG tal cual, sin pasar por el optimizador: recomprimido
       // se notaba en los bordes duros del sello. El tamaño real lo fijan el
       // CSS y `style`; `width`/`height` solo dan la proporción del archivo.
+      // `lazy` porque los sellos van siempre al final: sin él, React los precarga
+      // en el <head> y compiten con la foto del hero, que es el LCP.
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={logo}
@@ -65,6 +67,8 @@ export default function CertBadge({ cert, variant = 'card' }: Props) {
         title={ta(`${cert.clave}.nombre`)}
         width={cert.ancho ?? 900}
         height={cert.alto ?? 365}
+        loading="lazy"
+        decoding="async"
         className={isCard ? undefined : 'cert-sello-footer'}
         style={{
           maxWidth: '100%',
@@ -103,6 +107,8 @@ export default function CertBadge({ cert, variant = 'card' }: Props) {
         alt={ta('logoAlt', { entidad: ta(`${cert.clave}.entidad`) })}
         width={cert.ancho ?? 96}
         height={cert.alto ?? 96}
+        loading="lazy"
+        decoding="async"
         style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
       />
     </div>

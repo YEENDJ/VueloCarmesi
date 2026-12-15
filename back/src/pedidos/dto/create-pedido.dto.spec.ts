@@ -33,22 +33,28 @@ describe('CreatePedidoDto', () => {
   })
 
   const erroresDe = async (data: Record<string, unknown>) =>
-    (await validate(plainToInstance(CreatePedidoDto, data))).map(e => e.property)
+    (await validate(plainToInstance(CreatePedidoDto, data))).map((e) => e.property)
 
   it('rechaza cantidades negativas, cero o con decimales', async () => {
     for (const cantidad of [-100, 0, 0.5]) {
-      expect(await erroresDe({ ...BASE, items: [{ productoId: 'p1', cantidad }] })).toContain('items')
+      expect(await erroresDe({ ...BASE, items: [{ productoId: 'p1', cantidad }] })).toContain(
+        'items',
+      )
     }
   })
 
   it('acepta hasta 10 unidades por producto', async () => {
     expect(await erroresDe({ ...BASE, items: [{ productoId: 'p1', cantidad: 10 }] })).toEqual([])
-    expect(await erroresDe({ ...BASE, items: [{ productoId: 'p1', cantidad: 11 }] })).toContain('items')
+    expect(await erroresDe({ ...BASE, items: [{ productoId: 'p1', cantidad: 11 }] })).toContain(
+      'items',
+    )
   })
 
   it('rechaza un teléfono inflado con espacios', async () => {
     expect(await erroresDe({ ...BASE, telefono: '+57 300 123 45 67' })).toEqual([])
-    expect(await erroresDe({ ...BASE, telefono: `300${' '.repeat(5000)}1234567` })).toContain('telefono')
+    expect(await erroresDe({ ...BASE, telefono: `300${' '.repeat(5000)}1234567` })).toContain(
+      'telefono',
+    )
   })
 
   it('rechaza un pedido sin productos', async () => {

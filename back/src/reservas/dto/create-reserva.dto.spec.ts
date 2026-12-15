@@ -14,7 +14,7 @@ const base = {
 async function erroresDe(data: Record<string, unknown>): Promise<string[]> {
   const dto = plainToInstance(CreateReservaDto, data)
   const errors = await validate(dto)
-  return errors.map(e => e.property)
+  return errors.map((e) => e.property)
 }
 
 describe('CreateReservaDto', () => {
@@ -56,7 +56,7 @@ describe('CreateReservaDto', () => {
   it('valida el teléfono: 7-15 dígitos con + opcional y separadores', async () => {
     expect(await erroresDe({ ...base, telefono: '3001234567' })).toEqual([])
     expect(await erroresDe({ ...base, telefono: '+1 212 555 0100' })).toEqual([])
-    expect(await erroresDe({ ...base, telefono: '123456' })).toContain('telefono')       // 6 dígitos
+    expect(await erroresDe({ ...base, telefono: '123456' })).toContain('telefono') // 6 dígitos
     expect(await erroresDe({ ...base, telefono: '1'.repeat(16) })).toContain('telefono') // 16 dígitos
     expect(await erroresDe({ ...base, telefono: 'abc1234567' })).toContain('telefono')
   })
@@ -79,6 +79,6 @@ describe('CreateReservaDto', () => {
     // al quitar los decoradores de estado, pasa a ser propiedad desconocida
     const dto = plainToInstance(CreateReservaDto, { ...base, estado: 'confirmada' })
     const errors = await validate(dto, { whitelist: true, forbidNonWhitelisted: true })
-    expect(errors.map(e => e.property)).toContain('estado')
+    expect(errors.map((e) => e.property)).toContain('estado')
   })
 })

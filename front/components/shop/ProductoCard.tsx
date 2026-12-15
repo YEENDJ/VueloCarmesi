@@ -17,6 +17,7 @@ function badgeStyle(producto: Producto): { label: string; bg: string; fg: string
 export default function ProductoCard({
   producto,
   nivelTitulo: Titulo = 'h3',
+  mostrarBadgeDestacado = true,
 }: {
   producto: Producto
   /**
@@ -25,13 +26,16 @@ export default function ProductoCard({
    * dejaba un salto de nivel en el esquema.
    */
   nivelTitulo?: 'h2' | 'h3'
+  /** En la portada la vitrina ya son los destacados: la etiqueta se repetiría sin distinguir nada. */
+  mostrarBadgeDestacado?: boolean
 }) {
   const idioma = useLocale()
 
   const t = useTranslations('tienda')
 
   const { addToCart } = useCart()
-  const badge = badgeStyle(producto)
+  const estilo = badgeStyle(producto)
+  const badge = estilo?.label === 'destacado' && !mostrarBadgeDestacado ? null : estilo
   const agotado = producto.stock === 0
 
   return (

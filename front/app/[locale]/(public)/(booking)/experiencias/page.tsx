@@ -1,7 +1,8 @@
 import ExperienciaCard from '@/components/booking/ExperienciaCard'
 import AvisoAviturismo from '@/components/booking/AvisoAviturismo'
 import AvisoGrupos from '@/components/grupos/AvisoGrupos'
-import { getExperiencias } from '@/lib/api/experiencias'
+import AvisoFalla from '@/components/ui/AvisoFalla'
+import { cargarExperiencias } from '@/lib/api/experiencias'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { alternatesDeIdioma } from '@/lib/i18n/alternates'
@@ -32,7 +33,7 @@ export default async function ExperienciasPage({
   setRequestLocale(locale)
 
   const [experiencias, tExp, t] = await Promise.all([
-    getExperiencias(locale),
+    cargarExperiencias(locale),
     getTranslations('experiencias'),
     getTranslations('reserva'),
   ])
@@ -40,7 +41,7 @@ export default async function ExperienciasPage({
   return (
     <section className="page-shell page-shell--listado" style={{ maxWidth: '1200px' }}>
       <h1 className="solo-lectores">{tExp('tituloListado')}</h1>
-      {experiencias.length === 0 ? (
+      {!experiencias ? <AvisoFalla catalogo /> : experiencias.length === 0 ? (
         <p
           style={{
             border: '1.5px dashed var(--color-gold)',

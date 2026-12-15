@@ -39,16 +39,17 @@ function filaItemHtml(item: ItemPedido, variant: 'cliente' | 'admin'): string {
 
 export function tablaItemsHtml(items: ItemPedido[], variant: 'cliente' | 'admin'): string {
   const total = items.reduce((sum, item) => sum + item.precio * item.cantidad, 0)
-  const filas = items.map(item => filaItemHtml(item, variant)).join('')
+  const filas = items.map((item) => filaItemHtml(item, variant)).join('')
 
   const headerColor = variant === 'cliente' ? '#872B13' : '#888'
   const headerBorder = variant === 'cliente' ? '2px solid #872B13' : '1px solid #ddd'
   const fontFamily = variant === 'cliente' ? 'font-family:Arial,sans-serif;' : ''
   const totalLabelColor = variant === 'cliente' ? 'color:#872B13;' : ''
   const totalValueColor = variant === 'cliente' ? 'color:#D51312;font-size:16px;' : 'color:#872B13;'
-  const tableStyle = variant === 'cliente'
-    ? 'width:100%;border-collapse:collapse;margin-top:8px'
-    : 'width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin:8px 0'
+  const tableStyle =
+    variant === 'cliente'
+      ? 'width:100%;border-collapse:collapse;margin-top:8px'
+      : 'width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin:8px 0'
 
   return `<table style="${tableStyle}">
     <thead><tr>
@@ -67,7 +68,7 @@ export function tablaItemsHtml(items: ItemPedido[], variant: 'cliente' | 'admin'
 
 export function lineasItemsTexto(items: ItemPedido[]): string {
   return items
-    .map(item => {
+    .map((item) => {
       const subtotal = item.precio * item.cantidad
       return `${nombreDe(item)} × ${item.cantidad} — ${formatPrecio(item.precio)} c/u — ${formatPrecio(subtotal)}`
     })
