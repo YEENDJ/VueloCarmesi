@@ -2181,7 +2181,6 @@ footer :focus-visible {
    Base movil: una columna, los canales debajo del formulario.
    ───────────────────────────────────────────────────────── */
 .contacto-shell {
-  max-width: 1040px;
   /* Sin titular visible, el respiro grande de .page-shell dejaba los
      subtítulos flotando lejos del navbar. 16px, como .page-shell--con-miga. */
   padding-top: 16px;
@@ -3850,19 +3849,15 @@ html:has(.mini-carrito[open]) {
    se recolocan las celdas y el marcado se queda quieto. */
 @media (min-width: 900px) {
   .ficha-prod {
-    /* 600 de la foto + 40 de hueco + 384 del panel. El tope va en la ficha
-       entera y no solo en la rejilla: si no, las migas de arriba y los
-       relacionados de abajo llegan a 1136 y el bloque central se ve hundido. */
-    max-width: calc(1024px + 2 * var(--contenido-margen));
     padding-bottom: 64px;
   }
 
   /* La columna de la foto lleva tope. Con 1fr se comía los 776 px libres y,
      al ser cuadrada, la foto medía eso de alto: había que bajar para verla
-     entera antes de llegar siquiera al precio. Con el tope, el bloque entero
-     se centra en el ancho de contenido. */
+     entera antes de llegar siquiera al precio. El ancho que sobra se lo queda
+     el panel de compra, para que la ficha termine donde termina el navbar. */
   .ficha-prod-grid {
-    grid-template-columns: minmax(0, 600px) minmax(300px, 384px);
+    grid-template-columns: minmax(0, 600px) minmax(300px, 1fr);
     gap: 40px;
     align-items: start;
   }
@@ -3979,6 +3974,13 @@ html:has(.mini-carrito[open]) {
     grid-template-columns: 68px minmax(0, 1fr);
     grid-template-areas: "rail principal";
     gap: 12px;
+  }
+
+  /* Con una sola foto no hay miniaturas: sin esto su columna quedaba vacía y
+     la foto empezaba 80px más adentro que el resto de la ficha. */
+  .ficha-galeria:not(:has(.ficha-galeria-rail)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "principal";
   }
 }
 
@@ -5092,8 +5094,6 @@ html:has(.mini-carrito[open]) {
    ───────────────────────────────────────────────────────── */
 .historia-timeline {
   position: relative;
-  max-width: 1080px;
-  margin: 0 auto;
 }
 
 .historia-linea,
@@ -8828,7 +8828,6 @@ a.pedido-item-nombre:hover { color: var(--color-crimson); text-decoration-color:
 
 /* ── Consulta con código y correo ── */
 .pedido-consulta {
-  max-width: 1040px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.5rem, 4vw, 3rem);

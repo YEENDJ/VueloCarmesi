@@ -161,7 +161,7 @@ export default async function SobreNosotrosPage({
           overflowX: "clip",
         }}
       >
-        <div style={{ maxWidth: "1080px", margin: "0 auto" }}>
+        <div style={{ maxWidth: "calc(var(--contenido-ancho) - 2 * var(--contenido-margen))", margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: "56px" }}>
             <p
               style={{
