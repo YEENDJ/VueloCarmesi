@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common'
 import { PrismaService } from '../prisma.service'
 import { NotificacionesService } from '../notificaciones/notificaciones.service'
-import { CreatePedidoDto } from './dto/create-pedido.dto'
+import { CreatePedidoDto, MAX_CANTIDAD_POR_PRODUCTO } from './dto/create-pedido.dto'
 import { UpdatePedidoDto } from './dto/update-pedido.dto'
 import { PAGOS_PANEL } from '../pagos/panel'
 import { PagosService } from '../pagos/pagos.service'
@@ -22,6 +22,9 @@ const CONSULTA_INCLUDE = {
   items: { include: { producto: { select: { nombre: true, imagen: true, slug: true } } } },
   pagos: { select: { referencia: true, estado: true, createdAt: true, proveedorTxId: true } },
 } as const
+
+/** Pedidos sin pagar que un mismo cliente puede tener a la vez: cada uno aparta stock. */
+export const MAX_SIN_PAGAR = 2
 
 @Injectable()
 export class PedidosService {
@@ -104,6 +107,10 @@ export class PedidosService {
     // El mismo producto en dos líneas se junta en una. Revisadas por separado,
     // dos líneas de 8 pasaban contra un stock de 10 y lo dejaban en -6.
     const items = agruparItems(dto.items)
+    // El DTO revisa cada línea; repitiendo el producto en varias se pasaba del tope.
+    if (items.some(i => i.cantidad > MAX_CANTIDAD_POR_PRODUCTO)) {
+      throw new BadRequestException(`La cantidad máxima por producto es ${MAX_CANTIDAD_POR_PRODUCTO}`)
+    }
 
     // Antes de revisar el stock se sueltan los pedidos que vencieron sin pago:
     // es justo cuando esas unidades hacen falta, y el backend puede haber
@@ -114,6 +121,7 @@ export class PedidosService {
     )
 
     const cobraEnLinea = this.pagos.activo
+    if (cobraEnLinea) await this.exigirCupoSinPagar(email, telefono)
 
     const pedido = await this.prisma.$transaction(async (tx) => {
       const productos = await tx.producto.findMany({
@@ -194,6 +202,23 @@ export class PedidosService {
     }
 
     return pedido
+  }
+
+  /**
+   * Frena a quien aparta el inventario con pedidos que no piensa pagar. Se suelta
+   * solo: al pagar uno o al vencer su plazo deja de contar.
+   */
+  private async exigirCupoSinPagar(email: string, telefono: string) {
+    const sinPagar = await this.prisma.pedido.count({
+      where: {
+        estado: 'pendiente_pago',
+        venceEn: { gt: new Date() },
+        OR: [{ email: { equals: email, mode: 'insensitive' } }, { telefono }],
+      },
+    })
+    if (sinPagar >= MAX_SIN_PAGAR) {
+      throw new ConflictException('Ya tienes pedidos sin pagar. Paga uno o espera a que venzan')
+    }
   }
 
   async update(id: string, dto: UpdatePedidoDto) {

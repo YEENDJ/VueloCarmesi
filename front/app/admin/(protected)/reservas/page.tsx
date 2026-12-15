@@ -12,6 +12,7 @@ import {
   opcionesEstado, contextoReserva, estadoVisible, estaRealizada, ETIQUETA_ESTADO,
 } from '@/lib/admin/transiciones'
 import { esDePrueba, requiereRevision, tienePagoAprobado } from '@/lib/admin/pagos'
+import { cumpleFiltroFecha, formatFechaReserva } from '@/lib/admin/fecha-reserva'
 import { tomarVerDeLaUrl } from '@/lib/admin/ver-en-url'
 import { codigoCorto } from '@/lib/admin/codigo'
 import { useAvisar, Cargando } from '@/components/admin/Avisos'
@@ -85,21 +86,10 @@ export default function ReservasPage() {
     const estado = FILTRO_ESTADO[filtro]
     return reservas.filter(r => {
       if (estado && estadoVisible(r) !== estado) return false
-      const fecha = new Date(r.fecha)
-      fecha.setHours(0, 0, 0, 0)
-      if (modoFecha === 'mes' && mes) {
-        const ym = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`
-        if (ym !== mes) return false
-      }
-      if (modoFecha === 'rango') {
-        if (fechaDesde && fecha < new Date(fechaDesde)) return false
-        if (fechaHasta) {
-          const hasta = new Date(fechaHasta)
-          hasta.setHours(23, 59, 59, 999)
-          if (fecha > hasta) return false
-        }
-      }
-      return true
+      return cumpleFiltroFecha(
+        r.fecha,
+        modoFecha === 'mes' ? { mes } : { desde: fechaDesde, hasta: fechaHasta },
+      )
     })
   }, [reservas, filtro, modoFecha, mes, fechaDesde, fechaHasta])
 
@@ -314,7 +304,7 @@ export default function ReservasPage() {
                     {codigoCorto(r.id)}
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
-                    {new Date(r.fecha).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    {formatFechaReserva(r.fecha, { day: '2-digit', month: 'short', year: 'numeric' })}
                   </td>
                   <td>
                     <div style={{ fontWeight: 700 }}>{r.nombre}</div>

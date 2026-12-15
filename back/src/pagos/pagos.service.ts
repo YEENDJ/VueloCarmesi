@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma.service'
 import { NotificacionesService } from '../notificaciones/notificaciones.service'
 import { reapartarStock, StockInsuficienteError } from '../pedidos/stock.util'
 import { puedeTransicionar, tienePagoEnCurso } from './estados'
+import { MAX_INTENTOS, SEGUNDOS_ENTRE_CONSULTAS } from './config'
 import { CLAVE_ABONO, leerPorcentajeAbono } from './abono'
 import { PROVEEDOR_PAGOS, type EventoPago, type ProveedorPagos } from './proveedor'
 
@@ -48,6 +49,9 @@ const INCLUIR_DUENO = {
 @Injectable()
 export class PagosService {
   private readonly logger = new Logger(PagosService.name)
+
+  /** Cuándo se le preguntó a la pasarela por cada referencia. Ver `puedeConsultar`. */
+  private readonly consultas = new Map<string, number>()
 
   constructor(
     private prisma: PrismaService,
@@ -117,6 +121,10 @@ export class PagosService {
     // doble si el primero se aprueba (caso 4).
     if (tienePagoEnCurso(registro.pagos, ahora)) {
       throw new ConflictException('Hay un pago en curso. Espera la confirmación del banco')
+    }
+
+    if (registro.pagos.length >= MAX_INTENTOS) {
+      throw new ConflictException('Demasiados intentos de pago. Escríbenos por WhatsApp y te ayudamos')
     }
 
     const monto = esPedido
@@ -199,7 +207,7 @@ export class PagosService {
     let pago = await this.prisma.pago.findUnique({ where: { referencia } })
     if (!pago) throw new NotFoundException()
 
-    if (pago.estado === 'pendiente' && this.proveedor) {
+    if (pago.estado === 'pendiente' && this.proveedor && this.puedeConsultar(referencia, ahora)) {
       try {
         const evento = await this.proveedor.consultarTransaccion(referencia)
         if (evento) {
@@ -239,6 +247,24 @@ export class PagosService {
       // Desde cuándo espera, para decírselo al cliente con la hora.
       creadoEn: pago.createdAt,
     }
+  }
+
+  /**
+   * Una consulta a la pasarela cada pocos segundos por referencia, la pidan
+   * cuantos la pidan: la ruta es pública y cada llamada sale hacia Wompi. Quien
+   * pregunta en medio recibe lo que dice la base, que es lo último que se supo.
+   */
+  private puedeConsultar(referencia: string, ahora: Date): boolean {
+    const t = ahora.getTime()
+    const espera = SEGUNDOS_ENTRE_CONSULTAS * 1000
+    const ultima = this.consultas.get(referencia)
+    if (ultima !== undefined && t - ultima < espera) return false
+    // Solo entran referencias que existen en la base; aun así, no crece sin fin.
+    if (this.consultas.size >= 500) {
+      for (const [ref, cuando] of this.consultas) if (t - cuando >= espera) this.consultas.delete(ref)
+    }
+    this.consultas.set(referencia, t)
+    return true
   }
 
   /**

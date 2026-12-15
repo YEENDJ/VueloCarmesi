@@ -7,7 +7,11 @@ import {
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value
 
-export const TELEFONO_REGEX = /^\+?(?:[\s-]*\d){7,15}[\s-]*$/
+/**
+ * De 7 a 15 dígitos, con espacios o guiones. El tope de 30 caracteres es por los
+ * separadores: sin él cabían miles de espacios y cada envío guardaba 100 KB.
+ */
+export const TELEFONO_REGEX = /^(?=.{7,30}$)\+?(?:[\s-]*\d){7,15}[\s-]*$/
 
 export class CreateReservaDto {
   @IsString() @IsNotEmpty()

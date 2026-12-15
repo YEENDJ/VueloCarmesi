@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { useCart } from '@/lib/cart/store'
+import { tope, useCart } from '@/lib/cart/store'
 import { useTranslations, useLocale } from 'next-intl'
 import { Trash2 } from 'lucide-react'
 import { formatPrecio } from '@/lib/format'
@@ -92,7 +92,7 @@ export default function CarritoPage() {
                   value={item.q}
                   onChange={next => next > item.q ? inc(item.productoId) : dec(item.productoId)}
                   min={1}
-                  max={item.stock}
+                  max={tope(item.stock)}
                 />
               </div>
               <span className="cart-row-total">

@@ -1,5 +1,6 @@
 {
   "nav": {
+    "principal": "Navegación principal",
     "inicio": "Inicio",
     "experiencias": "Experiencias",
     "grupos": "Grupos",
@@ -154,6 +155,7 @@
       "enviar": "Confirmar reserva",
       "enviando": "Enviando…",
       "error": "Hubo un problema al enviar tu reserva. Por favor inténtalo de nuevo o escríbenos directamente.",
+      "errorCaptcha": "No pudimos comprobar que eres una persona. Si ves una casilla de verificación, márcala y vuelve a intentarlo. Si sigue fallando, escríbenos por WhatsApp.",
       "emailPlaceholder": "tu@email.com",
       "errorNombre": "Escribe tu nombre (entre 2 y 100 caracteres).",
       "errorTelefono": "El teléfono debe tener entre 7 y 15 dígitos.",
@@ -339,7 +341,7 @@
     "ficha": {
       "ivaIncluido": "IVA incluido",
       "vendidoPor": "Vendido por Vuelo Carmesí",
-      "coordinamosPago": "Coordinamos el pago al confirmar el pedido",
+      "coordinamosPago": "Pagas en línea con Wompi al hacer el pedido",
       "relacionados": "Productos relacionados",
       "contenido": "Contenido",
       "categoria": "Categoría",
@@ -357,7 +359,8 @@
       "cantidad": "Cantidad",
       "subtotalUnidades": "Subtotal {n, plural, one {# unidad} other {# unidades}} · ",
       "unidades": "{n, plural, one {# unidad} other {# unidades}}",
-      "disponiblesParen": "({n} disponibles)"
+      "disponiblesParen": "({n} disponibles)",
+      "maximoPorPedido": "Máximo {n} por pedido"
     },
     "carrito": {
       "vacio": "Tu carrito está vacío",
@@ -397,6 +400,8 @@
       "resumenPedido": "Resumen de tu pedido",
       "errorPedido": "No se pudo procesar el pedido",
       "errorDemasiados": "Hiciste demasiados pedidos seguidos. Espera unos minutos y vuelve a intentarlo, o escríbenos por WhatsApp.",
+      "errorSinPagar": "Ya tienes pedidos esperando pago. Paga uno desde «Mi pedido» o espera 30 minutos a que venzan. Si necesitas ayuda, escríbenos por WhatsApp.",
+      "errorCaptcha": "No pudimos comprobar que eres una persona. Si ves una casilla de verificación, márcala y vuelve a intentarlo. Si sigue fallando, escríbenos por WhatsApp.",
       "total": "Total",
       "nombre": "Nombre completo",
       "email": "Email",
@@ -462,6 +467,7 @@
     "escribenos": "Escríbenos un mensaje",
     "gracias": "Recibimos tu mensaje y te respondemos lo antes posible. Revisa tu correo: te enviamos una confirmación.",
     "error": "Hubo un error al enviar. Inténtalo de nuevo o escríbenos directamente a {email}.",
+    "errorCaptcha": "No pudimos comprobar que eres una persona. Si ves una casilla de verificación, márcala y vuelve a intentarlo. Si sigue fallando, escríbenos por WhatsApp.",
     "nombre": "Nombre",
     "email": "Email",
     "mensaje": "Mensaje",
@@ -746,6 +752,7 @@
       "gracias": "Te llegó un correo con el resumen de lo que pediste. Te enviamos la cotización con disponibilidad y valor por persona lo antes posible.",
       "graciasWhatsapp": "Si lo necesitas para ya, escríbenos por WhatsApp",
       "errorEnvio": "No se pudo enviar la solicitud. Inténtalo de nuevo o escríbenos a {email}.",
+      "errorCaptcha": "No pudimos comprobar que eres una persona. Si ves una casilla de verificación, márcala y vuelve a intentarlo. Si sigue fallando, escríbenos por WhatsApp.",
       "errorInstitucion": "Escribe el nombre de la institución o empresa.",
       "errorContacto": "Escribe tu nombre.",
       "errorCargo": "El cargo es demasiado largo.",
@@ -841,6 +848,7 @@
       "metaTitulo": "Política de cancelación",
       "metaDescripcion": "Condiciones de reserva, cancelación y pago de las experiencias de Vuelo Carmesí.",
       "titulo": "Política de cancelación",
+      "fecha": "14 de diciembre de 2026",
       "escribenos": "Escríbenos",
       "escala": {
         "completo": {
@@ -858,13 +866,15 @@
       },
       "reserva": "Reserva y confirmación",
       "reserva1": "Todas las actividades deben reservarse con anticipación y estar pagadas en su totalidad antes de su realización.",
-      "reserva2": "Las reservas virtuales deben confirmarse con un mínimo de 48 horas de anticipación, enviando el comprobante de pago por los medios autorizados por la finca.",
+      "reserva2": "Las reservas virtuales deben confirmarse con un mínimo de 48 horas de anticipación. Si pagas el abono en este sitio, el pago queda registrado y no tienes que enviar comprobante; si pagas por transferencia, envíalo por los medios autorizados por la finca.",
       "reserva3": "Las cotizaciones tienen carácter informativo y no constituyen una confirmación de reserva. Todas las reservas están sujetas a disponibilidad.",
       "reserva4": "Una vez confirmada la reserva, cualquier cambio de fecha, actividad o itinerario queda sujeto a disponibilidad y a las condiciones del servicio contratado.",
       "reserva5": "El visitante debe suministrar información veraz y completa, incluyendo nombres, documento de identificación y demás datos requeridos para el cumplimiento de la normatividad vigente.",
       "pago": "Pago del servicio",
       "pago1": "Al reservar se cancela el 30 % del valor del servicio; el 70 % restante se paga en efectivo el día de la actividad.",
-      "pago2": "El pago se realiza por transferencia bancaria a la cuenta autorizada de la finca, o por NEQUI y BreB. Escríbenos y te indicamos los datos.",
+      "pago2": "Al reservar en este sitio, el abono se paga en línea a través de Wompi, la pasarela de pagos, con los medios que ella tenga habilitados, como tarjeta, Nequi o PSE. Tu cupo queda apartado 30 minutos mientras pagas; si el pago no se completa en ese tiempo, se libera.",
+      "pago3": "El abono no confirma la reserva por sí solo: revisamos la disponibilidad y te confirmamos por correo. Si no podemos recibirte en la fecha que elegiste, acordamos otra contigo o te devolvemos el abono completo.",
+      "pago4": "Si reservas directamente con nosotros, sin pasar por el sitio, el pago se hace por transferencia bancaria a la cuenta autorizada de la finca, o por NEQUI y BreB. Escríbenos y te indicamos los datos.",
       "visitanteTitulo": "Cancelación por parte del visitante",
       "visitante1": "Las penalidades por cambios o cancelaciones se aplican únicamente una vez confirmada la reserva.",
       "visitante2": "Para cancelar, escríbenos por WhatsApp o al correo de contacto indicando el nombre con el que reservaste y la fecha.",
@@ -883,6 +893,7 @@
       "retracto3": "Para ejercerlo, escríbenos a {email} indicando tu reserva. Te devolvemos todo lo que hayas pagado, sin descuentos, dentro de los quince (15) días calendario siguientes, por el mismo medio de pago o por el que acordemos contigo. Vencido ese plazo de cinco días hábiles, aplica la escala de cancelación de esta política."
     },
     "actualizado": "Última actualización: {fecha}",
+    "identidad": "Responsable legal: {razonSocial}, NIT {nit}.",
     "fecha": "9 de septiembre de 2026",
     "ninezResumen": {
       "ley": "y la Ley 679 de 2001: prevención, control y protección",
@@ -918,21 +929,22 @@
       "metaTitulo": "Tratamiento de datos personales",
       "metaDescripcion": "Qué datos personales recoge Vuelo Carmesí en los formularios del sitio, para qué los usa, cuánto los guarda y cómo ejercer tus derechos, conforme a la Ley 1581 de 2012.",
       "titulo": "Tratamiento de datos personales",
-      "fecha": "17 de septiembre de 2026",
+      "fecha": "14 de diciembre de 2026",
       "responsable": "La Finca Agroturística Vuelo Carmesí, con domicilio en {direccion}, es la responsable del tratamiento de los datos personales que recogemos en este sitio. Para cualquier asunto relacionado con este documento —incluido ejercer tus derechos— escríbenos a {email} o llámanos al {telefono}.",
       "datosTitulo": "Qué datos recogemos",
       "d1": "Formulario de contacto: tu nombre, tu correo electrónico y el mensaje que escribas.",
       "d2": "Reserva de una experiencia: tu nombre, correo, teléfono, la cantidad de personas, la fecha y la hora elegidas y las notas que agregues.",
       "d3": "Pedido de la tienda: tu nombre, correo, teléfono, dirección y ciudad, junto con los productos y las cantidades del pedido.",
       "d4": "Cotización para grupos: el tipo de institución, su nombre y NIT si nos lo das, el nombre y el cargo de quien escribe, correo, teléfono, cantidad de personas, edades, fecha tentativa y lo que quieras contarnos.",
+      "d5": "Pagos en línea: la referencia, el valor, la fecha, el estado y el medio de pago, junto con los datos de la transacción que Wompi nos devuelve para confirmarla. No recibimos ni guardamos el número completo de tu tarjeta, el código de seguridad ni tus claves.",
       "datosEtiqueta": "Lo que no pedimos",
-      "datosNota": "No pedimos datos sensibles —salud, origen étnico, creencias, datos biométricos— ni datos financieros. En este sitio no se cobra en línea: nunca te vamos a pedir un número de tarjeta.",
+      "datosNota": "No pedimos datos sensibles —salud, origen étnico, creencias, datos biométricos—. Los datos de tu tarjeta o de tu cuenta los escribes en la página de Wompi, la pasarela de pagos, y no en este sitio. Nunca te los vamos a pedir por correo, por teléfono ni por WhatsApp.",
       "finalidadesTitulo": "Para qué los usamos",
       "f1": "Responder tu mensaje, tu solicitud de reserva o tu cotización.",
-      "f2": "Confirmar, coordinar y prestar la experiencia que reservaste, o preparar y despachar el pedido que hiciste.",
+      "f2": "Cobrar, confirmar, coordinar y prestar la experiencia que reservaste, o cobrar, preparar y despachar el pedido que hiciste.",
       "f3": "Enviarte los correos de la operación: la confirmación, los cambios de estado y la cancelación de tu reserva o de tu pedido.",
       "f4": "Cumplir las obligaciones del prestador de servicios turísticos: el registro de visitantes, los requisitos del Registro Nacional de Turismo y la normativa de protección de la niñez.",
-      "f5": "Llevar el control interno de reservas, pedidos y solicitudes, y conservar los soportes contables y tributarios que la ley exige.",
+      "f5": "Llevar el control interno de reservas, pedidos, pagos y solicitudes, tramitar devoluciones y reclamos, y conservar los soportes contables y tributarios que la ley exige.",
       "finalidadesEtiqueta": "Publicidad",
       "finalidadesNota": "No usamos tus datos para publicidad ni te inscribimos en ninguna lista de correo. Si algún día queremos escribirte por algo distinto de tu reserva o de tu pedido, te lo vamos a pedir aparte.",
       "autorizacionTitulo": "Tu autorización",
@@ -956,7 +968,8 @@
       "conservacionTitulo": "Cuánto los guardamos y dónde",
       "cs1": "Los conservamos mientras dure la relación contigo y, después, mientras sigan vigentes las obligaciones legales, contables y tributarias que nazcan de tu reserva o de tu pedido. Cuando ya no haya razón para guardarlos, se eliminan.",
       "cs2": "La información vive en una base de datos y en servidores de proveedores de infraestructura ubicados en Estados Unidos: la página en Vercel, el servidor en Render y la base de datos en Supabase, con copias de respaldo en Neon y Backblaze. Los correos de la operación salen por el servicio de correo de Google y los avisos internos del equipo llegan por Telegram. Al autorizar el tratamiento autorizas también esa transferencia internacional.",
-      "cs3": "Esos proveedores actúan como encargados: procesan los datos por cuenta nuestra y para las finalidades de este documento. No vendemos tus datos, no los cedemos con fines publicitarios y no los entregamos a terceros, salvo que nos lo exija una autoridad competente.",
+      "csPago": "Cuando pagas en línea, le enviamos a Wompi S.A.S. (NIT 900.499.068-7), la pasarela de pagos, tu nombre, tu correo, tu teléfono, el valor y la referencia del cobro. Lo que escribes en su página lo trata Wompi según su propia política de privacidad, que puedes consultar en wompi.co.",
+      "cs3": "Los proveedores de infraestructura, correo y mensajería actúan como encargados: procesan los datos por cuenta nuestra y para las finalidades de este documento. No vendemos tus datos, no los cedemos con fines publicitarios y no los entregamos a terceros distintos de los nombrados aquí, salvo que nos lo exija una autoridad competente.",
       "cs4": "El panel donde se gestionan reservas, pedidos y solicitudes está protegido con contraseña y solo lo usan las personas del equipo que atienden esa operación.",
       "menoresTitulo": "Datos de niños, niñas y adolescentes",
       "m1": "Los formularios del sitio están dirigidos a personas mayores de edad. Cuando una reserva incluye menores, sus datos los suministra el adulto responsable, que es quien autoriza su tratamiento.",
@@ -993,8 +1006,8 @@
       "metaTitulo": "Términos y condiciones de la tienda",
       "metaDescripcion": "Condiciones de venta de la tienda de Vuelo Carmesí: cómo se hace un pedido, precios, medios de pago, envío, derecho de retracto, reversión del pago y garantía legal.",
       "titulo": "Términos y condiciones de la tienda",
-      "fecha": "17 de septiembre de 2026",
-      "aviso": "Confirmar el pedido en la tienda no es un pago: es una solicitud. Revisamos que haya existencias, te escribimos para acordar el medio de pago y el envío, y solo ahí la compra queda en firme. Hasta ese momento no se te cobra nada y puedes echarte atrás sin costo.",
+      "fecha": "14 de diciembre de 2026",
+      "aviso": "Los pedidos se pagan en línea, a través de Wompi, al momento de hacerlos. El total que pagas no incluye el envío: te lo cotizamos después según tu ciudad y antes de despachar. Si ese costo no te sirve, puedes anular el pedido y te devolvemos todo lo que pagaste.",
       "vendedorTitulo": "Quién vende",
       "v1": "Los productos de esta tienda los vende la Finca Agroturística Vuelo Carmesí, prestador de servicios turísticos inscrito en el Registro Nacional de Turismo con el número 179868 y con domicilio en {direccion}.",
       "v2": "Para cualquier asunto sobre tu pedido el canal es el correo {email} o el teléfono 311 580 0975.",
@@ -1002,37 +1015,38 @@
       "vendedorEnlace": "Ver la política de cancelación de reservas",
       "pedidoTitulo": "Cómo se hace un pedido",
       "p1": "Agregas productos al carrito y llenas el formulario de pago con tus datos de contacto y de entrega.",
-      "p2": "Al confirmar recibes un correo con el detalle de lo que pediste. Ese correo acusa recibo de la solicitud; todavía no es la aceptación de la compra.",
-      "p3": "Revisamos las existencias y te escribimos para acordar el medio de pago y el envío.",
-      "p4": "La compra queda perfeccionada cuando confirmamos tu pedido y acordamos contigo el pago y el envío. Desde ahí corren los plazos de entrega y de garantía.",
+      "p2": "Al confirmar, te apartamos los productos por 30 minutos y te llevamos a la página de Wompi para que pagues. Si el pago no se completa en ese tiempo, el pedido vence y los productos se liberan.",
+      "p3": "Cuando Wompi nos confirma que el pago fue aprobado, la compra queda en firme y recibes un correo con el detalle del pedido.",
+      "p4": "Te escribimos para acordar el envío y su costo. Con eso acordado, despachamos.",
       "pedidoEtiqueta": "Si se agotó",
-      "pedidoNota": "Si un producto se agota entre tu pedido y nuestra revisión, te lo decimos y te devolvemos sin costo lo que hayas pagado por él. Puedes cambiarlo por otro o anular el pedido.",
+      "pedidoNota": "Si tu pago se aprueba cuando el pedido ya había vencido y un producto se agotó, te lo decimos y te devolvemos sin costo lo que hayas pagado por él. Puedes cambiarlo por otro o anular el pedido.",
       "preciosTitulo": "Precios, impuestos y disponibilidad",
       "pr1": "Los precios están en pesos colombianos e incluyen el IVA.",
-      "pr2": "El costo del envío no está incluido en el precio: se cotiza aparte según la ciudad de destino y te lo confirmamos antes de despachar.",
+      "pr2": "El costo del envío no está incluido en el precio ni en el total que pagas en línea: se cotiza aparte según la ciudad de destino y te lo confirmamos antes de despachar.",
       "pr3": "El precio que vale es el que mostraba la tienda cuando hiciste el pedido. Si lo cambiamos después, ese cambio no te afecta.",
       "pr4": "Las existencias que muestra la ficha son las del momento en que cargó la página. Un producto puede agotarse mientras completas el pedido.",
-      "pr5": "Si detectamos un error evidente en un precio o en una descripción, te lo informamos antes de cobrar y puedes anular el pedido sin costo.",
+      "pr5": "Si detectamos un error evidente en un precio o en una descripción, te lo informamos antes de despachar y puedes anular el pedido sin costo: te devolvemos todo lo que hayas pagado.",
       "pagoTitulo": "Medios de pago",
-      "pa1": "No se cobra en línea. El sitio no recibe pagos con tarjeta ni guarda datos financieros, y nunca te va a pedir un número de tarjeta.",
-      "pa2": "El pago se acuerda al confirmar el pedido: transferencia bancaria a la cuenta de la finca, Nequi o BreB. Te pasamos los datos por el mismo canal en el que estemos hablando.",
-      "pa3": "Cualquier mensaje que te pida pagar a una cuenta distinta de la que te confirmamos por nuestros canales no viene de nosotros. Ante la duda, escríbenos antes de transferir.",
+      "pa1": "El pago se hace en línea a través de Wompi, pasarela de pagos operada por Wompi S.A.S. Puedes pagar con tarjeta, Nequi, PSE y los demás medios que Wompi muestre habilitados al momento de pagar.",
+      "pa2": "Los datos de tu tarjeta o de tu cuenta los escribes en la página de Wompi (checkout.wompi.co), no en este sitio. Nosotros no los vemos ni los guardamos: recibimos el resultado del pago y los datos de la transacción que sirven para confirmarla.",
+      "paEstados": "Si el banco rechaza el pago, la compra no queda hecha y puedes intentarlo de nuevo mientras el pedido siga apartado. Algunos medios, como PSE, pueden tardar en confirmar: mientras el pago esté en proceso, no pagues otra vez. Si se te cobra dos veces el mismo pedido, te devolvemos el cobro de más.",
+      "pa3": "Nunca te vamos a pedir los datos de tu tarjeta ni tus claves por correo, por teléfono ni por WhatsApp. Si recibes un mensaje que te pide pagar a una cuenta que no te confirmamos por nuestros canales, escríbenos antes de transferir.",
       "envioTitulo": "Envío y entrega",
       "e1": "Despachamos dentro de Colombia. El medio de envío, el costo y el tiempo de entrega dependen de la ciudad de destino y los acordamos contigo antes de despachar.",
-      "e2": "El plazo de entrega empieza a contar desde que se confirma el pago, no desde que envías el formulario.",
+      "e2": "El plazo de entrega empieza a contar cuando el pago está aprobado y el envío quedó acordado contigo, no desde que llenas el formulario.",
       "e3": "La dirección de entrega la escribes tú en el formulario de pago. Si viene incompleta o equivocada y el envío se devuelve, el segundo despacho tiene costo.",
       "e4": "Al recibir, revisa el empaque delante de quien te entrega. Si llega roto o abierto, déjalo anotado en la guía y escríbenos el mismo día.",
       "retractoTitulo": "Retracto, reversión del pago y garantía",
       "re1": "El retracto se ejerce escribiéndonos a {email} dentro del plazo y devolviendo el producto en las mismas condiciones en que lo recibiste. El transporte de la devolución corre por tu cuenta, como lo prevé la ley; el resto del dinero te lo devolvemos completo.",
       "re2": "La ley exceptúa del retracto los bienes que por su naturaleza se deterioran o caducan con rapidez y los hechos a tu medida. Casi todo lo que vendemos es alimento —chocolate y cacao—, así que una vez despachado un producto perecedero no entra en el retracto. Sí entra en la garantía, que es lo que te cubre si llega en mal estado.",
       "re3": "Garantía legal: si el producto llega defectuoso, incompleto, vencido o no corresponde a lo que pediste, escríbenos con fotos apenas lo recibas y lo reponemos o te devolvemos el dinero, a tu elección según la ley. En alimentos, el término de la garantía es la fecha de vencimiento impresa en el producto.",
-      "re4": "La reversión del pago procede cuando la compra se pagó con tarjeta o con otro instrumento de pago electrónico y hubo fraude, operación no solicitada, producto no recibido o producto defectuoso. La pides ante tu banco o el emisor del medio de pago, y nosotros acompañamos el trámite con los soportes del pedido.",
+      "re4": "La reversión del pago procede cuando la compra se pagó con tarjeta o con otro instrumento de pago electrónico y hubo fraude, operación no solicitada, producto no recibido, producto defectuoso o producto que no corresponde a lo que pediste. Dentro de los cinco días hábiles siguientes a que te enteres, escríbenos a {email} y avísale a tu banco o al emisor del medio de pago. Nosotros acompañamos el trámite con los soportes del pedido.",
       "reclamosTitulo": "Peticiones, quejas y reclamos",
       "rc1": "Los reclamos se reciben por el formulario de contacto o en el correo {email}. Cada mensaje del formulario recibe un número de radicado con fecha y hora, que te llega también por correo y con el que le haces seguimiento. Respondemos dentro de los quince días hábiles siguientes.",
       "rc2": "Si no quedas conforme, puedes acudir a la Superintendencia de Industria y Comercio, que es la autoridad de protección al consumidor en Colombia.",
       "rc3": "Estas condiciones se rigen por la ley colombiana, en particular por la Ley 1480 de 2011 —Estatuto del Consumidor— y por las normas sobre comercio electrónico y venta a distancia.",
       "datosTitulo": "Tus datos",
-      "da1": "Los datos que escribes en el formulario de pago se usan para despachar el pedido y para los correos de la operación, y nada más. Qué recogemos, cuánto lo guardamos y cómo pedir que lo corrijamos o lo borremos está en la política de tratamiento de datos personales.",
+      "da1": "Los datos que escribes en el formulario de pago se usan para cobrar y despachar el pedido y para los correos de la operación, y nada más. Qué recogemos, qué le enviamos a Wompi, cuánto lo guardamos y cómo pedir que lo corrijamos o lo borremos está en la política de tratamiento de datos personales.",
       "datosEnlace": "Ver la política de tratamiento de datos personales",
       "dudas": "¿Dudas con un pedido?",
       "escribenos": "Escríbenos",
@@ -1043,7 +1057,7 @@
         },
         "reversion": {
           "cuando": "Si pagaste con tarjeta u otro instrumento de pago electrónico",
-          "que": "Reversión: la pides ante tu banco dentro de los 5 días hábiles siguientes"
+          "que": "Reversión: nos escribes y avisas a tu banco dentro de los 5 días hábiles siguientes"
         },
         "excepcion": {
           "cuando": "Productos perecederos ya despachados, como el chocolate y el cacao",
@@ -1054,8 +1068,8 @@
     "tiendaResumen": {
       "cifraRetracto": "5 días hábiles",
       "retracto": "para retractarte de la compra, contados desde la entrega",
-      "cifraPago": "Sin pago en línea",
-      "pago": "el pago y el envío se acuerdan contigo antes de despachar",
+      "cifraPago": "Pago en línea",
+      "pago": "con Wompi al hacer el pedido: tarjeta, Nequi, PSE y más",
       "cifraIva": "IVA incluido",
       "iva": "en el precio de la tienda; el envío se cotiza aparte"
     },
@@ -1219,25 +1233,44 @@
       "empleos": "empleos por obra realizada"
     },
     "proceso": {
-      "genetico": {
-        "titulo": "Conservación del material genético",
-        "texto": "Conservamos 8 variedades de cacao de la región —entre ellas FEAR5 y FSV41—, parte de la historia productiva de nuestro territorio.",
-        "alt": "Mazorcas de cacao madurando en el árbol"
+      "sigue": "Sigue: {paso}",
+      "volver": "Volver al primer paso",
+      "cierre": "En Finca Agroturística Vuelo Carmesí invitamos a nuestros visitantes a descubrir la magia del cacao, conocer su proceso de transformación y valorar el trabajo de las familias campesinas que hacen posible cada producto.",
+      "cta": "Conoce nuestras experiencias",
+      "recoleccion": {
+        "titulo": "Recolección del cacao",
+        "texto": "Seleccionamos y recolectamos cuidadosamente los frutos de cacao que han alcanzado su punto óptimo de maduración, garantizando la calidad de nuestras semillas.",
+        "alt": "Visitantes con mazorcas maduras recién recolectadas en el cultivo"
       },
-      "cosecha": {
-        "titulo": "Cosecha",
-        "texto": "Recolectamos a mano los frutos maduros y seleccionamos el cacao que va a nuestros procesos y experiencias.",
-        "alt": "Visitantes cortando mazorcas maduras en el cultivo"
+      "despepitado": {
+        "titulo": "Despepitado",
+        "texto": "Abrimos las mazorcas y extraemos las semillas recubiertas de mucílago, separándolas de la cáscara para iniciar el proceso de transformación.",
+        "alt": "Pareja de visitantes mostrando mazorcas abiertas con las semillas cubiertas de mucílago"
       },
       "fermentacion": {
         "titulo": "Fermentación",
-        "texto": "Fermentamos el grano en cajones de madera, donde se desarrollan los aromas y sabores propios del cacao.",
-        "alt": "Grano de cacao secándose en la marquesina"
+        "texto": "Las semillas pasan por un proceso natural de fermentación que desarrolla los precursores del aroma y sabor característicos del cacao y mejora su calidad.",
+        "alt": "María Umaña explicando a dos visitantes los cajones de madera para fermentar el cacao"
       },
-      "transformacion": {
-        "titulo": "Transformación artesanal",
-        "texto": "Tostamos y molemos el grano para hacer chocolate artesanal, y los visitantes lo viven de cerca.",
+      "secado": {
+        "titulo": "Secado",
+        "texto": "Extendemos los granos de cacao al sol para reducir su humedad, conservar sus propiedades y prepararlos para las siguientes etapas de transformación.",
+        "alt": "Visitantes removiendo los granos de cacao en la marquesina de secado"
+      },
+      "tostion": {
+        "titulo": "Tostión",
+        "texto": "Los granos secos se someten al calor para potenciar sus aromas y sabores, resaltando las características propias de nuestro cacao.",
         "alt": "Tostión del grano de cacao en paila sobre fogón de leña"
+      },
+      "descascarillado": {
+        "titulo": "Descascarillado",
+        "texto": "Retiramos cuidadosamente la cascarilla de los granos tostados para obtener los nibs o trocitos de cacao, que son la base para elaborar productos derivados.",
+        "alt": "Grupo de visitantes quitando a mano la cascarilla de los granos tostados"
+      },
+      "molienda": {
+        "titulo": "Molienda",
+        "texto": "Trituramos y molemos los nibs de cacao hasta obtener una pasta de cacao de textura fina, lista para continuar con la elaboración de deliciosos productos derivados.",
+        "alt": "María Umaña y una visitante moliendo cacao en un molino manual"
       }
     },
     "finca": {
@@ -1280,7 +1313,7 @@
     "cofundadoraOperativo": "Cofundadora · Apoyo operativo",
     "guiaCacao": "Guía del cultivo de cacao",
     "guiaAves": "Guía de aviturismo",
-    "guiaInterprete": "Guía intérprete de inglés",
+    "guiaCatacion": "Guía profesional de turismo y especialista en catación de cacao",
     "cristian": {
       "alt": "Cristian Enciso con binoculares durante una salida de avistamiento de aves",
       "b1": "Guía Profesional de Turismo con 14 años de experiencia en turismo de naturaleza y especializado en avistamiento de aves. Administrador Ambiental y especialista en Agroecología y Desarrollo Agroecoturístico.",
@@ -1327,8 +1360,8 @@
     },
     "gabriela": {
       "alt": "Gabriela Romero con sombrero rojo y la camisa de Vuelo Carmesí, frente a un mural",
-      "b1": "Guía profesional de turismo, responsable de la experiencia de cata de chocolate y apoyo en las guianzas por el cultivo de cacao y las actividades de observación de aves.",
-      "b2": "Su experiencia como guía bilingüe fortalece la atención y el acompañamiento de turistas extranjeros, creando experiencias auténticas que conectan a los visitantes con la naturaleza, la cultura del cacao y la vida campesina, promoviendo un turismo responsable y sostenible."
+      "b1": "Gabriela es guía profesional de turismo en Vuelo Carmesí y se especializa en la catación de cacao. En sus experiencias sensoriales guía a los visitantes para que reconozcan los aromas, sabores y matices de nuestro cacao orgánico cultivado bajo sombra, y les explica cómo el origen del grano y su proceso influyen en lo que perciben en cada degustación.",
+      "b2": "Además, tiene habilidades en inglés, lo que le permite acompañar también a visitantes extranjeros."
     },
     "irAlGrupo": "Ir al grupo {n}"
   },

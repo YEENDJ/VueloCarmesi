@@ -5,7 +5,7 @@ import { CreateReservaDto } from './dto/create-reserva.dto'
 import { UpdateReservaDto } from './dto/update-reserva.dto'
 import { UpdateEstadoReservaDto } from './dto/update-estado-reserva.dto'
 import { ConsultarReservaDto } from './dto/consultar-reserva.dto'
-import { LimiteFormularios } from '../common/limite-formularios'
+import { LimiteFormularios, LimiteYCaptcha } from '../common/limite-formularios'
 
 @Controller('reservas')
 export class ReservasController {
@@ -21,7 +21,7 @@ export class ReservasController {
 
   @UseGuards(AdminGuard) @Get(':id/bloqueo-borrado') bloqueoBorrado(@Param('id') id: string)        { return this.service.bloqueoBorrado(id) }
   @UseGuards(AdminGuard) @Get(':id')  findOne(@Param('id') id: string)                                           { return this.service.findById(id) }
-  @LimiteFormularios() @Post()      create(@Body() dto: CreateReservaDto)                                      { return this.service.create(dto) }
+  @LimiteYCaptcha()    @Post()      create(@Body() dto: CreateReservaDto)                                      { return this.service.create(dto) }
   @UseGuards(AdminGuard) @Patch(':id/estado') cambiarEstado(@Param('id') id: string, @Body() dto: UpdateEstadoReservaDto) { return this.service.cambiarEstado(id, dto) }
   @UseGuards(AdminGuard) @Patch(':id') update(@Param('id') id: string, @Body() dto: UpdateReservaDto) { return this.service.update(id, dto) }
   @UseGuards(AdminGuard) @Delete(':id') remove(@Param('id') id: string)                                         { return this.service.remove(id) }

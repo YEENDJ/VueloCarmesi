@@ -13,7 +13,7 @@ import IconoWhatsapp from '@/components/ui/IconoWhatsapp'
  * ficha de experiencia no usa el mensaje con el nombre porque este botón no lo
  * conoce: esa ficha ya tiene su propio enlace de WhatsApp que sí lo lleva.
  */
-function claveMensaje(ruta: string) {
+export function claveMensaje(ruta: string) {
   if (ruta === '/aviturismo') return 'aviturismo'
   if (ruta === '/grupos') return 'grupos'
   if (ruta.startsWith('/experiencias') || ruta.startsWith('/reservar')) return 'contacto'

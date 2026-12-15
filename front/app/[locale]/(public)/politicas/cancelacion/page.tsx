@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import MigaSuperior from '@/components/layout/MigaSuperior'
+import IdentidadLegal from '@/components/politicas/IdentidadLegal'
 import { CONTACTO } from '@/lib/contacto'
 
 export async function generateMetadata({
@@ -38,6 +39,11 @@ export async function generateMetadata({
  * Los plazos y porcentajes van transcritos, no reformulados: son las reglas con
  * las que se resuelven reclamos de dinero y cualquier matiz cambia lo que se
  * puede exigir. Si cambian en el portafolio, hay que cambiarlas aquí también.
+ *
+ * No salen de la hoja 21 sino del cobro en línea del sitio: `reserva2` y
+ * `pago2` a `pago4`. Los 30 minutos son `MINUTOS_APARTADO` en
+ * back/src/pagos/config.ts, y el 30 % de `pago1` es el valor actual de
+ * `reservas_abono_porcentaje` en el panel: si cambian, cambia el texto.
  *
  * Texto legal, no contenido comercial: vive en el código y no en el panel. La
  * razón es que cambiarlo afecta a reservas ya hechas, y conviene que quede
@@ -92,7 +98,7 @@ const SECCIONES: Seccion[] = [
   { id: 'reserva', titulo: 'reserva', indice: 'reserva', Icono: CalendarCheck,
     parrafos: ['reserva1', 'reserva2', 'reserva3', 'reserva4', 'reserva5'] },
   { id: 'pago', titulo: 'pago', indice: 'pago', Icono: Coins,
-    parrafos: ['pago1', 'pago2'] },
+    parrafos: ['pago1', 'pago2', 'pago3', 'pago4'] },
   { id: 'cancelacion', titulo: 'visitanteTitulo', indice: 'cancelacion', Icono: CircleX,
     parrafos: ['visitante1', 'visitante2'], ancha: true },
   // No viene de la hoja 21 sino de la ley: una reserva hecha en la web es una
@@ -128,7 +134,7 @@ export default async function PoliticaCancelacionPage({
       </h1>
       <p className="politica-fecha">
         <Clock size={15} strokeWidth={1.9} aria-hidden="true" style={{ flexShrink: 0 }} />
-        {tp('actualizado', { fecha: tp('fecha') })}
+        {tp('actualizado', { fecha: t('fecha') })}
       </p>
 
       {/* Los tres datos que resuelven la consulta de casi todo el que entra. La
@@ -199,6 +205,7 @@ export default async function PoliticaCancelacionPage({
               {parrafos.map(clave => (
                 <p key={clave}>{t(clave, { email: CONTACTO.email })}</p>
               ))}
+              {id === 'pago' && <IdentidadLegal />}
             </div>
           </article>
         ))}

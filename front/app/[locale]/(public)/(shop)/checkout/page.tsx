@@ -16,6 +16,7 @@ import {
 } from '@/lib/pagos'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
+import Captcha, { useCaptcha } from '@/components/ui/Captcha'
 import PagoSeguro from '@/components/shop/PagoSeguro'
 import { useDespertarBackend } from '@/lib/despertar-backend'
 import { whatsappCon } from '@/lib/contacto'
@@ -50,6 +51,7 @@ export default function CheckoutPage() {
   const { items, cartTotal, clearCart } = useCart()
   const [submitError, setSubmitError] = useState('')
   const pagos = useConfigPagos()
+  const captcha = useCaptcha('pedido')
   // El pedido ya creado cuyo pago no se pudo abrir. Si el cliente vuelve a
   // pulsar, se reintenta solo el pago: crear otro pedido apartaría el stock
   // dos veces.
@@ -177,7 +179,7 @@ export default function CheckoutPage() {
       }
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/pedidos`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await captcha.cabecera()) },
         body: JSON.stringify({
           ...data,
           items: items.map(i => ({ productoId: i.productoId, cantidad: i.q })),
@@ -186,6 +188,10 @@ export default function CheckoutPage() {
       // 429: el backend frena a quien manda muchos pedidos seguidos. Su mensaje
       // viene en inglés técnico; este sale del catálogo.
       if (res.status === 429) throw new Error(t('errorDemasiados'))
+      // 403: el captcha no se pudo comprobar.
+      if (res.status === 403) throw new Error(t('errorCaptcha'))
+      // 409: ya tiene pedidos esperando pago (MAX_SIN_PAGAR en el backend).
+      if (res.status === 409) throw new Error(t('errorSinPagar'))
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
         throw new Error(body?.message ?? `Error ${res.status}`)
@@ -345,6 +351,8 @@ export default function CheckoutPage() {
               </div>
             </div>
           )}
+
+          <Captcha {...captcha.props} />
 
           {submitError && <p role="alert" className="checkout-error">{submitError}</p>}
 

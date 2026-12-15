@@ -1,4 +1,5 @@
 import type { ConfigPagos } from '@/lib/pagos'
+import { CABECERA_FRONT } from './clave-front'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 
@@ -11,7 +12,7 @@ const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
  */
 export async function getConfigPagos(): Promise<ConfigPagos> {
   try {
-    const res = await fetch(`${BASE}/pagos/config`, { next: { revalidate: 60 } })
+    const res = await fetch(`${BASE}/pagos/config`, { headers: CABECERA_FRONT, next: { revalidate: 60 } })
     if (!res.ok) throw new Error()
     return res.json()
   } catch {

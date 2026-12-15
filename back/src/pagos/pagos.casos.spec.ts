@@ -368,6 +368,36 @@ describe('Pagos: casos en que el pago no se completa', () => {
     expect(JSON.stringify(estado)).not.toMatch(/ana@x\.co|Ana|3001234567/)
   })
 
+  it('consultar el estado sin parar no bombardea a la pasarela', async () => {
+    const e = montar()
+    e.pedido()
+    const { referencia } = await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    const consultar = jest.spyOn(e.proveedor, 'consultarTransaccion')
+
+    for (let i = 0; i < 10; i++) await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + i * 100))
+    expect(consultar).toHaveBeenCalledTimes(1)
+
+    await e.pagos.estadoPublico(referencia, new Date(T0.getTime() + 4000))
+    expect(consultar).toHaveBeenCalledTimes(2)
+  })
+
+  it('un mismo pedido no puede abrir intentos de pago sin fin', async () => {
+    const e = montar()
+    e.pedido()
+    for (let i = 0; i < 10; i++) await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    await expect(e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)).rejects.toThrow(ConflictException)
+  })
+
+  it('la conciliación se rinde si la pasarela no responde, en vez de insistir con todos', async () => {
+    const e = montar()
+    e.pedido()
+    for (let i = 0; i < 6; i++) await e.pagos.crearIntento({ pedidoId: 'ped1' }, T0)
+    const consultar = jest.spyOn(e.proveedor, 'consultarTransaccion').mockRejectedValue(new Error('timeout'))
+
+    expect(await e.vencimiento.conciliar(new Date(T0.getTime() + 15 * MIN))).toBe(0)
+    expect(consultar).toHaveBeenCalledTimes(3)
+  })
+
   it('caso 7 · el mismo webhook dos veces se aplica una sola vez', async () => {
     const e = montar()
     e.pedido()

@@ -1,7 +1,8 @@
 import type { Producto } from '@/lib/types'
+import { CABECERA_FRONT } from './clave-front'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
-const CACHE: RequestInit = { next: { revalidate: 60, tags: ['productos'] } }
+const CACHE: RequestInit = { headers: CABECERA_FRONT, next: { revalidate: 60, tags: ['productos'] } }
 
 /** Ver lib/api/experiencias.ts: el español es el original y no lleva parámetro. */
 const conIdioma = (url: string, idioma: string) =>

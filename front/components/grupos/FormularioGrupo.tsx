@@ -14,6 +14,7 @@ import {
 } from '@/lib/schemas/solicitud-grupo'
 import { CONTACTO, whatsappCon } from '@/lib/contacto'
 import AvisoDatos from '@/components/ui/AvisoDatos'
+import Captcha, { useCaptcha } from '@/components/ui/Captcha'
 import { useDespertarBackend } from '@/lib/despertar-backend'
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
@@ -42,6 +43,7 @@ export default function FormularioGrupo() {
   // solicitud que ya entró por correo en vez de parecer un contacto nuevo.
   const [enviado, setEnviado] = useState<string | null>(null)
   const [errorEnvio, setErrorEnvio] = useState('')
+  const captcha = useCaptcha('grupo')
 
   const {
     register, handleSubmit, control, formState: { errors, isSubmitting },
@@ -66,7 +68,7 @@ export default function FormularioGrupo() {
     try {
       const res = await fetch(`${API}/solicitudes-grupo`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await captcha.cabecera()) },
         // Los opcionales vacíos no se mandan: el DTO los valida con @IsOptional
         // y una cadena vacía en `fechaTentativa` no es una fecha ISO válida.
         // Edades solo si su campo está a la vista: si alguien las llenó y luego
@@ -80,6 +82,11 @@ export default function FormularioGrupo() {
           fechaTentativa: data.fechaTentativa || undefined,
         }),
       })
+      // 403: el captcha no se pudo comprobar.
+      if (res.status === 403) {
+        setErrorEnvio(t('errorCaptcha'))
+        return
+      }
       if (!res.ok) throw new Error(`POST /solicitudes-grupo respondió ${res.status}`)
       setEnviado(data.institucion)
     } catch {
@@ -295,6 +302,8 @@ export default function FormularioGrupo() {
         <label htmlFor="website">Website</label>
         <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
+
+      <Captcha {...captcha.props} />
 
       {errorEnvio && <p className="grp-error grp-error--envio" role="alert">{errorEnvio}</p>}
 

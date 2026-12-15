@@ -9,12 +9,9 @@ async function bootstrap() {
   // que mandó la pasarela. El JSON ya parseado y vuelto a serializar no da la
   // misma firma. No cambia nada para el resto de rutas: `req.body` sigue igual.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true })
-  // Render pone un proxy delante y el socket siempre viene de él: sin esto
-  // `req.ip` es la IP del proxy y el límite de los formularios sería uno solo
-  // para todos los visitantes. Con `true` se toma la primera de
-  // X-Forwarded-For, que el cliente puede inventar; se prefiere así porque el
-  // error contrario —juntar a todos en una IP— bloquearía a clientes reales.
-  app.set('trust proxy', true)
+  // Sin `trust proxy` a propósito: haría que `req.ip` saliera de
+  // X-Forwarded-For, que el cliente puede inventar. La IP real la da
+  // `ipCliente` (common/ip-cliente.ts), que es la que usa el límite de envíos.
   // Anunciar «X-Powered-By: Express» solo le ahorra trabajo a quien busca qué
   // atacar. Tampoco hacen falta más cabeceras: el backend solo responde JSON y
   // no sirve páginas que se puedan incrustar o interpretar como HTML.

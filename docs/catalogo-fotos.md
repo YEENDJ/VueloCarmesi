@@ -72,6 +72,10 @@ para revisión. Se pueden eliminar una vez verificado que la web y el portafolio
 | `cacao/mano-cacao.jpg` | Mano sosteniendo una mazorca |
 | `cacao/granos-mano.jpg` | Puñado de granos secos sobre el secadero |
 | `cacao/bodegon-granos.jpg` | Totumas con granos en distintos puntos de tueste, entre mazorcas |
+| `cacao/despepitado-visitantes.jpg` | Pareja de visitantes con mazorcas abiertas, junto al balde |
+| `cacao/fermentacion-visitantes.jpg` | María Umaña explicando los cajones de fermentación a dos visitantes |
+| `cacao/descascarillado.jpg` | Grupo retirando a mano la cascarilla de los granos tostados |
+| `cacao/molienda-molino.jpg` | María Umaña y una visitante moliendo cacao en molino manual |
 
 ## Experiencias
 

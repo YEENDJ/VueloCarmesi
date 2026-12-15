@@ -215,6 +215,12 @@ footer :focus-visible {
   list-style: none;
 }
 
+/* Con el carrito vacío CartBadge no pinta nada, pero su <li> seguía sumando un
+   hueco: el último botón terminaba 32px antes que el contenido de la página. */
+.navbar-links > li:empty {
+  display: none;
+}
+
 .navbar-link {
   position: relative;
   display: inline-block;
@@ -269,7 +275,7 @@ footer :focus-visible {
 .navbar-mobile-actions {
   display: none;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
 }
 
 .navbar-toggle {
@@ -281,10 +287,72 @@ footer :focus-visible {
   height: 44px;
   margin-right: -10px;
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
   color: var(--color-cream);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease;
+}
+.navbar-toggle:active,
+.navbar-toggle[aria-expanded='true'] {
+  background-color: rgba(135, 43, 19, 0.45);
+}
+
+.navbar-barras {
+  display: grid;
+  gap: 5px;
+  width: 22px;
+}
+.navbar-barras span {
+  height: 2px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
+}
+/* 7px = los 2px de la barra más los 5px de separación: las tres se cruzan en
+   el centro. */
+.navbar-toggle[aria-expanded='true'] .navbar-barras span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.navbar-toggle[aria-expanded='true'] .navbar-barras span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.navbar-toggle[aria-expanded='true'] .navbar-barras span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Carrito con su contador */
+.cart-badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--color-cream);
+  text-decoration: none;
+}
+.cart-badge-n {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-gold);
+  color: var(--color-brown);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.navbar-mobile-actions .cart-badge {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+.navbar-mobile-actions .cart-badge-n {
+  top: 2px;
+  right: 0;
 }
 
 
@@ -349,12 +417,27 @@ footer :focus-visible {
   }
 }
 
-/* Panel desplegable — sólo existe en móvil */
-.navbar-panel {
+/* Menú desplegable — sólo existe en móvil y tablet.
+   Hoja crema bajo la barra y no carmesí sobre carmesí: ahí el dorado de la
+   página actual daba 3,3:1 y el texto pide 4,5:1. Sobre crema, el marrón da
+   7,5:1 y el carmesí 4,6:1.
+
+   Cerrado queda en display: none, no solo invisible: así sus enlaces no se
+   enfocan ni Next los precarga en cada visita. La salida se anima con
+   allow-discrete; el navegador que no lo entiende cierra de golpe. */
+.navbar-panel,
+.navbar-velo {
   display: none;
 }
 
 @media (max-width: 899px) {
+  .navbar {
+    padding-block: 10px;
+  }
+  .navbar-logo {
+    max-width: 42vw;
+  }
+
   .navbar-links {
     display: none;
   }
@@ -363,57 +446,215 @@ footer :focus-visible {
     display: flex;
   }
 
+  /* Con el menú abierto la página de atrás no se desplaza. */
+  html:has(.navbar-panel.open) {
+    overflow: hidden;
+  }
+
+  .navbar-velo {
+    position: fixed;
+    inset: 0;
+    /* Encima del botón de WhatsApp (95), debajo de la barra (100). */
+    z-index: 99;
+    background-color: rgba(43, 12, 5, 0.55);
+    opacity: 0;
+    transition: opacity 200ms ease, display 200ms allow-discrete;
+  }
+  .navbar-velo.open {
+    display: block;
+    opacity: 1;
+    animation: navbar-aparece 240ms ease;
+  }
+
   .navbar-panel {
-    display: none;
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
-    background-color: var(--color-crimson);
-    border-top: 1px solid rgba(255, 234, 202, 0.2);
-    box-shadow: 0 12px 24px rgba(135, 43, 19, 0.25);
-    padding: 8px 0 16px;
+    /* 100% es el alto de la barra. Con el celular acostado el menú no cabe y
+       se desplaza por dentro. */
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--color-cream);
+    border-radius: 0 0 20px 20px;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 200ms ease-in, display 200ms allow-discrete;
   }
   .navbar-panel.open {
     display: block;
+    clip-path: inset(0 0 0 0);
+    animation: navbar-despliega 360ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .navbar-panel ul {
+  /* El dorado no se ve sobre crema. */
+  .navbar-panel :focus-visible {
+    outline-color: var(--color-crimson);
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+
+  .navbar-panel-inner {
+    display: grid;
+    gap: 16px;
+    padding-block: 8px 20px;
+  }
+  .navbar-filas,
+  .navbar-gestiones {
     list-style: none;
+    min-width: 0;
   }
-  .navbar-panel .navbar-link {
-    display: block;
-    padding: 14px var(--contenido-margen);
-    font-size: 1.0625rem;
+
+  .navbar-fila {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    /* El texto sigue alineado con el logo; el marco de foco queda con aire. */
+    margin-inline: -10px;
+    padding-inline: 10px;
+    color: var(--color-brown);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 150ms ease;
   }
-  /* En el panel el enlace ocupa la fila entera y un subrayado se perdería:
-     la misma pieza ::after pasa a ser una barra lateral. */
-  .navbar-panel .navbar-link::after {
-    inset: 0 auto 0 0;
-    width: 3px;
-    height: auto;
-    border-radius: 0;
-    transform: scaleY(0);
-    transform-origin: top;
+  .navbar-filas li + li {
+    border-top: 1px solid rgba(135, 43, 19, 0.16);
   }
-  .navbar-panel .navbar-link:hover,
-  .navbar-panel .navbar-link:focus-visible {
-    background-color: rgba(255, 234, 202, 0.08);
-    color: var(--color-gold);
+  /* La página actual no se distingue solo por color: lleva su barra delante. */
+  .navbar-fila[aria-current] {
+    color: var(--color-crimson);
   }
-  .navbar-panel .navbar-link:hover::after,
-  .navbar-panel .navbar-link:focus-visible::after,
-  .navbar-panel .navbar-link.activo::after {
-    transform: scaleY(1);
+  .navbar-fila[aria-current]::before {
+    content: '';
+    flex: none;
+    width: 4px;
+    height: 26px;
+    border-radius: 4px;
+    background-color: currentColor;
   }
-  /* Mismo criterio que en escritorio: la ruta actual ya viene marcada y el
-     hover la invierte en vez de repetir el dorado. */
-  .navbar-panel .navbar-link.activo {
-    background-color: rgba(255, 234, 202, 0.1);
-    color: var(--color-gold);
+
+  .navbar-apoyo {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
   }
-  .navbar-panel .navbar-link.activo:hover {
+  .navbar-gestiones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .navbar-gestion,
+  .navbar-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms ease;
+  }
+  .navbar-gestion {
+    border: 1px solid rgba(135, 43, 19, 0.7);
+    color: var(--color-brown);
+  }
+  .navbar-gestion[aria-current] {
+    border: 2px solid var(--color-crimson);
+    color: var(--color-crimson);
+  }
+  .navbar-whatsapp {
+    background-color: var(--color-crimson);
     color: var(--color-cream);
   }
+  .navbar-gestion span,
+  .navbar-whatsapp span {
+    min-width: 0;
+  }
+  .navbar-gestion svg,
+  .navbar-whatsapp svg {
+    flex: none;
+  }
+
+  .navbar-fila:active {
+    color: var(--color-crimson);
+  }
+  .navbar-gestion:active {
+    background-color: rgba(135, 43, 19, 0.1);
+  }
+  .navbar-whatsapp:active {
+    background-color: var(--color-brown);
+  }
+  /* Solo con ratón: en táctil el hover se queda pegado tras el toque. */
+  @media (hover: hover) {
+    .navbar-fila:hover {
+      color: var(--color-crimson);
+    }
+    .navbar-gestion:hover {
+      background-color: rgba(135, 43, 19, 0.1);
+    }
+    .navbar-whatsapp:hover {
+      background-color: var(--color-brown);
+    }
+  }
+}
+
+/* Tablet y celular acostado: las páginas a un lado y las gestiones al otro. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .navbar-panel-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    gap: 40px;
+  }
+  .navbar-apoyo {
+    padding-top: 12px;
+  }
+  .navbar-gestiones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A 320px el logo, el carrito, el idioma y el menú comparten 288px. */
+@media (max-width: 379px) {
+  .navbar-inner {
+    gap: 8px;
+  }
+  .navbar-mobile-actions {
+    gap: 2px;
+  }
+}
+
+@keyframes navbar-aparece {
+  from { opacity: 0; }
+}
+@keyframes navbar-despliega {
+  from { clip-path: inset(0 0 100% 0); }
+}
+@keyframes navbar-fila-entra {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Las filas entran en el orden en que se leen. Los retrasos viven aquí dentro
+   porque la regla global de reduced-motion acorta duraciones, no retrasos. */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .navbar-panel.open .navbar-filas li,
+  .navbar-panel.open .navbar-apoyo {
+    animation: navbar-fila-entra 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: 60ms;
+  }
+  .navbar-panel.open .navbar-filas li:nth-child(2) { animation-delay: 90ms; }
+  .navbar-panel.open .navbar-filas li:nth-child(3) { animation-delay: 120ms; }
+  .navbar-panel.open .navbar-filas li:nth-child(4) { animation-delay: 150ms; }
+  .navbar-panel.open .navbar-filas li:nth-child(5) { animation-delay: 180ms; }
+  .navbar-panel.open .navbar-apoyo { animation-delay: 210ms; }
 }
 
 /* ─────────────────────────────────────────────────────────
@@ -883,137 +1124,329 @@ footer :focus-visible {
 }
 
 /* ── Nuestro proceso ──────────────────────────────────────
-   Franja horizontal, y a propósito nada parecida a la línea
-   de tiempo de la historia: aquí el riel va de izquierda a
-   derecha, los números hacen de nodos —sin círculos ni
-   iconos encima— y no hay tarjetas ni alternancia.
+   Siete franjas de foto, una abierta a la vez. En móvil se
+   apilan; desde 760px van en una sola fila y la activa se
+   ensancha. La abierta es siempre 4:5, la proporción de las
+   fotos, para que entren casi completas. La foto mide siempre
+   lo que mide abierta: la franja la descubre como una cortina,
+   no la estira.
 
-   Las cuatro columnas comparten filas por `subgrid`: es lo
-   que mantiene alineados los títulos cuando uno ocupa dos
-   líneas y los otros una, y lo que hace que las cuatro fotos
-   arranquen a la misma altura aunque los textos no midan
-   exactamente lo mismo. Sin subgrid la sección no se rompe,
-   solo pierde esa alineación entre columnas.
+   El 760px va en sincronía con el matchMedia de
+   ProcesoLinea.tsx. */
+.proceso-franjas {
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 4:5 del ancho en móvil. El mínimo de 450px deja sitio al texto a 320px */
+  --abierta-alto: clamp(450px, 115vw, 575px);
+  list-style: none;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
-   Base móvil: una columna, sin riel —un riel horizontal solo
-   significa algo cuando los cuatro números caen en la misma
-   línea. */
-.proceso-linea {
+.proceso-franja {
   position: relative;
-}
-
-.proceso-riel {
-  display: none;
-}
-
-.proceso-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  column-gap: 32px;
-  row-gap: clamp(32px, 5vw, 44px);
-}
-
-.proceso-paso {
-  display: grid;
-  /* Sin esto el texto largo del paso 01 se niega a encoger
-     y desborda la columna */
   min-width: 0;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: #2b0c05;
+  scroll-margin-top: clamp(80px, 10vw, 100px);
+  transition: height 0.65s var(--curva), flex 0.65s var(--curva);
 }
 
-.proceso-numero {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: clamp(34px, 7vw, 44px);
-  line-height: 1;
-  color: var(--color-amber);
-  /* El número ES el nodo: tapa el riel con el fondo de la
-     sección en lugar de dibujar un círculo encima */
-  background-color: var(--color-brown);
-  padding-right: 18px;
-  justify-self: start;
-  margin-bottom: clamp(16px, 3vw, 26px);
-}
-
-.proceso-titulo {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: clamp(18px, 2.2vw, 20px);
-  line-height: 1.3;
-  color: var(--color-cream);
-  margin: 0 0 12px;
-  min-width: 0;
-}
-
-.proceso-texto {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1.65;
-  color: rgba(255, 234, 202, 0.8);
-  margin: 0 0 24px;
-  min-width: 0;
+.proceso-franja[data-abierta] {
+  height: var(--abierta-alto);
 }
 
 .proceso-foto {
-  align-self: start;
-  /* Las cuatro fotos originales son verticales de ~4:5 (1024×1280 y
-     similares). Con un marco apaisado `cover` se comía media foto; a 4/5
-     entran enteras y el recorte es de menos del 2 %. */
-  aspect-ratio: 4 / 5;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: rgba(255, 234, 202, 0.06);
-}
-
-.proceso-foto img {
-  display: block;
+  position: absolute;
+  top: 50%;
+  left: 0;
   width: 100%;
-  max-width: 100%;
-  height: 100%;
+  max-width: none;
+  height: var(--abierta-alto);
+  transform: translateY(-50%);
   object-fit: cover;
 }
 
-@media (min-width: 560px) {
-  .proceso-grid {
-    grid-template-columns: repeat(2, 1fr);
+/* Velo de las cerradas. 0.74 bajo el texto: 6,8:1 aun sobre foto blanca */
+.proceso-franja::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(43, 12, 5, 0.74) 72%, rgba(43, 12, 5, 0.3));
+  transition: opacity 0.4s;
+}
+
+.proceso-franja[data-abierta]::after {
+  opacity: 0;
+}
+
+.proceso-encabezado {
+  margin: 0;
+  font: inherit;
+}
+
+.proceso-abrir {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.25s 0.25s;
+}
+
+.proceso-franja[data-abierta] .proceso-abrir {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+
+.proceso-numero {
+  min-width: 34px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.proceso-nombre {
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.proceso-detalle {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 56px 18px 14px;
+  background: linear-gradient(
+    to top,
+    rgba(43, 12, 5, 0.92) 0,
+    rgba(43, 12, 5, 0.84) calc(100% - 96px),
+    rgba(43, 12, 5, 0.66) calc(100% - 56px),
+    rgba(43, 12, 5, 0) 100%
+  );
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  font-weight: 700;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
+}
+
+.proceso-franja[data-abierta] .proceso-detalle {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s 0.28s, transform 0.5s 0.28s var(--curva), visibility 0s;
+}
+
+.proceso-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.2;
+}
+
+.proceso-titulo span {
+  color: var(--color-gold);
+}
+
+.proceso-texto {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.proceso-sigue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-gold);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.proceso-sigue-texto {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Apunta a donde está el siguiente paso: abajo en columna, al lado en fila */
+.proceso-flecha {
+  display: inline-block;
+  transform: rotate(90deg);
+}
+
+.proceso-abrir:focus-visible,
+.proceso-sigue:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+
+.proceso-sigue:focus-visible {
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.proceso-cierre {
+  max-width: 62ch;
+  margin: clamp(32px, 5vw, 48px) auto 0;
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(16px, 1.8vw, 18px);
+  line-height: 1.65;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.proceso-cierre p {
+  margin: 0;
+}
+
+.proceso-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 10px 28px;
+  border-radius: 8px;
+  background-color: var(--color-cream);
+  color: var(--color-brown);
+  font-size: 17px;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.proceso-cta:hover {
+  background-color: var(--color-gold);
+}
+
+.proceso-cta:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+@media (min-width: 760px) {
+  .proceso-franjas {
+    --abierta-alto: clamp(480px, 44vw, 600px);
+    flex-direction: row;
+    gap: 8px;
+    max-width: none;
+    height: var(--abierta-alto);
   }
 
-  /* A dos columnas la columna llega a ~480px y una foto 4:5 se iría a 600px
-     de alto. El tope la deja en un recorte razonable sin romper la retícula. */
+  .proceso-franja,
+  .proceso-franja[data-abierta] {
+    height: 100%;
+  }
+
+  .proceso-franja {
+    flex: 1 1 0;
+  }
+
+  .proceso-franja[data-abierta] {
+    flex: 0 0 calc(var(--abierta-alto) * 0.8);
+  }
+
   .proceso-foto {
-    max-height: 420px;
+    top: 0;
+    left: 50%;
+    width: calc(var(--abierta-alto) * 0.8);
+    height: 100%;
+    transform: translateX(-50%);
+  }
+
+  .proceso-franja::after {
+    background: linear-gradient(to top, rgba(43, 12, 5, 0.74) 64%, rgba(43, 12, 5, 0.2));
+  }
+
+  .proceso-abrir {
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 0 0 22px;
+  }
+
+  .proceso-numero {
+    min-width: 0;
+    font-size: 26px;
+  }
+
+  .proceso-nombre {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  .proceso-flecha {
+    transform: none;
+  }
+
+  .proceso-detalle {
+    padding: 56px 24px 16px;
   }
 }
 
-@media (min-width: 1024px) {
-  .proceso-riel {
-    display: block;
-    position: absolute;
-    /* 22px = la mitad del número, que a este ancho ya mide 44px */
-    top: 22px;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, var(--color-gold), var(--color-amber));
-    opacity: 0.38;
-    transform-origin: left center;
+@media (min-width: 760px) and (hover: hover) {
+  .proceso-franja:not([data-abierta]):hover::after {
+    opacity: 0.8;
+  }
+}
+
+/* Entrada: suben en orden, una sola vez. La arma ProcesoLinea.tsx */
+.proceso-franjas[data-entrada='espera'] .proceso-franja {
+  opacity: 0;
+  translate: 0 28px;
+}
+
+.proceso-franjas[data-entrada='vista'] .proceso-franja {
+  transition: height 0.65s var(--curva), flex 0.65s var(--curva),
+    opacity 0.5s calc(var(--orden) * 70ms), translate 0.6s calc(var(--orden) * 70ms) var(--curva);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proceso-franjas .proceso-franja,
+  .proceso-franjas .proceso-franja::after,
+  .proceso-franjas .proceso-abrir,
+  .proceso-franjas .proceso-franja .proceso-detalle {
+    transition: none;
   }
 
-  .proceso-grid {
-    position: relative;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(4, auto);
-    row-gap: 0;
-  }
-
-  .proceso-paso {
-    grid-row: 1 / -1;
-    grid-template-rows: subgrid;
-  }
-
-  /* Con cuatro columnas la foto ya cae en ~345px: no hace falta el tope */
-  .proceso-foto {
-    max-height: none;
+  .proceso-franjas[data-entrada='espera'] .proceso-franja {
+    opacity: 1;
+    translate: none;
   }
 }
 
@@ -1748,7 +2181,6 @@ footer :focus-visible {
    Base movil: una columna, los canales debajo del formulario.
    ───────────────────────────────────────────────────────── */
 .contacto-shell {
-  max-width: 1040px;
   /* Sin titular visible, el respiro grande de .page-shell dejaba los
      subtítulos flotando lejos del navbar. 16px, como .page-shell--con-miga. */
   padding-top: 16px;
@@ -3417,19 +3849,15 @@ html:has(.mini-carrito[open]) {
    se recolocan las celdas y el marcado se queda quieto. */
 @media (min-width: 900px) {
   .ficha-prod {
-    /* 600 de la foto + 40 de hueco + 384 del panel. El tope va en la ficha
-       entera y no solo en la rejilla: si no, las migas de arriba y los
-       relacionados de abajo llegan a 1136 y el bloque central se ve hundido. */
-    max-width: calc(1024px + 2 * var(--contenido-margen));
     padding-bottom: 64px;
   }
 
   /* La columna de la foto lleva tope. Con 1fr se comía los 776 px libres y,
      al ser cuadrada, la foto medía eso de alto: había que bajar para verla
-     entera antes de llegar siquiera al precio. Con el tope, el bloque entero
-     se centra en el ancho de contenido. */
+     entera antes de llegar siquiera al precio. El ancho que sobra se lo queda
+     el panel de compra, para que la ficha termine donde termina el navbar. */
   .ficha-prod-grid {
-    grid-template-columns: minmax(0, 600px) minmax(300px, 384px);
+    grid-template-columns: minmax(0, 600px) minmax(300px, 1fr);
     gap: 40px;
     align-items: start;
   }
@@ -3546,6 +3974,13 @@ html:has(.mini-carrito[open]) {
     grid-template-columns: 68px minmax(0, 1fr);
     grid-template-areas: "rail principal";
     gap: 12px;
+  }
+
+  /* Con una sola foto no hay miniaturas: sin esto su columna quedaba vacía y
+     la foto empezaba 80px más adentro que el resto de la ficha. */
+  .ficha-galeria:not(:has(.ficha-galeria-rail)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "principal";
   }
 }
 
@@ -4659,8 +5094,6 @@ html:has(.mini-carrito[open]) {
    ───────────────────────────────────────────────────────── */
 .historia-timeline {
   position: relative;
-  max-width: 1080px;
-  margin: 0 auto;
 }
 
 .historia-linea,
@@ -8395,7 +8828,6 @@ a.pedido-item-nombre:hover { color: var(--color-crimson); text-decoration-color:
 
 /* ── Consulta con código y correo ── */
 .pedido-consulta {
-  max-width: 1040px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.5rem, 4vw, 3rem);

@@ -10,6 +10,12 @@ import { PROVEEDOR_PAGOS, type ProveedorPagos } from './proveedor'
 const LOTE = 50
 
 /**
+ * Fallas seguidas tras las que se da por caída la pasarela. Con 10 s de espera
+ * por pago, insistir con los 50 dejaría al cron esperando más de ocho minutos.
+ */
+const FALLAS_SEGUIDAS = 3
+
+/**
  * Vencimiento y conciliación. No corre sola: el backend puede estar dormido en
  * Render y un temporizador dentro del proceso no despertaría. La disparan
  * `POST /pagos/mantenimiento` —que llama un cron externo— y la creación de
@@ -112,15 +118,21 @@ export class VencimientoService {
     })
 
     let aplicados = 0
+    let fallas = 0
     for (const pago of pagos) {
       try {
         const evento = await this.proveedor.consultarTransaccion(pago.referencia)
+        fallas = 0
         if (!evento) continue
         await this.pagos.aplicarEvento(evento)
         aplicados++
       } catch (err) {
         // Uno que falla no frena a los demás; entra en la siguiente pasada.
         this.logger.warn(`Conciliación de ${pago.referencia} fallida: ${(err as Error).message}`)
+        if (++fallas >= FALLAS_SEGUIDAS) {
+          this.logger.error('La pasarela no responde: se corta esta pasada de conciliación')
+          break
+        }
       }
     }
     return aplicados

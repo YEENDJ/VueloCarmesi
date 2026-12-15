@@ -4,7 +4,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { TriangleAlert } from 'lucide-react'
 import type { Producto } from '@/lib/types'
-import { useCart } from '@/lib/cart/store'
+import { MAX_POR_PRODUCTO, tope, useCart } from '@/lib/cart/store'
 import { formatPrecio } from '@/lib/format'
 import QuantitySelector from '@/components/ui/QuantitySelector'
 import Button from '@/components/ui/Button'
@@ -85,9 +85,12 @@ export default function PanelCompra({ producto }: { producto: Producto }) {
 
         <div className="ficha-compra-cantidad">
           <span className="ficha-compra-cantidad-rotulo">{t('cantidad')}</span>
-          <QuantitySelector value={cantidad} onChange={setCantidad} min={1} max={producto.stock} />
+          <QuantitySelector value={cantidad} onChange={setCantidad} min={1} max={tope(producto.stock)} />
           <span className="ficha-compra-disponibles">
-            {t('disponiblesParen', { n: producto.stock })}
+            {/* Con el «+» apagado y unidades de sobra, hay que decir por qué. */}
+            {cantidad >= MAX_POR_PRODUCTO && producto.stock > MAX_POR_PRODUCTO
+              ? t('maximoPorPedido', { n: MAX_POR_PRODUCTO })
+              : t('disponiblesParen', { n: producto.stock })}
           </span>
         </div>
 

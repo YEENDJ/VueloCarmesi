@@ -1,5 +1,6 @@
 {
   "nav": {
+    "principal": "Main navigation",
     "inicio": "Home",
     "experiencias": "Experiences",
     "grupos": "Group visits",
@@ -154,6 +155,7 @@
       "enviar": "Confirm booking",
       "enviando": "Sending…",
       "error": "Something went wrong sending your booking. Please try again or message us directly.",
+      "errorCaptcha": "We couldn't verify that you're a person. If you see a verification checkbox, tick it and try again. If it keeps failing, message us on WhatsApp.",
       "emailPlaceholder": "you@email.com",
       "errorNombre": "Enter your name (2 to 100 characters).",
       "errorTelefono": "The phone number must have between 7 and 15 digits.",
@@ -339,7 +341,7 @@
     "ficha": {
       "ivaIncluido": "VAT included",
       "vendidoPor": "Sold by Vuelo Carmesí",
-      "coordinamosPago": "We arrange payment when we confirm your order",
+      "coordinamosPago": "You pay online with Wompi when you order",
       "relacionados": "Related products",
       "contenido": "Size",
       "categoria": "Category",
@@ -357,7 +359,8 @@
       "cantidad": "Quantity",
       "subtotalUnidades": "Subtotal {n, plural, one {# unit} other {# units}} · ",
       "unidades": "{n, plural, one {# unit} other {# units}}",
-      "disponiblesParen": "({n} in stock)"
+      "disponiblesParen": "({n} in stock)",
+      "maximoPorPedido": "Maximum {n} per order"
     },
     "carrito": {
       "vacio": "Your cart is empty",
@@ -397,6 +400,8 @@
       "resumenPedido": "Your order summary",
       "errorPedido": "The order could not be processed",
       "errorDemasiados": "Too many orders in a row. Wait a few minutes and try again, or message us on WhatsApp.",
+      "errorSinPagar": "You already have orders awaiting payment. Pay for one from “My order” or wait 30 minutes for them to expire. If you need help, message us on WhatsApp.",
+      "errorCaptcha": "We couldn't verify that you're a person. If you see a verification checkbox, tick it and try again. If it keeps failing, message us on WhatsApp.",
       "total": "Total",
       "nombre": "Full name",
       "email": "Email",
@@ -462,6 +467,7 @@
     "escribenos": "Send us a message",
     "gracias": "We received your message and will reply as soon as we can. Check your inbox: we sent you a confirmation.",
     "error": "Something went wrong sending your message. Please try again or write to us directly at {email}.",
+    "errorCaptcha": "We couldn't verify that you're a person. If you see a verification checkbox, tick it and try again. If it keeps failing, message us on WhatsApp.",
     "nombre": "Name",
     "email": "Email",
     "mensaje": "Message",
@@ -746,6 +752,7 @@
       "gracias": "You have an email with a summary of what you asked for. We will send you the quote with availability and per-person price as soon as possible.",
       "graciasWhatsapp": "If you need it right away, message us on WhatsApp",
       "errorEnvio": "The request could not be sent. Please try again or write to us at {email}.",
+      "errorCaptcha": "We couldn't verify that you're a person. If you see a verification checkbox, tick it and try again. If it keeps failing, message us on WhatsApp.",
       "errorInstitucion": "Enter the name of the institution or company.",
       "errorContacto": "Enter your name.",
       "errorCargo": "That role is too long.",
@@ -841,6 +848,7 @@
       "metaTitulo": "Cancellation policy",
       "metaDescripcion": "Booking, cancellation and payment terms for Vuelo Carmesí experiences.",
       "titulo": "Cancellation policy",
+      "fecha": "14 December 2026",
       "escribenos": "Write to us",
       "escala": {
         "completo": {
@@ -858,13 +866,15 @@
       },
       "reserva": "Booking and confirmation",
       "reserva1": "All activities must be booked in advance and paid in full before they take place.",
-      "reserva2": "Online bookings must be confirmed at least 48 hours in advance by sending proof of payment through the channels authorised by the farm.",
+      "reserva2": "Online bookings must be confirmed at least 48 hours in advance. If you pay the deposit on this site, the payment is recorded and you do not need to send proof; if you pay by bank transfer, send it through the channels authorised by the farm.",
       "reserva3": "Quotes are for information only and do not constitute a booking confirmation. All bookings are subject to availability.",
       "reserva4": "Once a booking is confirmed, any change of date, activity or itinerary is subject to availability and to the terms of the contracted service.",
       "reserva5": "Visitors must provide truthful and complete information, including names, identification documents and any other data required to comply with current regulations.",
       "pago": "Payment for the service",
       "pago1": "On booking, 30% of the service value is paid; the remaining 70% is paid in cash on the day of the activity.",
-      "pago2": "Payment is made by bank transfer to the farm's authorised account, or via NEQUI and BreB. Write to us and we will send you the details.",
+      "pago2": "When you book on this site, the deposit is paid online through Wompi, the payment gateway, using the methods it has enabled, such as card, Nequi or PSE. Your place is held for 30 minutes while you pay; if the payment is not completed in that time, it is released.",
+      "pago3": "The deposit does not confirm the booking by itself: we check availability and confirm by email. If we cannot host you on the date you chose, we agree another one with you or refund the full deposit.",
+      "pago4": "If you book directly with us, without using the site, payment is made by bank transfer to the farm's authorised account, or via NEQUI and BreB. Write to us and we will send you the details.",
       "visitanteTitulo": "Cancellation by the visitor",
       "visitante1": "Penalties for changes or cancellations apply only once the booking has been confirmed.",
       "visitante2": "To cancel, message us on WhatsApp or at the contact email, stating the name the booking was made under and the date.",
@@ -883,6 +893,7 @@
       "retracto3": "To exercise it, write to {email} with your booking details. We refund everything you paid, with no deductions, within the following fifteen (15) calendar days, through the same payment method or one we agree with you. Once those five business days have passed, the cancellation scale in this policy applies."
     },
     "actualizado": "Last updated: {fecha}",
+    "identidad": "Legally responsible party: {razonSocial}, NIT {nit}.",
     "fecha": "9 September 2026",
     "ninezResumen": {
       "ley": "and Law 679 of 2001: prevention, control and protection",
@@ -918,21 +929,22 @@
       "metaTitulo": "Personal data policy",
       "metaDescripcion": "What personal data Vuelo Carmesí collects through the forms on this site, what it is used for, how long it is kept and how to exercise your rights under Colombian Law 1581 of 2012.",
       "titulo": "Personal data policy",
-      "fecha": "17 September 2026",
+      "fecha": "14 December 2026",
       "responsable": "Finca Agroturística Vuelo Carmesí, located at {direccion}, is the controller of the personal data collected through this site. For anything related to this document —including exercising your rights— write to {email} or call {telefono}.",
       "datosTitulo": "What we collect",
       "d1": "Contact form: your name, your email address and the message you write.",
       "d2": "Experience booking: your name, email, phone number, number of people, the date and time you choose and any notes you add.",
       "d3": "Shop order: your name, email, phone number, address and city, together with the products and quantities you ordered.",
       "d4": "Group enquiry: the type of institution, its name and tax ID if you give it to us, the name and role of the person writing, email, phone number, number of people, ages, tentative date and anything else you want to tell us.",
+      "d5": "Online payments: the reference, amount, date, status and payment method, together with the transaction data Wompi returns to us to confirm it. We do not receive or store your full card number, security code or passwords.",
       "datosEtiqueta": "What we never ask for",
-      "datosNota": "We do not ask for sensitive data —health, ethnic origin, beliefs, biometrics— or financial data. Nothing is charged online on this site: we will never ask you for a card number.",
+      "datosNota": "We do not ask for sensitive data —health, ethnic origin, beliefs, biometrics—. You enter your card or account details on the page of Wompi, the payment gateway, not on this site. We will never ask you for them by email, phone or WhatsApp.",
       "finalidadesTitulo": "What we use them for",
       "f1": "Answering your message, your booking request or your enquiry.",
-      "f2": "Confirming, coordinating and delivering the experience you booked, or preparing and shipping the order you placed.",
+      "f2": "Charging for, confirming, coordinating and delivering the experience you booked, or charging for, preparing and shipping the order you placed.",
       "f3": "Sending you the operational emails: confirmation, status changes and cancellation of your booking or order.",
       "f4": "Meeting our obligations as a registered tourism provider: visitor records, National Tourism Registry requirements and child protection rules.",
-      "f5": "Keeping internal records of bookings, orders and enquiries, and the accounting and tax supporting documents required by law.",
+      "f5": "Keeping internal records of bookings, orders, payments and enquiries, handling refunds and claims, and keeping the accounting and tax supporting documents required by law.",
       "finalidadesEtiqueta": "Marketing",
       "finalidadesNota": "We do not use your data for advertising and we do not add you to any mailing list. If we ever want to write to you about something other than your booking or your order, we will ask you separately.",
       "autorizacionTitulo": "Your authorisation",
@@ -956,7 +968,8 @@
       "conservacionTitulo": "How long we keep them, and where",
       "cs1": "We keep them for as long as our relationship with you lasts and, afterwards, for as long as the legal, accounting and tax obligations arising from your booking or order remain in force. Once there is no reason to keep them, they are deleted.",
       "cs2": "The information lives in a database and on servers of infrastructure providers located in the United States: the site on Vercel, the server on Render and the database on Supabase, with backup copies on Neon and Backblaze. Operational emails are sent through Google's email service and internal alerts reach the team through Telegram. By authorising the processing you also authorise that international transfer.",
-      "cs3": "Those providers act as processors: they handle the data on our behalf and for the purposes of this document. We do not sell your data, we do not share it for advertising purposes and we do not hand it to third parties, unless a competent authority requires it.",
+      "csPago": "When you pay online, we send Wompi S.A.S. (NIT 900.499.068-7), the payment gateway, your name, email and phone number, and the amount and reference of the charge. What you enter on its page is handled by Wompi under its own privacy policy, available at wompi.co.",
+      "cs3": "The infrastructure, email and messaging providers act as processors: they handle the data on our behalf and for the purposes of this document. We do not sell your data, we do not share it for advertising purposes and we do not hand it to third parties other than those named here, unless a competent authority requires it.",
       "cs4": "The panel where bookings, orders and enquiries are managed is password protected and used only by the team members who handle that work.",
       "menoresTitulo": "Data of children and adolescents",
       "m1": "The forms on this site are meant for adults. When a booking includes minors, their data is provided by the responsible adult, who is the one authorising its processing.",
@@ -993,8 +1006,8 @@
       "metaTitulo": "Shop terms and conditions",
       "metaDescripcion": "Terms of sale for the Vuelo Carmesí shop: how an order is placed, prices, payment methods, shipping, right of withdrawal, payment reversal and legal warranty.",
       "titulo": "Shop terms and conditions",
-      "fecha": "17 September 2026",
-      "aviso": "Confirming an order in the shop is not a payment: it is a request. We check stock, write to you to agree on the payment method and shipping, and only then is the purchase final. Until that moment nothing is charged and you can walk away at no cost.",
+      "fecha": "14 December 2026",
+      "aviso": "Orders are paid online, through Wompi, when you place them. The total you pay does not include shipping: we quote it afterwards depending on your city and before we ship. If that cost does not work for you, you can cancel the order and we refund everything you paid.",
       "vendedorTitulo": "Who is selling",
       "v1": "The products in this shop are sold by Finca Agroturística Vuelo Carmesí, a tourism provider listed in the National Tourism Registry under number 179868, located at {direccion}.",
       "v2": "For anything about your order, the channel is {email} or 311 580 0975.",
@@ -1002,37 +1015,38 @@
       "vendedorEnlace": "See the booking cancellation policy",
       "pedidoTitulo": "How an order works",
       "p1": "You add products to the cart and fill in the checkout form with your contact and delivery details.",
-      "p2": "On confirming, you get an email with what you ordered. That email acknowledges the request; it is not yet acceptance of the purchase.",
-      "p3": "We check stock and write to you to agree on the payment method and shipping.",
-      "p4": "The purchase is complete once we confirm your order and agree payment and shipping with you. Delivery and warranty periods run from there.",
+      "p2": "On confirming, we hold the products for 30 minutes and take you to Wompi's page to pay. If the payment is not completed in that time, the order expires and the products are released.",
+      "p3": "Once Wompi confirms to us that the payment was approved, the purchase is final and you get an email with the order details.",
+      "p4": "We write to you to agree on shipping and its cost. Once that is agreed, we ship.",
       "pedidoEtiqueta": "If it sold out",
-      "pedidoNota": "If a product sells out between your order and our check, we tell you and refund whatever you paid for it at no cost. You can swap it for something else or cancel the order.",
+      "pedidoNota": "If your payment is approved after the order had expired and a product has sold out, we tell you and refund whatever you paid for it at no cost. You can swap it for something else or cancel the order.",
       "preciosTitulo": "Prices, taxes and availability",
       "pr1": "Prices are in Colombian pesos and include VAT.",
-      "pr2": "Shipping is not included in the price: it is quoted separately depending on the destination city and confirmed before we ship.",
+      "pr2": "Shipping is not included in the price or in the total you pay online: it is quoted separately depending on the destination city and confirmed before we ship.",
       "pr3": "The price that counts is the one shown in the shop when you placed the order. A later change does not affect you.",
       "pr4": "The stock shown on a product page is the stock at the moment the page loaded. A product may sell out while you complete the order.",
-      "pr5": "If we spot an obvious error in a price or a description, we tell you before charging anything and you can cancel the order at no cost.",
+      "pr5": "If we spot an obvious error in a price or a description, we tell you before shipping and you can cancel the order at no cost: we refund everything you paid.",
       "pagoTitulo": "Payment methods",
-      "pa1": "Nothing is charged online. The site does not take card payments or store financial data, and it will never ask you for a card number.",
-      "pa2": "Payment is agreed when we confirm the order: bank transfer to the farm's account, Nequi or BreB. We send you the details through the same channel we are talking on.",
-      "pa3": "Any message asking you to pay into an account other than the one we confirmed through our own channels does not come from us. When in doubt, write to us before transferring.",
+      "pa1": "Payment is made online through Wompi, a payment gateway operated by Wompi S.A.S. You can pay by card, Nequi, PSE and any other method Wompi shows as enabled when you pay.",
+      "pa2": "You enter your card or account details on Wompi's page (checkout.wompi.co), not on this site. We do not see or store them: we receive the payment result and the transaction data needed to confirm it.",
+      "paEstados": "If the bank declines the payment, the purchase is not made and you can try again while the order is still on hold. Some methods, such as PSE, may take a while to confirm: while the payment is being processed, do not pay again. If you are charged twice for the same order, we refund the extra charge.",
+      "pa3": "We will never ask you for your card details or passwords by email, phone or WhatsApp. If you get a message asking you to pay into an account we did not confirm through our own channels, write to us before transferring.",
       "envioTitulo": "Shipping and delivery",
       "e1": "We ship within Colombia. The shipping method, cost and delivery time depend on the destination city and are agreed with you before we ship.",
-      "e2": "The delivery period starts when payment is confirmed, not when you submit the form.",
+      "e2": "The delivery period starts once the payment is approved and shipping has been agreed with you, not when you fill in the form.",
       "e3": "You enter the delivery address at checkout. If it is incomplete or wrong and the parcel comes back, the second shipment has a cost.",
       "e4": "On delivery, check the packaging in front of the courier. If it arrives torn or opened, note it on the delivery slip and write to us the same day.",
       "retractoTitulo": "Withdrawal, payment reversal and warranty",
       "re1": "You exercise the right of withdrawal by writing to {email} within the deadline and returning the product in the same condition you received it. Return shipping is at your expense, as the law provides; the rest of the money is refunded in full.",
       "re2": "The law excludes from withdrawal goods that by their nature deteriorate or expire quickly, and goods made to your specification. Almost everything we sell is food —chocolate and cacao— so once shipped, a perishable product is outside the right of withdrawal. It is still covered by the warranty, which is what protects you if it arrives in poor condition.",
       "re3": "Legal warranty: if the product arrives defective, incomplete, expired or is not what you ordered, write to us with photos as soon as you receive it and we replace it or refund you, as you choose under the law. For food, the warranty period is the expiry date printed on the product.",
-      "re4": "Payment reversal applies when the purchase was paid by card or another electronic payment instrument and there was fraud, an unrequested transaction, an undelivered product or a defective one. You request it from your bank or the payment issuer, and we support the process with the order records.",
+      "re4": "Payment reversal applies when the purchase was paid by card or another electronic payment instrument and there was fraud, an unrequested transaction, an undelivered product, a defective one or one that is not what you ordered. Within five business days of finding out, write to us at {email} and notify your bank or the payment issuer. We support the process with the order records.",
       "reclamosTitulo": "Requests, complaints and claims",
       "rc1": "Claims can be sent through the contact form or to {email}. Every message sent through the form gets a reference number with date and time, which also reaches you by email and lets you follow it up. We reply within fifteen business days.",
       "rc2": "If you are not satisfied, you can turn to the Superintendency of Industry and Commerce, Colombia's consumer protection authority.",
       "rc3": "These terms are governed by Colombian law, in particular Law 1480 of 2011 —the Consumer Statute— and the rules on e-commerce and distance selling.",
       "datosTitulo": "Your data",
-      "da1": "The data you enter at checkout is used to ship your order and to send the operational emails, and nothing else. What we collect, how long we keep it and how to ask us to correct or delete it is set out in the personal data policy.",
+      "da1": "The data you enter at checkout is used to charge for and ship your order and to send the operational emails, and nothing else. What we collect, what we send to Wompi, how long we keep it and how to ask us to correct or delete it is set out in the personal data policy.",
       "datosEnlace": "See the personal data policy",
       "dudas": "Questions about an order?",
       "escribenos": "Write to us",
@@ -1043,7 +1057,7 @@
         },
         "reversion": {
           "cuando": "If you paid by card or another electronic payment instrument",
-          "que": "Reversal: you request it from your bank within the next 5 business days"
+          "que": "Reversal: you write to us and notify your bank within the next 5 business days"
         },
         "excepcion": {
           "cuando": "Perishable products already shipped, such as chocolate and cacao",
@@ -1054,8 +1068,8 @@
     "tiendaResumen": {
       "cifraRetracto": "5 business days",
       "retracto": "to withdraw from the purchase, counted from delivery",
-      "cifraPago": "No online payment",
-      "pago": "payment and shipping are agreed with you before we ship",
+      "cifraPago": "Online payment",
+      "pago": "with Wompi when you order: card, Nequi, PSE and more",
       "cifraIva": "VAT included",
       "iva": "in the shop price; shipping is quoted separately"
     },
@@ -1219,25 +1233,44 @@
       "empleos": "jobs per project carried out"
     },
     "proceso": {
-      "genetico": {
-        "titulo": "Conserving the genetic material",
-        "texto": "We conserve 8 cacao varieties from the region — among them FEAR5 and FSV41 — part of the productive history of this land.",
-        "alt": "Cacao pods ripening on the tree"
+      "sigue": "Next: {paso}",
+      "volver": "Back to the first step",
+      "cierre": "At Finca Agroturística Vuelo Carmesí we invite our visitors to discover the magic of cacao, learn how it is transformed and appreciate the work of the farming families who make every product possible.",
+      "cta": "Explore our experiences",
+      "recoleccion": {
+        "titulo": "Harvesting",
+        "texto": "We carefully select and pick the cacao pods that have reached their ideal ripeness, ensuring the quality of our seeds.",
+        "alt": "Visitors holding freshly picked ripe pods in the grove"
       },
-      "cosecha": {
-        "titulo": "Harvest",
-        "texto": "We pick the ripe pods by hand and select the cacao that goes into our processes and experiences.",
-        "alt": "Visitors cutting ripe pods in the grove"
+      "despepitado": {
+        "titulo": "Pod opening",
+        "texto": "We open the pods and take out the seeds, still coated in mucilage, separating them from the shell to begin the transformation process.",
+        "alt": "Two visitors showing open pods with the seeds covered in mucilage"
       },
       "fermentacion": {
         "titulo": "Fermentation",
-        "texto": "We ferment the beans in wooden boxes, where the aromas and flavours of the cacao develop.",
-        "alt": "Cacao beans drying under the canopy"
+        "texto": "The seeds go through a natural fermentation process that develops the precursors of cacao's characteristic aroma and flavour and improves its quality.",
+        "alt": "María Umaña showing two visitors the wooden boxes used to ferment the cacao"
       },
-      "transformacion": {
-        "titulo": "Artisanal transformation",
-        "texto": "We roast and grind the beans to make artisanal chocolate, and visitors see it up close.",
+      "secado": {
+        "titulo": "Drying",
+        "texto": "We spread the cacao beans out in the sun to reduce their moisture, preserve their properties and prepare them for the next stages of transformation.",
+        "alt": "Visitors turning the cacao beans in the drying house"
+      },
+      "tostion": {
+        "titulo": "Roasting",
+        "texto": "The dried beans are exposed to heat to heighten their aromas and flavours, bringing out the distinctive character of our cacao.",
         "alt": "Roasting cacao beans in a pan over a wood fire"
+      },
+      "descascarillado": {
+        "titulo": "Winnowing",
+        "texto": "We carefully remove the husk from the roasted beans to obtain the nibs, small pieces of cacao that are the base for making other cacao products.",
+        "alt": "Group of visitors removing the husk from roasted beans by hand"
+      },
+      "molienda": {
+        "titulo": "Grinding",
+        "texto": "We crush and grind the cacao nibs into a fine-textured cacao paste, ready to be made into delicious cacao products.",
+        "alt": "María Umaña and a visitor grinding cacao in a hand mill"
       }
     },
     "finca": {
@@ -1280,7 +1313,7 @@
     "cofundadoraOperativo": "Co-founder · Operations Support",
     "guiaCacao": "Cacao Growing Guide",
     "guiaAves": "Birdwatching Guide",
-    "guiaInterprete": "English-Speaking Guide",
+    "guiaCatacion": "Professional Tourism Guide and Cacao Tasting Specialist",
     "cristian": {
       "alt": "Cristian Enciso with binoculars during a birding outing",
       "b1": "Professional Tourism Guide with 14 years of experience in nature tourism, specialised in birdwatching. Environmental Manager and specialist in Agroecology and Agro-ecotourism Development.",
@@ -1327,8 +1360,8 @@
     },
     "gabriela": {
       "alt": "Gabriela Romero in a red hat and a Vuelo Carmesí shirt, in front of a mural",
-      "b1": "Professional tourism guide who leads the chocolate tasting experience and supports the guided tours of the cacao plantation and the birdwatching activities.",
-      "b2": "Her experience as a bilingual guide strengthens the care and support given to international visitors, creating authentic experiences that connect them with nature, cacao culture and country life while promoting responsible, sustainable tourism."
+      "b1": "Gabriela is a professional tourism guide at Vuelo Carmesí who specialises in cacao tasting. In her sensory experiences she guides visitors to recognise the aromas, flavours and nuances of our organic, shade-grown cacao, and explains how the origin of the bean and the way it is processed influence what they perceive in each tasting.",
+      "b2": "She also has English skills, which allows her to accompany international visitors as well."
     },
     "irAlGrupo": "Go to group {n}"
   },

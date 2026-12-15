@@ -1,7 +1,8 @@
 import type { Experiencia } from '@/lib/types'
+import { CABECERA_FRONT } from './clave-front'
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
-const CACHE: RequestInit = { next: { revalidate: 60, tags: ['experiencias'] } }
+const CACHE: RequestInit = { headers: CABECERA_FRONT, next: { revalidate: 60, tags: ['experiencias'] } }
 
 /**
  * `?idioma=` para el backend, que devuelve la ficha ya traducida.

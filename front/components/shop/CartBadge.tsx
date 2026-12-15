@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl'
 import { ShoppingCart } from 'lucide-react'
 import { useCart } from '@/lib/cart/store'
 
-export default function CartBadge() {
+/** `replace`: ver el mismo parámetro en SelectorIdioma. */
+export default function CartBadge({ replace = false }: { replace?: boolean }) {
   const tg = useTranslations('galeria')
 
   const { cartCount } = useCart()
@@ -12,20 +13,12 @@ export default function CartBadge() {
   return (
     <Link
       href="/carrito"
+      replace={replace}
+      className="cart-badge"
       aria-label={tg('carrito', { n: cartCount })}
-      style={{
-        position: 'relative', display: 'flex', alignItems: 'center',
-        color: 'var(--color-cream)', textDecoration: 'none',
-      }}
     >
       <ShoppingCart size={22} />
-      <span style={{
-        position: 'absolute', top: '-8px', right: '-10px',
-        background: 'var(--color-gold)', color: 'var(--color-brown)',
-        borderRadius: '999px', fontSize: '0.7rem', fontWeight: 700,
-        padding: '1px 6px', minWidth: '18px', textAlign: 'center',
-        lineHeight: '1.4',
-      }}>
+      <span className="cart-badge-n">
         {cartCount}
       </span>
     </Link>
