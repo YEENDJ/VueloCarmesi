@@ -5,7 +5,12 @@ import { PrismaService } from '../prisma.service'
 import { formatDireccionPedido } from './format-direccion.util'
 import { escapeHtml } from './escape-html.util'
 import { fechaHoraRecibido, radicado } from './radicado.util'
-import { tablaItemsHtml, lineasItemsTexto, formatPrecio, ItemPedido } from './format-items-pedido.util'
+import {
+  tablaItemsHtml,
+  lineasItemsTexto,
+  formatPrecio,
+  ItemPedido,
+} from './format-items-pedido.util'
 import { codigoPedido } from '../pedidos/consulta.util'
 
 const ADMIN_URL = process.env.FRONTEND_URL ?? 'http://localhost:3000'
@@ -31,7 +36,8 @@ const SEGUIMIENTO = {
   },
   reserva: {
     ruta: '/mi-reserva',
-    texto: 'Sigue en todo momento cómo va tu reserva: abono, confirmación y el día de la experiencia.',
+    texto:
+      'Sigue en todo momento cómo va tu reserva: abono, confirmación y el día de la experiencia.',
     boton: 'Valida el estado de tu reserva',
   },
 } as const
@@ -40,11 +46,13 @@ function botonSeguimiento(tipo: keyof typeof SEGUIMIENTO, token?: string | null)
   if (!token) return ''
   const { ruta, texto, boton } = SEGUIMIENTO[tipo]
   const url = `${ADMIN_URL}${ruta}/${encodeURIComponent(token)}`
-  return `<div style="margin:28px 0 0;padding:20px;text-align:center;background:#FFF6E4;border-radius:10px">`
-    + `<p style="margin:0 0 14px;color:#5C3317;font-family:Arial,sans-serif;font-size:14px">${texto}</p>`
-    + `<a href="${url}" style="display:inline-block;background:#D51312;color:#fff;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 28px;border-radius:8px">${boton}</a>`
-    + `<p style="margin:14px 0 0;color:#872B13;font-family:Arial,sans-serif;font-size:12px;line-height:1.5">¿No ves el botón? Abre este enlace:<br><a href="${url}" style="color:#D51312;word-break:break-all">${url}</a></p>`
-    + `</div>`
+  return (
+    `<div style="margin:28px 0 0;padding:20px;text-align:center;background:#FFF6E4;border-radius:10px">` +
+    `<p style="margin:0 0 14px;color:#5C3317;font-family:Arial,sans-serif;font-size:14px">${texto}</p>` +
+    `<a href="${url}" style="display:inline-block;background:#D51312;color:#fff;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 28px;border-radius:8px">${boton}</a>` +
+    `<p style="margin:14px 0 0;color:#872B13;font-family:Arial,sans-serif;font-size:12px;line-height:1.5">¿No ves el botón? Abre este enlace:<br><a href="${url}" style="color:#D51312;word-break:break-all">${url}</a></p>` +
+    `</div>`
+  )
 }
 
 /**
@@ -74,7 +82,11 @@ function filaHtml(label: string, value: string): string {
  */
 function fechaEnLetras(fecha: Date | string): string {
   return new Date(fecha).toLocaleDateString('es-CO', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
   })
 }
 
@@ -92,7 +104,9 @@ function filaReservaHtml(label: string, value: string): string {
 /** «3 de octubre de 2026, 4:15 p. m.», en hora de Colombia: hasta cuándo se aparta. */
 function fechaHoraColombia(fecha: Date | string): string {
   return new Date(fecha).toLocaleString('es-CO', {
-    dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Bogota',
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'America/Bogota',
   })
 }
 
@@ -149,7 +163,7 @@ export class NotificacionesService {
     envios: Record<string, () => Promise<unknown>>,
   ): Promise<void> {
     const nombres = Object.keys(envios)
-    const resultados = await Promise.allSettled(nombres.map(n => envios[n]()))
+    const resultados = await Promise.allSettled(nombres.map((n) => envios[n]()))
     resultados.forEach((r, i) => {
       if (r.status === 'rejected') {
         this.logger.error(
@@ -173,10 +187,15 @@ export class NotificacionesService {
         this.prisma.solicitudGrupo.count({ where: { createdAt } }),
       ])
       if (contactos + grupos <= MENSAJES_CON_CORREO_AL_DIA) return true
-      this.logger.warn(`${contactos + grupos} mensajes en 24 h: se avisa solo por Telegram para no agotar el correo`)
+      this.logger.warn(
+        `${contactos + grupos} mensajes en 24 h: se avisa solo por Telegram para no agotar el correo`,
+      )
       return false
     } catch (err) {
-      this.logger.error('No se pudo contar los mensajes del día', err instanceof Error ? err.stack : String(err))
+      this.logger.error(
+        'No se pudo contar los mensajes del día',
+        err instanceof Error ? err.stack : String(err),
+      )
       return true
     }
   }
@@ -199,14 +218,22 @@ export class NotificacionesService {
    * saldo tal como quedaron congelados en la reserva, no los de la
    * configuración de hoy, que el admin pudo cambiar después.
    */
-  async enviarConfirmacionReserva(reserva: {
-    id: string; nombre: string; email: string; telefono: string
-    experiencia?: { nombre: string } | null
-    experienciaNombre?: string
-    fecha: Date; cantidadPersonas: number
-    total?: number | null; porcentajeAbono?: number | null
-    tokenConsulta?: string | null
-  }, pago?: PagoRecibido): Promise<void> {
+  async enviarConfirmacionReserva(
+    reserva: {
+      id: string
+      nombre: string
+      email: string
+      telefono: string
+      experiencia?: { nombre: string } | null
+      experienciaNombre?: string
+      fecha: Date
+      cantidadPersonas: number
+      total?: number | null
+      porcentajeAbono?: number | null
+      tokenConsulta?: string | null
+    },
+    pago?: PagoRecibido,
+  ): Promise<void> {
     const expNombre = reserva.experiencia?.nombre || reserva.experienciaNombre || 'Experiencia'
     const fechaStr = fechaEnLetras(reserva.fecha)
     // Todo lo que escribió el visitante va escapado antes de entrar al HTML.
@@ -226,7 +253,9 @@ export class NotificacionesService {
       ? [
           ...(total != null ? [filaReservaHtml('Total', formatPrecio(total))] : []),
           filaReservaHtml('Abono pagado', `${formatPrecio(pago.monto)}${pctStr}`),
-          ...(saldo != null ? [filaReservaHtml('Saldo el día de la actividad', formatPrecio(saldo))] : []),
+          ...(saldo != null
+            ? [filaReservaHtml('Saldo el día de la actividad', formatPrecio(saldo))]
+            : []),
         ].join('')
       : ''
     const notaPago = pago
@@ -238,38 +267,43 @@ export class NotificacionesService {
       : ''
 
     await this.enviarPorSeparado(`Reserva ${reserva.id}`, {
-      telegram: () => this.telegram.send(
-        `📅 <b>Nueva Reserva</b>\nNombre: ${escapeHtml(reserva.nombre)}\nEmail: ${escapeHtml(reserva.email)}\nCelular: ${escapeHtml(reserva.telefono)}\nExperiencia: ${escapeHtml(expNombre)}\nFecha: ${fechaStr}\nPersonas: ${reserva.cantidadPersonas}${lineaPagoTelegram}`,
-      ),
-      'correo al cliente': () => this.email.send(
-        reserva.email,
-        `Confirmación de tu reserva — Vuelo Carmesí`,
-        this.email.templateConfirmacionReserva({
-          nombre,
-          // Con él se consulta la reserva en «mi reserva» si se pierde el enlace.
-          codigo: codigoCorto(reserva.id),
-          botonReserva: botonSeguimiento('reserva', reserva.tokenConsulta),
-          experiencia,
-          fecha: fechaStr,
-          cantidadPersonas: String(reserva.cantidadPersonas),
-          email,
-          filasPago,
-          notaPago,
+      telegram: () =>
+        this.telegram.send(
+          `📅 <b>Nueva Reserva</b>\nNombre: ${escapeHtml(reserva.nombre)}\nEmail: ${escapeHtml(reserva.email)}\nCelular: ${escapeHtml(reserva.telefono)}\nExperiencia: ${escapeHtml(expNombre)}\nFecha: ${fechaStr}\nPersonas: ${reserva.cantidadPersonas}${lineaPagoTelegram}`,
+        ),
+      'correo al cliente': () =>
+        this.email.send(
+          reserva.email,
+          `Confirmación de tu reserva — Vuelo Carmesí`,
+          this.email.templateConfirmacionReserva({
+            nombre,
+            // Con él se consulta la reserva en «mi reserva» si se pierde el enlace.
+            codigo: codigoCorto(reserva.id),
+            botonReserva: botonSeguimiento('reserva', reserva.tokenConsulta),
+            experiencia,
+            fecha: fechaStr,
+            cantidadPersonas: String(reserva.cantidadPersonas),
+            email,
+            filasPago,
+            notaPago,
+          }),
+        ),
+      'correo al admin': () =>
+        this.alertarAdmin(`[Reserva] Nueva: ${reserva.nombre}`, {
+          tipo: '📅 Nueva Reserva',
+          filas: [
+            filaHtml('Nombre', nombre),
+            filaHtml('Email', email),
+            filaHtml('Experiencia', experiencia),
+            filaHtml('Fecha', fechaStr),
+            filaHtml('Personas', String(reserva.cantidadPersonas)),
+            ...(pago
+              ? [filaHtml('Pago', `Abono en línea · ${formatPrecio(pago.monto)}${pctStr}`)]
+              : []),
+            ...(saldo != null ? [filaHtml('Saldo el día', formatPrecio(saldo))] : []),
+          ].join(''),
+          adminUrl: `${ADMIN_URL}/admin/reservas`,
         }),
-      ),
-      'correo al admin': () => this.alertarAdmin(`[Reserva] Nueva: ${reserva.nombre}`, {
-        tipo: '📅 Nueva Reserva',
-        filas: [
-          filaHtml('Nombre', nombre),
-          filaHtml('Email', email),
-          filaHtml('Experiencia', experiencia),
-          filaHtml('Fecha', fechaStr),
-          filaHtml('Personas', String(reserva.cantidadPersonas)),
-          ...(pago ? [filaHtml('Pago', `Abono en línea · ${formatPrecio(pago.monto)}${pctStr}`)] : []),
-          ...(saldo != null ? [filaHtml('Saldo el día', formatPrecio(saldo))] : []),
-        ].join(''),
-        adminUrl: `${ADMIN_URL}/admin/reservas`,
-      }),
     })
   }
 
@@ -284,30 +318,36 @@ export class NotificacionesService {
     motivo: string
     requiereRevision: boolean
     tipo: 'pedido' | 'reserva'
-    id: string; nombre: string; email: string; telefono: string
-    referencia: string; monto: number
+    id: string
+    nombre: string
+    email: string
+    telefono: string
+    referencia: string
+    monto: number
   }): Promise<void> {
     const titulo = aviso.requiereRevision ? '⚠️ Pago en revisión' : '⚠️ Aviso de pago'
     const que = aviso.tipo === 'pedido' ? 'Pedido' : 'Reserva'
     const seccion = aviso.tipo === 'pedido' ? 'pedidos' : 'reservas'
 
     await this.enviarPorSeparado(`Pago ${aviso.referencia}`, {
-      telegram: () => this.telegram.send(
-        `<b>${titulo}</b>\n${escapeHtml(aviso.motivo)}\n\n${que}: ${aviso.id}\nReferencia: ${escapeHtml(aviso.referencia)}\nMonto: ${formatPrecio(aviso.monto)}\nCliente: ${escapeHtml(aviso.nombre)}\nCelular: ${escapeHtml(aviso.telefono)}`,
-      ),
-      'correo al admin': () => this.alertarAdmin(`[Pago] ${aviso.motivo}`, {
-        tipo: titulo,
-        filas: [
-          filaHtml('Qué pasó', escapeHtml(aviso.motivo)),
-          filaHtml(que, aviso.id),
-          filaHtml('Referencia', escapeHtml(aviso.referencia)),
-          filaHtml('Monto', formatPrecio(aviso.monto)),
-          filaHtml('Cliente', escapeHtml(aviso.nombre)),
-          filaHtml('Email', escapeHtml(aviso.email)),
-          filaHtml('Celular', escapeHtml(aviso.telefono)),
-        ].join(''),
-        adminUrl: `${ADMIN_URL}/admin/${seccion}`,
-      }),
+      telegram: () =>
+        this.telegram.send(
+          `<b>${titulo}</b>\n${escapeHtml(aviso.motivo)}\n\n${que}: ${aviso.id}\nReferencia: ${escapeHtml(aviso.referencia)}\nMonto: ${formatPrecio(aviso.monto)}\nCliente: ${escapeHtml(aviso.nombre)}\nCelular: ${escapeHtml(aviso.telefono)}`,
+        ),
+      'correo al admin': () =>
+        this.alertarAdmin(`[Pago] ${aviso.motivo}`, {
+          tipo: titulo,
+          filas: [
+            filaHtml('Qué pasó', escapeHtml(aviso.motivo)),
+            filaHtml(que, aviso.id),
+            filaHtml('Referencia', escapeHtml(aviso.referencia)),
+            filaHtml('Monto', formatPrecio(aviso.monto)),
+            filaHtml('Cliente', escapeHtml(aviso.nombre)),
+            filaHtml('Email', escapeHtml(aviso.email)),
+            filaHtml('Celular', escapeHtml(aviso.telefono)),
+          ].join(''),
+          adminUrl: `${ADMIN_URL}/admin/${seccion}`,
+        }),
     })
   }
 
@@ -322,24 +362,37 @@ export class NotificacionesService {
     if (resto.join('|') === problema && Date.now() - Date.parse(cuando) < 24 * 60 * 60_000) return
 
     const value = `${new Date().toISOString()}|${problema}`
-    await this.prisma.siteConfig.upsert({ where: { key }, update: { value }, create: { key, value } })
+    await this.prisma.siteConfig.upsert({
+      where: { key },
+      update: { value },
+      create: { key, value },
+    })
     await this.enviarPorSeparado('Configuración de cobros', {
       telegram: () => this.telegram.send(`🚨 <b>Revisar los cobros</b>\n${escapeHtml(problema)}`),
-      'correo al admin': () => this.alertarAdmin('[Cobros] Revisar la configuración', {
-        tipo: '🚨 Revisar los cobros',
-        filas: filaHtml('Qué pasa', escapeHtml(problema)),
-        adminUrl: `${ADMIN_URL}/admin`,
-      }),
+      'correo al admin': () =>
+        this.alertarAdmin('[Cobros] Revisar la configuración', {
+          tipo: '🚨 Revisar los cobros',
+          filas: filaHtml('Qué pasa', escapeHtml(problema)),
+          adminUrl: `${ADMIN_URL}/admin`,
+        }),
     })
   }
 
   /** Con `pago`, el pedido se cobró en línea y el acuse ya no habla de coordinar el pago. */
-  async enviarConfirmacionPedido(pedido: {
-    id: string; nombre: string; email: string
-    direccion: string; ciudad: string; codigoPostal?: string | null; total: number
-    items: ItemPedido[]
-    tokenConsulta?: string | null
-  }, pago?: PagoRecibido): Promise<void> {
+  async enviarConfirmacionPedido(
+    pedido: {
+      id: string
+      nombre: string
+      email: string
+      direccion: string
+      ciudad: string
+      codigoPostal?: string | null
+      total: number
+      items: ItemPedido[]
+      tokenConsulta?: string | null
+    },
+    pago?: PagoRecibido,
+  ): Promise<void> {
     // Escapados por lo mismo que en la reserva: nombre y dirección los escribe
     // el visitante. Los productos ya salen escapados de tablaItemsHtml.
     const nombre = escapeHtml(pedido.nombre)
@@ -353,37 +406,40 @@ export class NotificacionesService {
       : 'Te enviaremos los datos de despacho una vez confirmemos el pago.'
 
     await this.enviarPorSeparado(`Pedido ${pedido.id}`, {
-      telegram: () => this.telegram.send(
-        `🛒 <b>Nuevo Pedido</b>\nNombre: ${escapeHtml(pedido.nombre)}\nEmail: ${escapeHtml(pedido.email)}\n\n${escapeHtml(lineasItems)}\n\nTotal: ${formatPrecio(pedido.total)}` +
-          (pago ? `\n✅ Pagado en línea: ${formatPrecio(pago.monto)}` : ''),
-      ),
-      'correo al cliente': () => this.email.send(
-        pedido.email,
-        pago ? `Pago recibido: tu pedido — Vuelo Carmesí` : `Recibimos tu pedido — Vuelo Carmesí`,
-        this.email.templateConfirmacionPedido({
-          nombre,
-          // El código corto, el mismo que muestra el sitio y que pide
-          // «Consultar mi pedido». Antes iba el id completo, que no se parecía
-          // a nada de lo que el cliente veía en la página.
-          codigo: codigoPedido(pedido.id),
-          botonPedido: botonSeguimiento('pedido', pedido.tokenConsulta),
-          direccion: direccionCompleta,
-          itemsTable: itemsTableCliente,
-          notaPago,
+      telegram: () =>
+        this.telegram.send(
+          `🛒 <b>Nuevo Pedido</b>\nNombre: ${escapeHtml(pedido.nombre)}\nEmail: ${escapeHtml(pedido.email)}\n\n${escapeHtml(lineasItems)}\n\nTotal: ${formatPrecio(pedido.total)}` +
+            (pago ? `\n✅ Pagado en línea: ${formatPrecio(pago.monto)}` : ''),
+        ),
+      'correo al cliente': () =>
+        this.email.send(
+          pedido.email,
+          pago ? `Pago recibido: tu pedido — Vuelo Carmesí` : `Recibimos tu pedido — Vuelo Carmesí`,
+          this.email.templateConfirmacionPedido({
+            nombre,
+            // El código corto, el mismo que muestra el sitio y que pide
+            // «Consultar mi pedido». Antes iba el id completo, que no se parecía
+            // a nada de lo que el cliente veía en la página.
+            codigo: codigoPedido(pedido.id),
+            botonPedido: botonSeguimiento('pedido', pedido.tokenConsulta),
+            direccion: direccionCompleta,
+            itemsTable: itemsTableCliente,
+            notaPago,
+          }),
+        ),
+      'correo al admin': () =>
+        this.alertarAdmin(`[Pedido] Nuevo: ${pedido.nombre}`, {
+          tipo: '🛒 Nuevo Pedido',
+          filas: [
+            filaHtml('N° pedido', pedido.id),
+            filaHtml('Nombre', nombre),
+            filaHtml('Email', email),
+            filaHtml('Dirección', direccionCompleta),
+            ...(pago ? [filaHtml('Pago', `Pagado en línea · ${formatPrecio(pago.monto)}`)] : []),
+            itemsTableAdmin,
+          ].join(''),
+          adminUrl: `${ADMIN_URL}/admin/pedidos`,
         }),
-      ),
-      'correo al admin': () => this.alertarAdmin(`[Pedido] Nuevo: ${pedido.nombre}`, {
-        tipo: '🛒 Nuevo Pedido',
-        filas: [
-          filaHtml('N° pedido', pedido.id),
-          filaHtml('Nombre', nombre),
-          filaHtml('Email', email),
-          filaHtml('Dirección', direccionCompleta),
-          ...(pago ? [filaHtml('Pago', `Pagado en línea · ${formatPrecio(pago.monto)}`)] : []),
-          itemsTableAdmin,
-        ].join(''),
-        adminUrl: `${ADMIN_URL}/admin/pedidos`,
-      }),
     })
   }
 
@@ -397,8 +453,11 @@ export class NotificacionesService {
    */
   async enviarPagoRechazado(aviso: {
     tipo: 'pedido' | 'reserva'
-    nombre: string; email: string
-    referencia: string; monto: number; venceEn: Date
+    nombre: string
+    email: string
+    referencia: string
+    monto: number
+    venceEn: Date
   }): Promise<void> {
     const ruta = aviso.tipo === 'pedido' ? '/checkout/resultado' : '/reservar/resultado'
     const urlReintento = `${ADMIN_URL}${ruta}?ref=${encodeURIComponent(aviso.referencia)}`
@@ -420,7 +479,10 @@ export class NotificacionesService {
    */
   async enviarPagoEnRevisionCliente(aviso: {
     tipo: 'pedido' | 'reserva'
-    id: string; nombre: string; email: string; monto: number
+    id: string
+    nombre: string
+    email: string
+    monto: number
   }): Promise<void> {
     const codigo = codigoCorto(aviso.id)
     const html = this.email.templatePagoEnRevision({
@@ -434,7 +496,11 @@ export class NotificacionesService {
   }
 
   async enviarNuevoContacto(contacto: {
-    id: string; nombre: string; email: string; telefono?: string | null; mensaje: string
+    id: string
+    nombre: string
+    email: string
+    telefono?: string | null
+    mensaje: string
     createdAt: Date
   }): Promise<void> {
     // Opcional: solo sale si lo dejaron. Es el que permite contestar por WhatsApp.
@@ -445,37 +511,40 @@ export class NotificacionesService {
     const recibido = fechaHoraRecibido(contacto.createdAt)
     const conCorreo = await this.quedaCupoDeCorreo()
     await this.enviarPorSeparado(`Contacto ${contacto.id}`, {
-      telegram: () => this.telegram.send(
-        `✉️ <b>Nuevo Contacto</b> · ${numero}\nNombre: ${escapeHtml(contacto.nombre)}\nEmail: ${escapeHtml(contacto.email)}` +
-        (telefono ? `\nTeléfono: ${escapeHtml(telefono)}` : '') +
-        `\nMensaje: ${escapeHtml(contacto.mensaje)}` +
-        (conCorreo ? '' : SIN_CORREO),
-      ),
+      telegram: () =>
+        this.telegram.send(
+          `✉️ <b>Nuevo Contacto</b> · ${numero}\nNombre: ${escapeHtml(contacto.nombre)}\nEmail: ${escapeHtml(contacto.email)}` +
+            (telefono ? `\nTeléfono: ${escapeHtml(telefono)}` : '') +
+            `\nMensaje: ${escapeHtml(contacto.mensaje)}` +
+            (conCorreo ? '' : SIN_CORREO),
+        ),
       ...(conCorreo && {
         // Escapados como en la solicitud de grupo: son texto libre de un
         // formulario público y van dentro del HTML de los dos correos.
-        'correo al cliente': () => this.email.send(
-          contacto.email,
-          `Recibimos tu mensaje (${numero}) — Vuelo Carmesí`,
-          this.email.templateContactoRecibido({
-            nombre: escapeHtml(contacto.nombre),
-            mensaje: escapeHtml(contacto.mensaje),
-            radicado: numero,
-            recibido,
+        'correo al cliente': () =>
+          this.email.send(
+            contacto.email,
+            `Recibimos tu mensaje (${numero}) — Vuelo Carmesí`,
+            this.email.templateContactoRecibido({
+              nombre: escapeHtml(contacto.nombre),
+              mensaje: escapeHtml(contacto.mensaje),
+              radicado: numero,
+              recibido,
+            }),
+          ),
+        'correo al admin': () =>
+          this.alertarAdmin(`[Contacto] ${numero} · Mensaje de ${contacto.nombre}`, {
+            tipo: '✉️ Nuevo Mensaje de Contacto',
+            filas: [
+              filaHtml('Radicado', numero),
+              filaHtml('Recibido', recibido),
+              filaHtml('Nombre', escapeHtml(contacto.nombre)),
+              filaHtml('Email', escapeHtml(contacto.email)),
+              ...(telefono ? [filaHtml('Teléfono', escapeHtml(telefono))] : []),
+              filaHtml('Mensaje', escapeHtml(contacto.mensaje)),
+            ].join(''),
+            adminUrl: `${ADMIN_URL}/admin`,
           }),
-        ),
-        'correo al admin': () => this.alertarAdmin(`[Contacto] ${numero} · Mensaje de ${contacto.nombre}`, {
-          tipo: '✉️ Nuevo Mensaje de Contacto',
-          filas: [
-            filaHtml('Radicado', numero),
-            filaHtml('Recibido', recibido),
-            filaHtml('Nombre', escapeHtml(contacto.nombre)),
-            filaHtml('Email', escapeHtml(contacto.email)),
-            ...(telefono ? [filaHtml('Teléfono', escapeHtml(telefono))] : []),
-            filaHtml('Mensaje', escapeHtml(contacto.mensaje)),
-          ].join(''),
-          adminUrl: `${ADMIN_URL}/admin`,
-        }),
       }),
     })
   }
@@ -490,10 +559,20 @@ export class NotificacionesService {
    * de nombres ni un correo rebotado.
    */
   async enviarNuevaSolicitudGrupo(solicitud: {
-    id: string; tipo: string; institucion: string; nit?: string | null
-    contacto: string; cargo?: string | null; email: string; telefono: string
-    personas: number; edades?: string | null; fechaTentativa?: Date | null
-    experiencias: string[]; requiereTransporte: boolean; requiereFactura: boolean
+    id: string
+    tipo: string
+    institucion: string
+    nit?: string | null
+    contacto: string
+    cargo?: string | null
+    email: string
+    telefono: string
+    personas: number
+    edades?: string | null
+    fechaTentativa?: Date | null
+    experiencias: string[]
+    requiereTransporte: boolean
+    requiereFactura: boolean
     mensaje: string
   }): Promise<void> {
     const fechaStr = solicitud.fechaTentativa
@@ -508,10 +587,10 @@ export class NotificacionesService {
         select: { slug: true, nombre: true },
       })
       .catch(() => [] as { slug: string; nombre: string }[])
-    const nombrePorSlug = new Map(fichas.map(f => [f.slug, f.nombre]))
+    const nombrePorSlug = new Map(fichas.map((f) => [f.slug, f.nombre]))
     const experienciasStr = solicitud.experiencias.length
       ? solicitud.experiencias
-          .map(slug => nombrePorSlug.get(slug) ?? NOMBRES_SIN_FICHA[slug] ?? slug)
+          .map((slug) => nombrePorSlug.get(slug) ?? NOMBRES_SIN_FICHA[slug] ?? slug)
           .join(', ')
       : 'A definir'
     const facturaStr = solicitud.requiereFactura
@@ -521,35 +600,36 @@ export class NotificacionesService {
     const conCorreo = await this.quedaCupoDeCorreo()
 
     await this.enviarPorSeparado(`Solicitud de grupo ${solicitud.id}`, {
-      telegram: () => this.telegram.send(
-        `🏫 <b>Nueva solicitud de grupo</b>\n` +
-          `Tipo: ${escapeHtml(solicitud.tipo)}\n` +
-          `Institución: ${escapeHtml(solicitud.institucion)}\n` +
-          `Contacto: ${escapeHtml(solicitud.contacto)}\n` +
-          `Personas: ${solicitud.personas}\n` +
-          `Fecha: ${fechaStr}\n` +
-          `Celular: ${escapeHtml(solicitud.telefono)}\n` +
-          `Email: ${escapeHtml(solicitud.email)}` +
-          (solicitud.mensaje ? `\n\n${escapeHtml(solicitud.mensaje)}` : '') +
-          (conCorreo ? '' : SIN_CORREO),
-      ),
-      ...(conCorreo && {
-        'correo al cliente': () => this.email.send(
-          solicitud.email,
-          `Recibimos tu solicitud de grupo — Vuelo Carmesí`,
-          this.email.templateSolicitudGrupoRecibida({
-            contacto: escapeHtml(solicitud.contacto),
-            institucion: escapeHtml(solicitud.institucion),
-            tipo: escapeHtml(solicitud.tipo),
-            personas: String(solicitud.personas),
-            fecha: fechaStr,
-            experiencias: escapeHtml(experienciasStr),
-            factura: escapeHtml(facturaStr),
-          }),
+      telegram: () =>
+        this.telegram.send(
+          `🏫 <b>Nueva solicitud de grupo</b>\n` +
+            `Tipo: ${escapeHtml(solicitud.tipo)}\n` +
+            `Institución: ${escapeHtml(solicitud.institucion)}\n` +
+            `Contacto: ${escapeHtml(solicitud.contacto)}\n` +
+            `Personas: ${solicitud.personas}\n` +
+            `Fecha: ${fechaStr}\n` +
+            `Celular: ${escapeHtml(solicitud.telefono)}\n` +
+            `Email: ${escapeHtml(solicitud.email)}` +
+            (solicitud.mensaje ? `\n\n${escapeHtml(solicitud.mensaje)}` : '') +
+            (conCorreo ? '' : SIN_CORREO),
         ),
-        'correo al admin': () => this.alertarAdmin(
-          `[Grupo] ${solicitud.institucion} · ${solicitud.personas} personas`,
-          {
+      ...(conCorreo && {
+        'correo al cliente': () =>
+          this.email.send(
+            solicitud.email,
+            `Recibimos tu solicitud de grupo — Vuelo Carmesí`,
+            this.email.templateSolicitudGrupoRecibida({
+              contacto: escapeHtml(solicitud.contacto),
+              institucion: escapeHtml(solicitud.institucion),
+              tipo: escapeHtml(solicitud.tipo),
+              personas: String(solicitud.personas),
+              fecha: fechaStr,
+              experiencias: escapeHtml(experienciasStr),
+              factura: escapeHtml(facturaStr),
+            }),
+          ),
+        'correo al admin': () =>
+          this.alertarAdmin(`[Grupo] ${solicitud.institucion} · ${solicitud.personas} personas`, {
             tipo: '🏫 Nueva Solicitud de Grupo',
             filas: [
               filaHtml('Tipo', escapeHtml(solicitud.tipo)),
@@ -566,27 +646,35 @@ export class NotificacionesService {
               ...(solicitud.mensaje ? [filaHtml('Mensaje', escapeHtml(solicitud.mensaje))] : []),
             ].join(''),
             adminUrl: `${ADMIN_URL}/admin/grupos`,
-          },
-        ),
+          }),
       }),
     })
   }
 
   async enviarReservaConfirmadaCliente(reserva: {
-    id: string; nombre: string; email: string
+    id: string
+    nombre: string
+    email: string
     experiencia?: { nombre: string } | null
     experienciaNombre?: string
-    fecha: Date; cantidadPersonas: number; estado: string
+    fecha: Date
+    cantidadPersonas: number
+    estado: string
     tokenConsulta?: string | null
   }): Promise<void> {
     const expNombre = reserva.experiencia?.nombre || reserva.experienciaNombre || 'Experiencia'
     const fechaStr = fechaEnLetras(reserva.fecha)
 
-    const instruccionesRow = await this.prisma.siteConfig.findUnique({ where: { key: 'instrucciones_confirmacion' } })
-    const instrucciones = instruccionesRow?.value
-      ?? 'Por favor llega 15 minutos antes del horario acordado. Recuerda llevar ropa cómoda, protector solar y mucho entusiasmo.'
+    const instruccionesRow = await this.prisma.siteConfig.findUnique({
+      where: { key: 'instrucciones_confirmacion' },
+    })
+    const instrucciones =
+      instruccionesRow?.value ??
+      'Por favor llega 15 minutos antes del horario acordado. Recuerda llevar ropa cómoda, protector solar y mucho entusiasmo.'
 
-    const contactoRow = await this.prisma.siteConfig.findUnique({ where: { key: 'contacto_negocio' } })
+    const contactoRow = await this.prisma.siteConfig.findUnique({
+      where: { key: 'contacto_negocio' },
+    })
     const contacto = contactoRow?.value ?? 'hola@vuelocarmesi.com'
 
     const html = this.email.templateReservaConfirmada({
@@ -602,12 +690,18 @@ export class NotificacionesService {
     await this.email.send(reserva.email, 'Tu reserva está confirmada — Vuelo Carmesí', html)
   }
 
-  async enviarReservaCanceladaCliente(reserva: {
-    id: string; nombre: string; email: string
-    experiencia?: { nombre: string } | null
-    experienciaNombre?: string
-    fecha: Date; estado: string
-  }, motivo?: string): Promise<void> {
+  async enviarReservaCanceladaCliente(
+    reserva: {
+      id: string
+      nombre: string
+      email: string
+      experiencia?: { nombre: string } | null
+      experienciaNombre?: string
+      fecha: Date
+      estado: string
+    },
+    motivo?: string,
+  ): Promise<void> {
     const expNombre = reserva.experiencia?.nombre || reserva.experienciaNombre || 'Experiencia'
     const fechaStr = fechaEnLetras(reserva.fecha)
 

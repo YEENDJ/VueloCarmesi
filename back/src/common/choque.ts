@@ -4,7 +4,11 @@
  * de los datos: repetirla basta.
  */
 export function esChoque(err: unknown): boolean {
-  const { code, message, cause } = (err ?? {}) as { code?: string; message?: string; cause?: unknown }
+  const { code, message, cause } = (err ?? {}) as {
+    code?: string
+    message?: string
+    cause?: unknown
+  }
   if (code === 'P2034' || code === '40P01' || code === '40001') return true
   if (/deadlock detected|write conflict|40P01|40001/i.test(message ?? '')) return true
   return cause ? esChoque(cause) : false
@@ -17,7 +21,7 @@ export async function repetirSiChoca<T>(correr: () => Promise<T>, veces = 3): Pr
       return await correr()
     } catch (err) {
       if (i >= veces || !esChoque(err)) throw err
-      await new Promise(r => setTimeout(r, 50 * i + Math.random() * 50))
+      await new Promise((r) => setTimeout(r, 50 * i + Math.random() * 50))
     }
   }
 }

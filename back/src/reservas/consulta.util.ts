@@ -47,7 +47,7 @@ export function vistaPublicaReserva(r: ReservaConDetalle) {
     total: r.total,
     porcentajeAbono: r.porcentajeAbono,
     montoAbono: r.montoAbono,
-    abonoPagado: r.abonoPagadoEn != null || r.pagos.some(p => p.estado === 'aprobado'),
+    abonoPagado: r.abonoPagadoEn != null || r.pagos.some((p) => p.estado === 'aprobado'),
     creadoEn: r.createdAt,
     venceEn: r.estado === 'pendiente_pago' ? r.venceEn : null,
     pagoEnCurso: pagoEnCursoDe(r.estado, r.pagos),

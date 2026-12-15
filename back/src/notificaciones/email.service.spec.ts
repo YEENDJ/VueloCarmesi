@@ -6,7 +6,10 @@ const enviar = jest.fn()
 jest.mock('resend', () => ({ Resend: jest.fn(() => ({ emails: { send: enviar } })) }))
 
 const BIEN = { data: { id: '1' }, error: null }
-const falla = (name: string, statusCode: number | null = null) => ({ data: null, error: { name, statusCode, message: 'x' } })
+const falla = (name: string, statusCode: number | null = null) => ({
+  data: null,
+  error: { name, statusCode, message: 'x' },
+})
 
 describe('EmailService.send', () => {
   const telegram = { send: jest.fn().mockResolvedValue(undefined) }
@@ -37,7 +40,9 @@ describe('EmailService.send', () => {
   })
 
   it('una falla pasajera se reintenta sin hacer esperar a quien llama', async () => {
-    enviar.mockResolvedValueOnce(falla('application_error')).mockResolvedValueOnce(falla('rate_limit_exceeded', 429))
+    enviar
+      .mockResolvedValueOnce(falla('application_error'))
+      .mockResolvedValueOnce(falla('rate_limit_exceeded', 429))
       .mockResolvedValue(BIEN)
     await correo.send('ana@x.co', 'Hola', '<p>')
     expect(enviar).toHaveBeenCalledTimes(1)
@@ -46,7 +51,7 @@ describe('EmailService.send', () => {
     expect(enviar).toHaveBeenCalledTimes(3)
     expect(telegram.send).not.toHaveBeenCalled()
     // La misma clave siempre: Resend no manda dos veces el mismo correo.
-    expect(new Set(enviar.mock.calls.map(c => c[1].idempotencyKey)).size).toBe(1)
+    expect(new Set(enviar.mock.calls.map((c) => c[1].idempotencyKey)).size).toBe(1)
   })
 
   it('si no sale en ningún intento, avisa una vez por Telegram con el texto escapado', async () => {

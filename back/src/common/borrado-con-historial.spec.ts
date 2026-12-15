@@ -26,7 +26,8 @@ const prisma = {
 async function servicios() {
   const module = await Test.createTestingModule({
     providers: [
-      ProductosService, ExperienciasService,
+      ProductosService,
+      ExperienciasService,
       { provide: PrismaService, useValue: prisma },
       { provide: SincronizadorTraduccion, useValue: {} },
       { provide: HistorialSlugs, useValue: {} },
@@ -43,7 +44,8 @@ describe('eliminar producto', () => {
     const { productos } = await servicios()
     await productos.remove('p1')
     expect(tx.pedido.findMany.mock.calls[0][0].where).toEqual({
-      estado: { in: PEDIDO_EN_CURSO }, items: { some: { productoId: 'p1' } },
+      estado: { in: PEDIDO_EN_CURSO },
+      items: { some: { productoId: 'p1' } },
     })
     expect(tx.producto.delete).toHaveBeenCalledWith({ where: { id: 'p1' } })
   })
@@ -51,7 +53,7 @@ describe('eliminar producto', () => {
   it('no se borra con pedidos sin despachar, y dice cuáles', async () => {
     tx.pedido.findMany.mockResolvedValue([{ id: 'cabc123xyz', estado: 'pagado' }])
     const { productos } = await servicios()
-    const err = await productos.remove('p1').catch(e => e)
+    const err = await productos.remove('p1').catch((e) => e)
     expect(err).toBeInstanceOf(ConflictException)
     expect(err.message).toContain('VC-123XYZ (pagado, sin enviar)')
     expect(tx.producto.delete).not.toHaveBeenCalled()
@@ -85,7 +87,7 @@ describe('eliminar experiencia', () => {
       { nombre: 'Ana', fecha: new Date('2026-11-02T00:00:00Z'), estado: 'confirmada' },
     ])
     const { experiencias } = await servicios()
-    const err = await experiencias.remove('e1').catch(e => e)
+    const err = await experiencias.remove('e1').catch((e) => e)
     expect(err).toBeInstanceOf(ConflictException)
     expect(err.message).toContain('Ana, 2026-11-02 (confirmada)')
     expect(tx.experiencia.delete).not.toHaveBeenCalled()
@@ -101,7 +103,10 @@ describe('eliminar experiencia', () => {
 
 describe('motivoBloqueo', () => {
   it('lista hasta cinco y resume el resto', () => {
-    const filas = Array.from({ length: 7 }, (_, i) => ({ etiqueta: `VC-${i}`, estado: 'pendiente' }))
+    const filas = Array.from({ length: 7 }, (_, i) => ({
+      etiqueta: `VC-${i}`,
+      estado: 'pendiente',
+    }))
     const texto = motivoBloqueo('pedidos sin despachar', 'Despáchalos.', filas)
     expect(texto).toContain('tiene 7 pedidos sin despachar')
     expect(texto).toContain('VC-4 (pendiente) y 2 más')

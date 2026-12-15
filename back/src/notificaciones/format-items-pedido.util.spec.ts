@@ -1,8 +1,18 @@
 import { tablaItemsHtml, lineasItemsTexto, ItemPedido } from './format-items-pedido.util'
 
 const items: ItemPedido[] = [
-  { cantidad: 2, precio: 20000, nombre: 'Café Premium 500g', producto: { nombre: 'Café Premium 500g' } },
-  { cantidad: 1, precio: 15000, nombre: 'Miel Orgánica 250g', producto: { nombre: 'Miel Orgánica 250g' } },
+  {
+    cantidad: 2,
+    precio: 20000,
+    nombre: 'Café Premium 500g',
+    producto: { nombre: 'Café Premium 500g' },
+  },
+  {
+    cantidad: 1,
+    precio: 15000,
+    nombre: 'Miel Orgánica 250g',
+    producto: { nombre: 'Miel Orgánica 250g' },
+  },
 ]
 
 describe('tablaItemsHtml', () => {
@@ -28,7 +38,12 @@ describe('tablaItemsHtml', () => {
 
   it('escapa el nombre del producto en ambas variantes', () => {
     const itemsConHtml: ItemPedido[] = [
-      { cantidad: 1, precio: 1000, nombre: '<script>alert(1)</script>', producto: { nombre: '<script>alert(1)</script>' } },
+      {
+        cantidad: 1,
+        precio: 1000,
+        nombre: '<script>alert(1)</script>',
+        producto: { nombre: '<script>alert(1)</script>' },
+      },
     ]
     expect(tablaItemsHtml(itemsConHtml, 'cliente')).not.toContain('<script>')
     expect(tablaItemsHtml(itemsConHtml, 'admin')).not.toContain('<script>')
@@ -45,7 +60,7 @@ describe('lineasItemsTexto', () => {
     const texto = lineasItemsTexto(items)
     expect(texto).toBe(
       'Café Premium 500g × 2 — $20.000 c/u — $40.000\n' +
-      'Miel Orgánica 250g × 1 — $15.000 c/u — $15.000',
+        'Miel Orgánica 250g × 1 — $15.000 c/u — $15.000',
     )
   })
 })

@@ -2,7 +2,9 @@ import { opcionesEstado, motivoRechazoCambio } from './transiciones-estado'
 
 const libre = { pagoEnCurso: false, fechaPasada: false }
 const destinos = (tipo: 'pedido' | 'reserva', estado: string) =>
-  opcionesEstado(tipo, estado, libre).map(o => `${o.destino}${o.tipo === 'correccion' ? '↩' : ''}`)
+  opcionesEstado(tipo, estado, libre).map(
+    (o) => `${o.destino}${o.tipo === 'correccion' ? '↩' : ''}`,
+  )
 
 describe('orden de estados de un pedido', () => {
   it('avanza pagado → enviado → entregado', () => {
@@ -19,7 +21,7 @@ describe('orden de estados de un pedido', () => {
 
   it('con un pago en curso, esperando pago no se marca pagado ni se cancela', () => {
     const opciones = opcionesEstado('pedido', 'pendiente_pago', { ...libre, pagoEnCurso: true })
-    expect(opciones.every(o => o.bloqueo?.includes('pago en curso'))).toBe(true)
+    expect(opciones.every((o) => o.bloqueo?.includes('pago en curso'))).toBe(true)
   })
 })
 
@@ -31,13 +33,16 @@ describe('orden de estados de una reserva', () => {
   it('con la fecha pasada no se confirma, y una confirmada ya realizada no se cancela', () => {
     const pasada = { ...libre, fechaPasada: true }
     expect(motivoRechazoCambio('reserva', 'pendiente', 'confirmada', pasada)).toContain('ya pasó')
-    expect(motivoRechazoCambio('reserva', 'confirmada', 'cancelada', pasada)).toContain('ya se realizó')
+    expect(motivoRechazoCambio('reserva', 'confirmada', 'cancelada', pasada)).toContain(
+      'ya se realizó',
+    )
     // Una pendiente vieja sí se puede cancelar: es limpiar.
     expect(motivoRechazoCambio('reserva', 'pendiente', 'cancelada', pasada)).toBeNull()
   })
 })
 
 it('el motivo de un cambio fuera de la tabla nombra los dos estados', () => {
-  expect(motivoRechazoCambio('pedido', 'cancelado', 'pagado', libre))
-    .toBe('El pedido está «Cancelado» y no puede pasar a «Pagado»')
+  expect(motivoRechazoCambio('pedido', 'cancelado', 'pagado', libre)).toBe(
+    'El pedido está «Cancelado» y no puede pasar a «Pagado»',
+  )
 })

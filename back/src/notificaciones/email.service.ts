@@ -17,11 +17,17 @@ const ESPERA_MAXIMA_MS = 15_000
 
 /** Lo que se arregla solo esperando. El resto (dirección mala, cupo agotado) no. */
 const ERRORES_PASAJEROS = [
-  'application_error', 'internal_server_error', 'rate_limit_exceeded', 'concurrent_idempotent_requests',
+  'application_error',
+  'internal_server_error',
+  'rate_limit_exceeded',
+  'concurrent_idempotent_requests',
 ]
 
 class ErrorCorreo extends Error {
-  constructor(mensaje: string, readonly pasajero: boolean) {
+  constructor(
+    mensaje: string,
+    readonly pasajero: boolean,
+  ) {
     super(mensaje)
   }
 }
@@ -46,7 +52,8 @@ export class EmailService {
   constructor(@Optional() private readonly telegram?: TelegramService) {}
 
   private cliente(): Resend {
-    if (!process.env.RESEND_API_KEY) throw new Error('Falta RESEND_API_KEY: no se puede enviar el correo')
+    if (!process.env.RESEND_API_KEY)
+      throw new Error('Falta RESEND_API_KEY: no se puede enviar el correo')
     return (this.resend ??= new Resend(process.env.RESEND_API_KEY))
   }
 
@@ -55,7 +62,7 @@ export class EmailService {
       path.join(__dirname, 'templates', `${name}.html`),
       path.join(process.cwd(), 'src', 'notificaciones', 'templates', `${name}.html`),
     ]
-    const file = candidates.find(f => fs.existsSync(f)) ?? candidates[0]
+    const file = candidates.find((f) => fs.existsSync(f)) ?? candidates[0]
     let html = fs.readFileSync(file, 'utf-8')
     for (const [k, v] of Object.entries(vars)) {
       html = html.replaceAll(`{{${k}}}`, v)
@@ -89,10 +96,15 @@ export class EmailService {
     }
   }
 
-  private async reintentar(to: string, subject: string, html: string, clave: string): Promise<void> {
+  private async reintentar(
+    to: string,
+    subject: string,
+    html: string,
+    clave: string,
+  ): Promise<void> {
     let ultimo: Error = new Error('sin intentos')
     for (const espera of REINTENTOS_MS) {
-      await new Promise(r => setTimeout(r, espera))
+      await new Promise((r) => setTimeout(r, espera))
       try {
         await this.enviarUnaVez(to, subject, html, clave)
         this.logger.log(`El correo «${subject}» salió al reintentar`)
@@ -108,16 +120,28 @@ export class EmailService {
 
   /** Nunca lanza: es el aviso de que otro aviso falló. */
   private async avisarNoSalio(to: string, subject: string, err: Error): Promise<void> {
-    await this.telegram?.send(
-      `✉️ <b>Un correo no salió</b>\nPara: ${escapeHtml(to)}\nAsunto: ${escapeHtml(subject)}\nMotivo: ${escapeHtml(err.message)}\n\nSi era para un cliente, escríbele tú.`,
-    ).catch(e => this.logger.error(`Tampoco salió el aviso por Telegram: ${(e as Error).message}`))
+    await this.telegram
+      ?.send(
+        `✉️ <b>Un correo no salió</b>\nPara: ${escapeHtml(to)}\nAsunto: ${escapeHtml(subject)}\nMotivo: ${escapeHtml(err.message)}\n\nSi era para un cliente, escríbele tú.`,
+      )
+      .catch((e) =>
+        this.logger.error(`Tampoco salió el aviso por Telegram: ${(e as Error).message}`),
+      )
   }
 
   /** Un solo intento. Lanza si no salió. */
-  async enviarUnaVez(to: string, subject: string, html: string, clave: string = randomUUID()): Promise<void> {
+  async enviarUnaVez(
+    to: string,
+    subject: string,
+    html: string,
+    clave: string = randomUUID(),
+  ): Promise<void> {
     let reloj: NodeJS.Timeout | undefined
     const limite = new Promise<never>((_, rechazar) => {
-      reloj = setTimeout(() => rechazar(new ErrorCorreo('Resend no respondió a tiempo', true)), ESPERA_MAXIMA_MS)
+      reloj = setTimeout(
+        () => rechazar(new ErrorCorreo('Resend no respondió a tiempo', true)),
+        ESPERA_MAXIMA_MS,
+      )
     })
     try {
       // Resend v6 no lanza: devuelve `{ error }`. Hay que lanzarlo aquí para que

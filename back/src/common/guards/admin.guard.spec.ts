@@ -20,8 +20,12 @@ describe('AdminGuard', () => {
   const guard = new AdminGuard()
   const original = process.env.ADMIN_API_KEY
 
-  beforeEach(() => { process.env.ADMIN_API_KEY = CLAVE })
-  afterAll(() => { process.env.ADMIN_API_KEY = original })
+  beforeEach(() => {
+    process.env.ADMIN_API_KEY = CLAVE
+  })
+  afterAll(() => {
+    process.env.ADMIN_API_KEY = original
+  })
 
   it('deja pasar con la clave correcta', () => {
     expect(guard.canActivate(contexto({ 'x-admin-key': CLAVE }))).toBe(true)
@@ -32,12 +36,16 @@ describe('AdminGuard', () => {
   })
 
   it('rechaza una clave equivocada, aunque tenga el mismo largo', () => {
-    expect(() => guard.canActivate(contexto({ 'x-admin-key': 'x'.repeat(40) }))).toThrow(UnauthorizedException)
+    expect(() => guard.canActivate(contexto({ 'x-admin-key': 'x'.repeat(40) }))).toThrow(
+      UnauthorizedException,
+    )
   })
 
   // El agujero que cerró este guard: la cookie se podía escribir a mano.
   it('ya no acepta la cookie vieja', () => {
-    expect(() => guard.canActivate(contexto({ cookie: 'admin_session=authenticated' }))).toThrow(UnauthorizedException)
+    expect(() => guard.canActivate(contexto({ cookie: 'admin_session=authenticated' }))).toThrow(
+      UnauthorizedException,
+    )
   })
 
   it('rechaza todo si ADMIN_API_KEY no está configurada', () => {
@@ -47,7 +55,9 @@ describe('AdminGuard', () => {
 
   it('rechaza todo si ADMIN_API_KEY es demasiado corta', () => {
     process.env.ADMIN_API_KEY = 'corta'
-    expect(() => guard.canActivate(contexto({ 'x-admin-key': 'corta' }))).toThrow(UnauthorizedException)
+    expect(() => guard.canActivate(contexto({ 'x-admin-key': 'corta' }))).toThrow(
+      UnauthorizedException,
+    )
   })
 })
 
@@ -72,15 +82,21 @@ describe('rutas protegidas', () => {
   }
 
   const controladores = [
-    ReservasController, PedidosController, ExperienciasController, ProductosController,
-    SolicitudesGrupoController, SiteConfigController, UploadsController, ContactoController,
+    ReservasController,
+    PedidosController,
+    ExperienciasController,
+    ProductosController,
+    SolicitudesGrupoController,
+    SiteConfigController,
+    UploadsController,
+    ContactoController,
   ]
 
   for (const C of controladores) {
-    const handlers = Object.getOwnPropertyNames(C.prototype).filter(n => n !== 'constructor')
+    const handlers = Object.getOwnPropertyNames(C.prototype).filter((n) => n !== 'constructor')
 
     it(`${C.name}: solo lo listado queda público`, () => {
-      const abiertas = handlers.filter(h => {
+      const abiertas = handlers.filter((h) => {
         const handler = (C.prototype as unknown as Record<string, object>)[h]
         const guards: unknown[] = Reflect.getMetadata(GUARDS_METADATA, handler) ?? []
         return !guards.includes(AdminGuard)

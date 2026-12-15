@@ -22,18 +22,17 @@ jest.mock('cloudinary', () => ({
 describe('UploadsService.uploadImage — validación', () => {
   const service = new UploadsService()
 
-  const archivo = (buf: Buffer, extra: Partial<Express.Multer.File> = {}) => ({
-    buffer: buf,
-    size: buf.length,
-    mimetype: 'image/jpeg',
-    originalname: 'foto.jpg',
-    ...extra,
-  }) as Express.Multer.File
+  const archivo = (buf: Buffer, extra: Partial<Express.Multer.File> = {}) =>
+    ({
+      buffer: buf,
+      size: buf.length,
+      mimetype: 'image/jpeg',
+      originalname: 'foto.jpg',
+      ...extra,
+    }) as Express.Multer.File
 
-  const jpegDe = (bytes: number) => Buffer.concat([
-    Buffer.from([0xff, 0xd8, 0xff, 0xe0]),
-    Buffer.alloc(Math.max(0, bytes - 4)),
-  ])
+  const jpegDe = (bytes: number) =>
+    Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(Math.max(0, bytes - 4))])
 
   it('rechaza por encima de 4 MB', async () => {
     const grande = archivo(jpegDe(4 * 1024 * 1024 + 1))

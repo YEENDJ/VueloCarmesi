@@ -1,5 +1,13 @@
 import {
-  IsString, IsInt, IsNumber, IsOptional, IsIn, IsArray, Min, MaxLength, ArrayMaxSize,
+  IsString,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsIn,
+  IsArray,
+  Min,
+  MaxLength,
+  ArrayMaxSize,
 } from 'class-validator'
 
 /** Mismo tope que en experiencias, por la misma razón: peso de la ficha. */
@@ -24,7 +32,10 @@ export class CreateProductoDto {
   @IsString() categoria: string
 
   // El primer elemento es la portada; `imagen` la deriva el service.
-  @IsOptional() @IsArray() @IsString({ each: true }) @ArrayMaxSize(MAX_IMAGENES)
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayMaxSize(MAX_IMAGENES)
   imagenes?: string[]
 
   @IsOptional() @IsIn(['Nuevo', 'Destacado']) badge?: string

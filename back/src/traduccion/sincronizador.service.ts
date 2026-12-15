@@ -84,7 +84,7 @@ export class SincronizadorTraduccion {
     if (!origen) return
 
     for (const idioma of IDIOMAS_DESTINO) {
-      const previa = origen.traducciones.find(t => t.idioma === idioma) ?? null
+      const previa = origen.traducciones.find((t) => t.idioma === idioma) ?? null
 
       const res = await this.traduccion.traducir(
         origen as unknown as Record<string, unknown>,
@@ -144,7 +144,7 @@ export class SincronizadorTraduccion {
     if (!origen) return
 
     for (const idioma of IDIOMAS_DESTINO) {
-      const previa = origen.traducciones.find(t => t.idioma === idioma) ?? null
+      const previa = origen.traducciones.find((t) => t.idioma === idioma) ?? null
 
       const res = await this.traduccion.traducir(
         origen as unknown as Record<string, unknown>,

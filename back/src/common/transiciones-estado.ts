@@ -35,23 +35,37 @@ export interface OpcionEstado {
   bloqueo: string | null
 }
 
-type Regla = { destino: string; tipo?: 'correccion'; bloqueo?: (c: ContextoCambio) => string | null }
+type Regla = {
+  destino: string
+  tipo?: 'correccion'
+  bloqueo?: (c: ContextoCambio) => string | null
+}
 
-const PAGO_EN_CURSO = 'Hay un pago en curso con el banco. Espera a que se resuelva para no cobrar dos veces'
+const PAGO_EN_CURSO =
+  'Hay un pago en curso con el banco. Espera a que se resuelva para no cobrar dos veces'
 const enCurso = (c: ContextoCambio) => (c.pagoEnCurso ? PAGO_EN_CURSO : null)
-const fechaPasada = (c: ContextoCambio) =>
-  c.fechaPasada ? 'La fecha de la reserva ya pasó' : null
+const fechaPasada = (c: ContextoCambio) => (c.fechaPasada ? 'La fecha de la reserva ya pasó' : null)
 const yaRealizada = (c: ContextoCambio) =>
   c.fechaPasada ? 'La reserva ya se realizó: su fecha pasó' : null
-const primero = (...fs: ((c: ContextoCambio) => string | null)[]) =>
-  (c: ContextoCambio) => fs.map(f => f(c)).find(Boolean) ?? null
+const primero =
+  (...fs: ((c: ContextoCambio) => string | null)[]) =>
+  (c: ContextoCambio) =>
+    fs.map((f) => f(c)).find(Boolean) ?? null
 
 const PEDIDO: Record<string, Regla[]> = {
   pendiente: [{ destino: 'pagado' }, { destino: 'cancelado' }],
   // `pagado` a mano: pagó por fuera (transferencia, Nequi) sin terminar en la pasarela.
-  pendiente_pago: [{ destino: 'pagado', bloqueo: enCurso }, { destino: 'cancelado', bloqueo: enCurso }],
+  pendiente_pago: [
+    { destino: 'pagado', bloqueo: enCurso },
+    { destino: 'cancelado', bloqueo: enCurso },
+  ],
   // Llegó aquí por algo de la pasarela que decide una persona; puede que ya se hubiera despachado.
-  requiere_revision: [{ destino: 'pagado' }, { destino: 'enviado' }, { destino: 'entregado' }, { destino: 'cancelado' }],
+  requiere_revision: [
+    { destino: 'pagado' },
+    { destino: 'enviado' },
+    { destino: 'entregado' },
+    { destino: 'cancelado' },
+  ],
   pagado: [{ destino: 'enviado' }, { destino: 'cancelado' }],
   enviado: [{ destino: 'entregado' }, { destino: 'pagado', tipo: 'correccion' }],
   entregado: [{ destino: 'enviado', tipo: 'correccion' }],
@@ -75,14 +89,27 @@ const RESERVA: Record<string, Regla[]> = {
 const TABLAS = { pedido: PEDIDO, reserva: RESERVA }
 
 export const ETIQUETA_ESTADO: Record<string, string> = {
-  pendiente: 'Pendiente', pendiente_pago: 'Esperando pago', requiere_revision: 'Revisar',
-  pagado: 'Pagado', enviado: 'Enviado', entregado: 'Entregado', cancelado: 'Cancelado', expirado: 'Vencido',
-  confirmada: 'Confirmada', cancelada: 'Cancelada', expirada: 'Vencida', realizada: 'Realizada',
+  pendiente: 'Pendiente',
+  pendiente_pago: 'Esperando pago',
+  requiere_revision: 'Revisar',
+  pagado: 'Pagado',
+  enviado: 'Enviado',
+  entregado: 'Entregado',
+  cancelado: 'Cancelado',
+  expirado: 'Vencido',
+  confirmada: 'Confirmada',
+  cancelada: 'Cancelada',
+  expirada: 'Vencida',
+  realizada: 'Realizada',
 }
 const etiqueta = (e: string) => ETIQUETA_ESTADO[e] ?? e
 
-export function opcionesEstado(tipo: 'pedido' | 'reserva', actual: string, c: ContextoCambio): OpcionEstado[] {
-  return (TABLAS[tipo][actual] ?? []).map(r => ({
+export function opcionesEstado(
+  tipo: 'pedido' | 'reserva',
+  actual: string,
+  c: ContextoCambio,
+): OpcionEstado[] {
+  return (TABLAS[tipo][actual] ?? []).map((r) => ({
     destino: r.destino,
     tipo: r.tipo ?? 'avance',
     bloqueo: r.bloqueo?.(c) ?? null,
@@ -91,9 +118,12 @@ export function opcionesEstado(tipo: 'pedido' | 'reserva', actual: string, c: Co
 
 /** Nulo si el cambio se puede hacer; si no, el motivo para mostrarle a quien lo intentó. */
 export function motivoRechazoCambio(
-  tipo: 'pedido' | 'reserva', actual: string, destino: string, c: ContextoCambio,
+  tipo: 'pedido' | 'reserva',
+  actual: string,
+  destino: string,
+  c: ContextoCambio,
 ): string | null {
-  const opcion = opcionesEstado(tipo, actual, c).find(o => o.destino === destino)
+  const opcion = opcionesEstado(tipo, actual, c).find((o) => o.destino === destino)
   const quien = tipo === 'pedido' ? 'El pedido' : 'La reserva'
   if (!opcion) {
     return `${quien} está «${etiqueta(actual)}» y no puede pasar a «${etiqueta(destino)}»`

@@ -50,10 +50,11 @@ export const LimiteYCaptcha = () => UseGuards(LimitePorIpGuard, CaptchaGuard)
  * más holgado que un formulario: varias personas detrás de una misma IP pueden
  * estar esperando su pago a la vez.
  */
-export const LimiteConsultas = () => applyDecorators(
-  UseGuards(LimitePorIpGuard),
-  Throttle({ minuto: { limit: 90 }, hora: { limit: 1500 } }),
-)
+export const LimiteConsultas = () =>
+  applyDecorators(
+    UseGuards(LimitePorIpGuard),
+    Throttle({ minuto: { limit: 90 }, hora: { limit: 1500 } }),
+  )
 
 /**
  * Los topes del catálogo por IP. Una visita normal hace un puñado de estas

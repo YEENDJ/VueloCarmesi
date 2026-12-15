@@ -1,4 +1,10 @@
-import { CanActivate, ExecutionContext, Injectable, Logger, UnauthorizedException } from '@nestjs/common'
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { Request } from 'express'
 
@@ -23,7 +29,9 @@ export class AdminGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const esperada = process.env.ADMIN_API_KEY
     if (!esperada || esperada.length < 32) {
-      this.logger.error('ADMIN_API_KEY falta o tiene menos de 32 caracteres: se rechaza toda ruta de admin')
+      this.logger.error(
+        'ADMIN_API_KEY falta o tiene menos de 32 caracteres: se rechaza toda ruta de admin',
+      )
       throw new UnauthorizedException()
     }
 

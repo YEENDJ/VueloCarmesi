@@ -37,7 +37,13 @@ export class AppController {
 
   private async hayCatalogo(): Promise<boolean> {
     try {
-      if (await this.prisma.experiencia.findFirst({ where: { archivada: false }, select: { id: true } })) return true
+      if (
+        await this.prisma.experiencia.findFirst({
+          where: { archivada: false },
+          select: { id: true },
+        })
+      )
+        return true
       this.logger.error('La base responde pero no tiene experiencias publicadas')
     } catch (err) {
       this.logger.error(`La base no responde: ${(err as Error).message}`)

@@ -42,8 +42,10 @@ export function bloqueo(
   return {
     motivo: motivoBloqueo(que, accion, filas),
     resumen: `Tiene ${cuantos(filas.length, que)}. ${accion}.`,
-    pendientes: filas.slice(0, MAX_LISTADOS).map(f => ({
-      id: f.id, etiqueta: f.etiqueta, estado: ESTADO_LEGIBLE[f.estado] ?? f.estado,
+    pendientes: filas.slice(0, MAX_LISTADOS).map((f) => ({
+      id: f.id,
+      etiqueta: f.etiqueta,
+      estado: ESTADO_LEGIBLE[f.estado] ?? f.estado,
     })),
     restantes: Math.max(0, filas.length - MAX_LISTADOS),
   }
@@ -59,7 +61,7 @@ export function motivoBloqueo(
 ): string {
   const lista = filas
     .slice(0, MAX_LISTADOS)
-    .map(f => `${f.etiqueta} (${ESTADO_LEGIBLE[f.estado] ?? f.estado})`)
+    .map((f) => `${f.etiqueta} (${ESTADO_LEGIBLE[f.estado] ?? f.estado})`)
     .join(', ')
   const resto = filas.length > MAX_LISTADOS ? ` y ${filas.length - MAX_LISTADOS} más` : ''
   return `No se puede eliminar: tiene ${cuantos(filas.length, que)}: ${lista}${resto}. ${accion}`

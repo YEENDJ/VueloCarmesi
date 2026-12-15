@@ -37,7 +37,7 @@ export class ExperienciasService {
       orderBy: [{ destacada: 'desc' }, { createdAt: 'desc' }],
       include: { traducciones: true },
     })
-    return filas.map(f => aplicarTraduccion(f, idioma, CAMPOS_EXPERIENCIA))
+    return filas.map((f) => aplicarTraduccion(f, idioma, CAMPOS_EXPERIENCIA))
   }
 
   /**
@@ -60,7 +60,8 @@ export class ExperienciasService {
    */
   async findBySlug(slug: string, idioma = IDIOMA_ORIGEN) {
     const ficha = await this.buscarPorSlug(slug, idioma)
-    if (!ficha || ficha.archivada) throw new NotFoundException(`Experiencia '${slug}' no encontrada`)
+    if (!ficha || ficha.archivada)
+      throw new NotFoundException(`Experiencia '${slug}' no encontrada`)
     return ficha
   }
 
@@ -134,7 +135,7 @@ export class ExperienciasService {
     // Solo se recalcula si la edición trae galería: un PATCH de un único campo
     // (destacada, archivada) no debe borrar la portada existente.
     if (dto.imagenes !== undefined) {
-      (data as { imagen?: string }).imagen = portadaDe(dto.imagenes)
+      ;(data as { imagen?: string }).imagen = portadaDe(dto.imagenes)
     }
     const actualizada = await this.prisma.experiencia.update({ where: { id }, data })
 
@@ -168,21 +169,21 @@ export class ExperienciasService {
 
   private async bloqueo(id: string, db: Prisma.TransactionClient = this.prisma) {
     const enCurso = await db.reserva.findMany({
-        where: {
-          experienciaId: id,
-          OR: [
-            { estado: { in: RESERVA_SIN_RESOLVER } },
-            // La fecha se guarda como medianoche UTC del día elegido.
-            { estado: 'confirmada', fecha: { gte: new Date(hoyBogota()) } },
-          ],
-        },
-        select: { id: true, nombre: true, fecha: true, estado: true },
-        orderBy: { fecha: 'asc' },
-      })
+      where: {
+        experienciaId: id,
+        OR: [
+          { estado: { in: RESERVA_SIN_RESOLVER } },
+          // La fecha se guarda como medianoche UTC del día elegido.
+          { estado: 'confirmada', fecha: { gte: new Date(hoyBogota()) } },
+        ],
+      },
+      select: { id: true, nombre: true, fecha: true, estado: true },
+      orderBy: { fecha: 'asc' },
+    })
     return bloqueo(
       'reservas en curso',
       'Cancélalas o espera a que pase su fecha. Si solo quieres sacarla del sitio, archívala',
-      enCurso.map(r => ({
+      enCurso.map((r) => ({
         id: r.id,
         etiqueta: `${r.nombre}, ${r.fecha.toISOString().slice(0, 10)}`,
         estado: r.estado,

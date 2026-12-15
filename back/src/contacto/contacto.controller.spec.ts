@@ -8,9 +8,12 @@ const guardsDe = (metodo: keyof ContactoController) =>
 describe('ContactoController', () => {
   // Los mensajes llevan nombre, correo y teléfono de quien escribió: leerlos o
   // tocarlos sin la clave de admin sería publicarlos.
-  it.each(['findAll', 'updateEstado', 'remove'] as const)('%s exige la clave de admin', metodo => {
-    expect(guardsDe(metodo)).toContain(AdminGuard)
-  })
+  it.each(['findAll', 'updateEstado', 'remove'] as const)(
+    '%s exige la clave de admin',
+    (metodo) => {
+      expect(guardsDe(metodo)).toContain(AdminGuard)
+    },
+  )
 
   it('el formulario sigue siendo público', () => {
     expect(guardsDe('create')).not.toContain(AdminGuard)

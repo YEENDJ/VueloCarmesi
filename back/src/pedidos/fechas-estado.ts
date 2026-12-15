@@ -14,14 +14,22 @@ const PASOS = ['pagado', 'enviado', 'entregado'] as const
 type Paso = (typeof PASOS)[number]
 const COLUMNA = { pagado: 'pagadoEn', enviado: 'enviadoEn', entregado: 'entregadoEn' } as const
 
-export type FechasEstado = { pagadoEn: Date | null; enviadoEn: Date | null; entregadoEn: Date | null }
+export type FechasEstado = {
+  pagadoEn: Date | null
+  enviadoEn: Date | null
+  entregadoEn: Date | null
+}
 
 export function fechasAlPasarA(
-  destino: string, actuales: Partial<FechasEstado>, ahora = new Date(),
+  destino: string,
+  actuales: Partial<FechasEstado>,
+  ahora = new Date(),
 ): Partial<FechasEstado> {
   const i = PASOS.indexOf(destino as Paso)
   if (i === -1) return {}
-  const cambios: Partial<FechasEstado> = { [COLUMNA[PASOS[i]]]: actuales[COLUMNA[PASOS[i]]] ?? ahora }
+  const cambios: Partial<FechasEstado> = {
+    [COLUMNA[PASOS[i]]]: actuales[COLUMNA[PASOS[i]]] ?? ahora,
+  }
   for (const despues of PASOS.slice(i + 1)) cambios[COLUMNA[despues]] = null
   return cambios
 }

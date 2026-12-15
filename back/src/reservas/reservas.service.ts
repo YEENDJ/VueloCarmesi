@@ -1,5 +1,9 @@
 import {
-  Injectable, Logger, NotFoundException, BadRequestException, ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
 } from '@nestjs/common'
 import { PrismaService } from '../prisma.service'
 import { NotificacionesService } from '../notificaciones/notificaciones.service'
@@ -16,7 +20,6 @@ import { PagosService } from '../pagos/pagos.service'
 import { PAGOS_PANEL } from '../pagos/panel'
 import { venceEnDesde } from '../pagos/config'
 import { calcularAbono, CLAVE_ABONO, leerPorcentajeAbono } from '../pagos/abono'
-
 
 /** Lo que necesita la vista pública: la ficha (o su copia) y los intentos de pago. */
 const CONSULTA_INCLUDE = {
@@ -43,7 +46,10 @@ export class ReservasService {
 
   /** La página «mi reserva» por su token. 404 si no existe: no dice nada más. */
   async porToken(token: string) {
-    const reserva = await this.prisma.reserva.findUnique({ where: { tokenConsulta: token }, include: CONSULTA_INCLUDE })
+    const reserva = await this.prisma.reserva.findUnique({
+      where: { tokenConsulta: token },
+      include: CONSULTA_INCLUDE,
+    })
     if (!reserva) throw new NotFoundException()
     return vistaPublicaReserva(reserva)
   }
@@ -74,7 +80,10 @@ export class ReservasService {
   }
 
   async findById(id: string) {
-    const reserva = await this.prisma.reserva.findUnique({ where: { id }, include: { pagos: PAGOS_PANEL } })
+    const reserva = await this.prisma.reserva.findUnique({
+      where: { id },
+      include: { pagos: PAGOS_PANEL },
+    })
     if (!reserva) throw new NotFoundException()
     return reserva
   }
@@ -130,9 +139,7 @@ export class ReservasService {
         tokenConsulta: generarTokenConsulta(),
         fecha: new Date(fecha),
         total,
-        ...(cobro
-          ? { ...cobro, estado: 'pendiente_pago', venceEn: venceEnDesde(new Date()) }
-          : {}),
+        ...(cobro ? { ...cobro, estado: 'pendiente_pago', venceEn: venceEnDesde(new Date()) } : {}),
       },
       include: { experiencia: { select: { id: true, nombre: true } } },
     })
@@ -142,7 +149,7 @@ export class ReservasService {
     if (reserva.estado !== 'pendiente_pago') {
       this.notificaciones
         .enviarConfirmacionReserva(reserva)
-        .catch(err => this.logger.error('Notificación de reserva fallida', err))
+        .catch((err) => this.logger.error('Notificación de reserva fallida', err))
     }
 
     return reserva
@@ -153,11 +160,15 @@ export class ReservasService {
    * el abono redondea a cero no hay qué cobrar y la reserva sigue el flujo
    * manual.
    */
-  private async abono(total: number): Promise<{ porcentajeAbono: number; montoAbono: number } | null> {
+  private async abono(
+    total: number,
+  ): Promise<{ porcentajeAbono: number; montoAbono: number } | null> {
     const fila = await this.prisma.siteConfig.findUnique({ where: { key: CLAVE_ABONO } })
     const { porcentaje, valido } = leerPorcentajeAbono(fila?.value)
     if (!valido) {
-      this.logger.warn(`${CLAVE_ABONO} = «${fila?.value}» no es un porcentaje válido: se cobra el ${porcentaje} %`)
+      this.logger.warn(
+        `${CLAVE_ABONO} = «${fila?.value}» no es un porcentaje válido: se cobra el ${porcentaje} %`,
+      )
     }
     const montoAbono = calcularAbono(total, porcentaje)
     return montoAbono > 0 ? { porcentajeAbono: porcentaje, montoAbono } : null
@@ -201,10 +212,15 @@ export class ReservasService {
     const { count } = await this.prisma.reserva.updateMany({
       where: { id, estado: reserva.estado },
       // La hora de la confirmación, para el avance de «mi reserva».
-      data: { estado: dto.estado, ...(dto.estado === 'confirmada' ? { confirmadaEn: new Date() } : {}) },
+      data: {
+        estado: dto.estado,
+        ...(dto.estado === 'confirmada' ? { confirmadaEn: new Date() } : {}),
+      },
     })
     if (count === 0) {
-      throw new ConflictException('La reserva cambió mientras la editabas. Recarga la página y revisa cómo quedó')
+      throw new ConflictException(
+        'La reserva cambió mientras la editabas. Recarga la página y revisa cómo quedó',
+      )
     }
     const updated = await this.prisma.reserva.findUniqueOrThrow({
       where: { id },
@@ -214,11 +230,11 @@ export class ReservasService {
     if (dto.estado === 'confirmada') {
       this.notificaciones
         .enviarReservaConfirmadaCliente(updated)
-        .catch(err => this.logger.error('Notificación confirmación fallida', err))
+        .catch((err) => this.logger.error('Notificación confirmación fallida', err))
     } else if (dto.estado === 'cancelada') {
       this.notificaciones
         .enviarReservaCanceladaCliente(updated, dto.motivo)
-        .catch(err => this.logger.error('Notificación cancelación fallida', err))
+        .catch((err) => this.logger.error('Notificación cancelación fallida', err))
     }
 
     return updated
@@ -240,17 +256,24 @@ export class ReservasService {
   }
 
   /** Mismo formato que productos, experiencias y pedidos; aquí la que bloquea es la propia reserva. */
-  private async bloqueo(reserva: { id: string; nombre: string; fecha: Date }): Promise<Bloqueo | null> {
+  private async bloqueo(reserva: {
+    id: string
+    nombre: string
+    fecha: Date
+  }): Promise<Bloqueo | null> {
     const pagos = await this.prisma.pago.count({ where: { reservaId: reserva.id } })
     if (pagos === 0) return null
     return {
       motivo: 'Tiene pagos registrados y no se puede eliminar. Cámbiale el estado a cancelado',
-      resumen: 'Tiene pagos registrados: el cobro es lo que responde un reclamo o un contracargo. Cámbiale el estado a cancelado.',
-      pendientes: [{
-        id: reserva.id,
-        etiqueta: `${reserva.nombre}, ${reserva.fecha.toISOString().slice(0, 10)}`,
-        estado: `${pagos} ${pagos === 1 ? 'pago' : 'pagos'}`,
-      }],
+      resumen:
+        'Tiene pagos registrados: el cobro es lo que responde un reclamo o un contracargo. Cámbiale el estado a cancelado.',
+      pendientes: [
+        {
+          id: reserva.id,
+          etiqueta: `${reserva.nombre}, ${reserva.fecha.toISOString().slice(0, 10)}`,
+          estado: `${pagos} ${pagos === 1 ? 'pago' : 'pagos'}`,
+        },
+      ],
       restantes: 0,
     }
   }

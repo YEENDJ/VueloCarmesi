@@ -44,14 +44,12 @@ export function aplicarTraduccion<T extends ConTraducciones>(
     if (t.slug) slugs[t.idioma] = t.slug
   }
 
-  const traduccion = traducciones.find(t => t.idioma === idioma)
+  const traduccion = traducciones.find((t) => t.idioma === idioma)
 
   if (traduccion && idioma !== IDIOMA_ORIGEN) {
     for (const campo of campos) {
       const valor = traduccion[campo]
-      const vacio = Array.isArray(valor)
-        ? valor.length === 0
-        : !String(valor ?? '').trim()
+      const vacio = Array.isArray(valor) ? valor.length === 0 : !String(valor ?? '').trim()
       if (!vacio) salida[campo] = valor
     }
   }

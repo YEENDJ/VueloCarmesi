@@ -38,8 +38,8 @@ export class UploadsService {
     if (formato === 'heic') {
       throw new BadRequestException(
         'Esa foto está en formato HEIC, el que usa el iPhone por defecto. ' +
-        'Abre Ajustes › Cámara › Formatos y elige "Más compatible", o comparte ' +
-        'la foto por WhatsApp y sube la que llega.',
+          'Abre Ajustes › Cámara › Formatos y elige "Más compatible", o comparte ' +
+          'la foto por WhatsApp y sube la que llega.',
       )
     }
 
@@ -48,7 +48,7 @@ export class UploadsService {
       // buena, aquí queda con qué llegó y con qué nombre.
       Logger.warn(
         `Archivo rechazado: no es JPG, PNG ni WebP. ` +
-        `Declarado '${file.mimetype || '(vacío)'}', nombre '${file.originalname}'.`,
+          `Declarado '${file.mimetype || '(vacío)'}', nombre '${file.originalname}'.`,
         'UploadsService',
       )
       throw new BadRequestException('Solo se aceptan imágenes JPG, PNG o WebP')

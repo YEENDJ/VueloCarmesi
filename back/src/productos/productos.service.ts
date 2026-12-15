@@ -1,5 +1,10 @@
 import type { Prisma } from '@prisma/client'
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common'
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common'
 import { PrismaService } from '../prisma.service'
 import { SincronizadorTraduccion } from '../traduccion/sincronizador.service'
 import { aplicarTraduccion } from '../traduccion/aplicar-traduccion'
@@ -27,7 +32,7 @@ export class ProductosService {
       orderBy: { createdAt: 'desc' },
       include: { traducciones: true },
     })
-    return filas.map(f => aplicarTraduccion(f, idioma, CAMPOS_PRODUCTO))
+    return filas.map((f) => aplicarTraduccion(f, idioma, CAMPOS_PRODUCTO))
   }
 
   /**
@@ -96,7 +101,7 @@ export class ProductosService {
     }
     // Un PATCH de solo stock no debe tocar la portada; solo si viene galería.
     if (dto.imagenes !== undefined) {
-      (data as { imagen?: string }).imagen = portadaDe(dto.imagenes)
+      ;(data as { imagen?: string }).imagen = portadaDe(dto.imagenes)
     }
     const actualizado = await this.prisma.producto.update({ where: { id }, data })
 
@@ -137,7 +142,7 @@ export class ProductosService {
     return bloqueo(
       'pedidos sin despachar',
       'Despáchalos o cancélalos y vuelve a intentarlo',
-      enCurso.map(p => ({ id: p.id, etiqueta: codigoPedido(p.id), estado: p.estado })),
+      enCurso.map((p) => ({ id: p.id, etiqueta: codigoPedido(p.id), estado: p.estado })),
     )
   }
 }

@@ -1,7 +1,11 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import {
-  FirmaInvalidaError, type Checkout, type DatosCliente, type EventoPago,
-  type PagoACobrar, type ProveedorPagos,
+  FirmaInvalidaError,
+  type Checkout,
+  type DatosCliente,
+  type EventoPago,
+  type PagoACobrar,
+  type ProveedorPagos,
 } from './proveedor'
 
 const URL_CHECKOUT = 'https://checkout.wompi.co/p/'
@@ -87,29 +91,38 @@ export class ProveedorWompi implements ProveedorPagos {
     private readonly config: ConfigWompi = configDesdeEnv(),
     private readonly http: typeof fetch = fetch,
   ) {
-    const faltan = (Object.keys(config) as (keyof ConfigWompi)[]).filter(k => !config[k])
+    const faltan = (Object.keys(config) as (keyof ConfigWompi)[]).filter((k) => !config[k])
     if (faltan.length) throw new Error(`Faltan credenciales de Wompi: ${faltan.join(', ')}`)
 
     const modoPublica = modoDeLlave(config.llavePublica, 'pub')
     const modoPrivada = modoDeLlave(config.llavePrivada, 'prv')
-    if (!modoPublica || !modoPrivada) throw new Error('Las llaves de Wompi no tienen el formato pub_/prv_ esperado')
-    if (modoPublica !== modoPrivada) throw new Error('La llave pública y la privada de Wompi son de ambientes distintos')
+    if (!modoPublica || !modoPrivada)
+      throw new Error('Las llaves de Wompi no tienen el formato pub_/prv_ esperado')
+    if (modoPublica !== modoPrivada)
+      throw new Error('La llave pública y la privada de Wompi son de ambientes distintos')
     this.modo = modoPublica
 
     // Los secretos también traen el ambiente en el nombre. Con las llaves de
     // producción y un secreto de prueba el backend arrancaba normal, y fallaban
     // todos los cobros (integridad) o todos los avisos de pago (eventos).
     for (const [nombre, secreto] of [
-      ['eventos', config.secretoEventos], ['integridad', config.secretoIntegridad],
+      ['eventos', config.secretoEventos],
+      ['integridad', config.secretoIntegridad],
     ] as const) {
       const modo = modoDeSecreto(secreto)
       if (modo && modo !== this.modo) {
-        throw new Error(`El secreto de ${nombre} de Wompi es de ${modo} y las llaves son de ${this.modo}`)
+        throw new Error(
+          `El secreto de ${nombre} de Wompi es de ${modo} y las llaves son de ${this.modo}`,
+        )
       }
     }
   }
 
-  crearCheckout(pago: PagoACobrar, cliente: DatosCliente | null, urlRetorno: string): Promise<Checkout> {
+  crearCheckout(
+    pago: PagoACobrar,
+    cliente: DatosCliente | null,
+    urlRetorno: string,
+  ): Promise<Checkout> {
     if (!Number.isInteger(pago.monto) || pago.monto <= 0) {
       return Promise.reject(new Error(`Monto inválido para Wompi: ${pago.monto}`))
     }
@@ -126,7 +139,10 @@ export class ProveedorWompi implements ProveedorPagos {
     p.set('currency', pago.moneda)
     p.set('amount-in-cents', String(centavos))
     p.set('reference', pago.referencia)
-    p.set('signature:integrity', sha256(`${pago.referencia}${centavos}${pago.moneda}${vence}${this.config.secretoIntegridad}`))
+    p.set(
+      'signature:integrity',
+      sha256(`${pago.referencia}${centavos}${pago.moneda}${vence}${this.config.secretoIntegridad}`),
+    )
     if (vence) p.set('expiration-time', vence)
     // El firewall de Wompi responde 403 a todo el checkout si el retorno es
     // local. En desarrollo se omite: Wompi muestra su propio resultado y el
@@ -149,7 +165,10 @@ export class ProveedorWompi implements ProveedorPagos {
    * `x-event-checksum`. Es SHA-256 de los valores de `signature.properties`
    * (rutas dentro de `data`), luego `timestamp`, luego el secreto de eventos.
    */
-  verificarWebhook(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): EventoPago {
+  verificarWebhook(
+    rawBody: Buffer,
+    headers: Record<string, string | string[] | undefined>,
+  ): EventoPago {
     let evento: EventoWompi
     try {
       evento = JSON.parse(rawBody.toString('utf8')) as EventoWompi
@@ -158,13 +177,16 @@ export class ProveedorWompi implements ProveedorPagos {
     }
 
     const cabecera = headers['x-event-checksum']
-    const recibido = evento.signature?.checksum ?? (typeof cabecera === 'string' ? cabecera : undefined)
+    const recibido =
+      evento.signature?.checksum ?? (typeof cabecera === 'string' ? cabecera : undefined)
     const propiedades = evento.signature?.properties
-    if (!recibido || !Array.isArray(propiedades) || evento.timestamp == null) throw new FirmaInvalidaError()
-    if (!PROPIEDADES_FIRMADAS.every(req => propiedades.includes(req))) throw new FirmaInvalidaError()
+    if (!recibido || !Array.isArray(propiedades) || evento.timestamp == null)
+      throw new FirmaInvalidaError()
+    if (!PROPIEDADES_FIRMADAS.every((req) => propiedades.includes(req)))
+      throw new FirmaInvalidaError()
 
-    const valores = propiedades.map(ruta => valorEn(evento.data, ruta))
-    if (valores.some(v => v === undefined)) throw new FirmaInvalidaError()
+    const valores = propiedades.map((ruta) => valorEn(evento.data, ruta))
+    if (valores.some((v) => v === undefined)) throw new FirmaInvalidaError()
     const esperado = sha256(`${valores.join('')}${evento.timestamp}${this.config.secretoEventos}`)
     if (!hexIgual(recibido, esperado)) throw new FirmaInvalidaError()
 
@@ -193,14 +215,12 @@ export class ProveedorWompi implements ProveedorPagos {
 
     const { data } = (await res.json()) as { data?: TransaccionWompi[] }
     const txs = (data ?? [])
-      .filter(t => t.reference === referencia)
+      .filter((t) => t.reference === referencia)
       .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
     if (!txs.length) return null
 
     const tx =
-      txs.find(t => t.status === 'APPROVED') ??
-      txs.find(t => t.status === 'PENDING') ??
-      txs[0]
+      txs.find((t) => t.status === 'APPROVED') ?? txs.find((t) => t.status === 'PENDING') ?? txs[0]
     return aEvento(tx, tx)
   }
 }
@@ -244,10 +264,15 @@ function modoDeSecreto(secreto: string): 'prueba' | 'produccion' | null {
 
 /** `transaction.amount_in_cents` → data.transaction.amount_in_cents */
 function valorEn(data: Record<string, unknown>, ruta: string): unknown {
-  return ruta.split('.').reduce<unknown>(
-    (obj, clave) => (obj != null && typeof obj === 'object' ? (obj as Record<string, unknown>)[clave] : undefined),
-    data,
-  )
+  return ruta
+    .split('.')
+    .reduce<unknown>(
+      (obj, clave) =>
+        obj != null && typeof obj === 'object'
+          ? (obj as Record<string, unknown>)[clave]
+          : undefined,
+      data,
+    )
 }
 
 function esLocal(url: URL): boolean {

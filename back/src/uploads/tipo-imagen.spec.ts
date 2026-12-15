@@ -1,12 +1,9 @@
 import { formatoDeBuffer } from './tipo-imagen'
 
 /** Cabecera de cada formato seguida de relleno, que es lo único que se mira. */
-const relleno = (cabecera: number[]) => Buffer.concat([
-  Buffer.from(cabecera),
-  Buffer.alloc(64),
-])
+const relleno = (cabecera: number[]) => Buffer.concat([Buffer.from(cabecera), Buffer.alloc(64)])
 
-const ascii = (s: string) => Array.from(s).map(c => c.charCodeAt(0))
+const ascii = (s: string) => Array.from(s).map((c) => c.charCodeAt(0))
 
 describe('formatoDeBuffer', () => {
   it('reconoce un JPEG por su marcador SOI', () => {

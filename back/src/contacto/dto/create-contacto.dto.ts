@@ -2,8 +2,7 @@ import { Transform } from 'class-transformer'
 import { IsEmail, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator'
 import { TELEFONO_REGEX } from '../../reservas/dto/create-reserva.dto'
 
-const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value
+const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value)
 
 /** Tope del mensaje. Un formulario público sin él acepta un megabyte de texto. */
 export const MAX_MENSAJE_CONTACTO = 2000
@@ -36,6 +35,7 @@ export class CreateContactoDto {
 
   // Honeypot anti-bots: los humanos nunca llenan este campo. Mismo patrón que
   // `create-reserva.dto.ts`.
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
   website?: string
 }

@@ -14,7 +14,8 @@ export function problemaDeCobro(
   nombre = process.env.PAGOS_PROVEEDOR?.trim(),
 ): string | null {
   if (!nombre) return null // apagado a propósito
-  if (!proveedor) return `El cobro en línea está APAGADO: ${motivo(nombre)}. Revisa las variables de Wompi en Render`
+  if (!proveedor)
+    return `El cobro en línea está APAGADO: ${motivo(nombre)}. Revisa las variables de Wompi en Render`
   if (proveedor.modo === 'prueba') {
     return 'El cobro en línea está en MODO DE PRUEBAS en el sitio real: se puede «pagar» con una tarjeta de prueba sin pagar nada. Pon las llaves de producción o vacía PAGOS_PROVEEDOR en Render'
   }

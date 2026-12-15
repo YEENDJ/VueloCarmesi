@@ -4,7 +4,11 @@ import { Injectable, Logger } from '@nestjs/common'
 export const REINTENTOS_TELEGRAM_MS = [5_000, 30_000, 2 * 60_000, 8 * 60_000]
 
 class ErrorTelegram extends Error {
-  constructor(mensaje: string, readonly pasajero: boolean, readonly esperaMs = 0) {
+  constructor(
+    mensaje: string,
+    readonly pasajero: boolean,
+    readonly esperaMs = 0,
+  ) {
     super(mensaje)
   }
 }
@@ -49,7 +53,7 @@ export class TelegramService {
   private async reintentar(text: string, primero: ErrorTelegram): Promise<void> {
     let ultimo = primero
     for (const espera of REINTENTOS_TELEGRAM_MS) {
-      await new Promise(r => setTimeout(r, Math.max(espera, ultimo.esperaMs)))
+      await new Promise((r) => setTimeout(r, Math.max(espera, ultimo.esperaMs)))
       try {
         await this.enviarUnaVez(text)
         this.logger.log('El aviso por Telegram salió al reintentar')

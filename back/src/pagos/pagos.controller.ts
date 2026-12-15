@@ -1,5 +1,13 @@
 import {
-  Body, Controller, Get, HttpCode, Param, Post, Req, UnauthorizedException, UseGuards,
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Req,
+  UnauthorizedException,
+  UseGuards,
   type RawBodyRequest,
 } from '@nestjs/common'
 import type { Request } from 'express'
@@ -19,19 +27,22 @@ export class PagosController {
   ) {}
 
   /** Si el sitio cobra en línea y qué porcentaje de una reserva. */
-  @CatalogoPublico() @Get('config')
+  @CatalogoPublico()
+  @Get('config')
   config() {
     return this.pagos.configPublica()
   }
 
   /** Abre un intento de cobro sobre un pedido o una reserva recién creados. */
-  @LimiteFormularios() @Post()
+  @LimiteFormularios()
+  @Post()
   crear(@Body() dto: CrearPagoDto) {
     return this.pagos.crearIntento(dto)
   }
 
   /** El botón «Intentar de nuevo» de la página de resultado. */
-  @LimiteFormularios() @Post('reintentar/:referencia')
+  @LimiteFormularios()
+  @Post('reintentar/:referencia')
   reintentar(@Param('referencia') referencia: string, @Body() dto: ReintentarPagoDto) {
     return this.pagos.reintentar(referencia, dto.idioma)
   }
@@ -42,7 +53,8 @@ export class PagosController {
    * firma. Un evento que se ignora igual responde 200, para que la pasarela no
    * lo reintente sin fin.
    */
-  @Post('webhook') @HttpCode(200)
+  @Post('webhook')
+  @HttpCode(200)
   async webhook(@Req() req: RawBodyRequest<Request>) {
     if (!req.rawBody) throw new UnauthorizedException()
     try {
@@ -55,7 +67,8 @@ export class PagosController {
   }
 
   /** Lo que consulta la página de resultado. Sin datos personales. */
-  @LimiteConsultas() @Get('estado/:referencia')
+  @LimiteConsultas()
+  @Get('estado/:referencia')
   estado(@Param('referencia') referencia: string) {
     return this.pagos.estadoPublico(referencia)
   }
@@ -64,7 +77,9 @@ export class PagosController {
    * Vencimiento y conciliación. Lo llama un cron externo cada 15 minutos
    * (el backend puede estar dormido y no tiene temporizador propio).
    */
-  @UseGuards(AdminGuard) @Post('mantenimiento') @HttpCode(200)
+  @UseGuards(AdminGuard)
+  @Post('mantenimiento')
+  @HttpCode(200)
   mantenimiento() {
     return this.vencimiento.mantenimiento()
   }

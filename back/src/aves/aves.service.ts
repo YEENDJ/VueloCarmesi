@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 import type { Ave } from '@prisma/client'
 import { PrismaService } from '../prisma.service'
 import { TraduccionService } from '../traduccion/traduccion.service'
@@ -22,7 +27,7 @@ export class AvesService {
     const filas = await this.prisma.ave.findMany({ orderBy: [{ tipo: 'desc' }, { orden: 'asc' }] })
     if (!idioma || idioma === IDIOMA_ORIGEN) return filas
     // Si DeepL no estaba cuando se guardó, mejor el alt en español que vacío.
-    return filas.map(f => ({ ...f, alt: f.altEn || f.alt }))
+    return filas.map((f) => ({ ...f, alt: f.altEn || f.alt }))
   }
 
   async findById(id: string) {

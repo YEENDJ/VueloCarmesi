@@ -16,17 +16,22 @@ async function bootstrap() {
   // atacar. Tampoco hacen falta más cabeceras: el backend solo responde JSON y
   // no sirve páginas que se puedan incrustar o interpretar como HTML.
   app.disable('x-powered-by')
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-  }))
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  )
   const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000'
   // Orígenes de más, separados por coma: el front publicado en otro dominio
   // mientras se prueba (p. ej. el `*.netlify.app` antes de mover el dominio).
   // Vacío en el día a día; si se deja puesto, ese dominio también puede usar
   // los formularios, nada más.
-  const extra = (process.env.CORS_ORIGENES_EXTRA ?? '').split(',').map(o => o.trim()).filter(Boolean)
+  const extra = (process.env.CORS_ORIGENES_EXTRA ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean)
   app.enableCors({
     // acepta el dominio con y sin www: son orígenes distintos para CORS
     origin: [frontendUrl, frontendUrl.replace('://', '://www.'), ...extra],

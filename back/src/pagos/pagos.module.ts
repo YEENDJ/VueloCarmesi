@@ -17,23 +17,32 @@ import { ProveedorWompi } from './proveedor-wompi'
  * backend, y apagado es el comportamiento de siempre. Lo mismo con credenciales
  * de Wompi faltantes o mezcladas entre sandbox y producción.
  */
-export function crearProveedor(nombre = process.env.PAGOS_PROVEEDOR?.trim()): ProveedorPagos | null {
+export function crearProveedor(
+  nombre = process.env.PAGOS_PROVEEDOR?.trim(),
+): ProveedorPagos | null {
   if (!nombre) return null
   if (nombre === 'falso') {
-    new Logger('Pagos').warn('Pasarela FALSA activa: los pagos no cobran nada. No usar en producción')
+    new Logger('Pagos').warn(
+      'Pasarela FALSA activa: los pagos no cobran nada. No usar en producción',
+    )
     return new ProveedorFalso()
   }
   if (nombre === 'wompi') {
     try {
       const wompi = new ProveedorWompi()
-      if (wompi.modo === 'prueba') new Logger('Pagos').warn('Wompi en SANDBOX: los pagos no cobran nada')
+      if (wompi.modo === 'prueba')
+        new Logger('Pagos').warn('Wompi en SANDBOX: los pagos no cobran nada')
       return wompi
     } catch (err) {
-      new Logger('Pagos').error(`Wompi mal configurado: ${(err as Error).message}. El cobro en línea queda apagado`)
+      new Logger('Pagos').error(
+        `Wompi mal configurado: ${(err as Error).message}. El cobro en línea queda apagado`,
+      )
       return null
     }
   }
-  new Logger('Pagos').error(`PAGOS_PROVEEDOR «${nombre}» no existe: el cobro en línea queda apagado`)
+  new Logger('Pagos').error(
+    `PAGOS_PROVEEDOR «${nombre}» no existe: el cobro en línea queda apagado`,
+  )
   return null
 }
 

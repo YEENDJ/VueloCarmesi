@@ -51,7 +51,9 @@ describe('SincronizadorTraduccion: slug inglés', () => {
   })
 
   it('la primera traducción sí genera el slug, desde el nombre traducido', async () => {
-    const { sincronizador, slugs, datosGuardados } = montar(null, { nombre: 'Cacao and coffee trail' })
+    const { sincronizador, slugs, datosGuardados } = montar(null, {
+      nombre: 'Cacao and coffee trail',
+    })
 
     await sincronizador.experiencia('exp1')
 

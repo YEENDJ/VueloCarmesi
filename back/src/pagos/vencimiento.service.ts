@@ -60,18 +60,23 @@ export class VencimientoService {
     })
     for (const pedido of pedidosVencidos) {
       if (tienePagoEnCurso(pedido.pagos, ahora)) continue
-      const vencio = await repetirSiChoca(() => this.prisma.$transaction(async tx => {
-        // Condición en el WHERE: si el pago se aprobó entre la lectura y
-        // aquí, el pedido ya no está en `pendiente_pago` y no se toca.
-        const { count } = await tx.pedido.updateMany({
-          where: { id: pedido.id, estado: 'pendiente_pago' },
-          data: { estado: 'expirado' },
-        })
-        if (count === 0) return false
-        await devolverStock(tx, pedido.id, pedido.items)
-        await tx.pago.updateMany({ where: { pedidoId: pedido.id, estado: 'pendiente' }, data: { estado: 'expirado' } })
-        return true
-      }))
+      const vencio = await repetirSiChoca(() =>
+        this.prisma.$transaction(async (tx) => {
+          // Condición en el WHERE: si el pago se aprobó entre la lectura y
+          // aquí, el pedido ya no está en `pendiente_pago` y no se toca.
+          const { count } = await tx.pedido.updateMany({
+            where: { id: pedido.id, estado: 'pendiente_pago' },
+            data: { estado: 'expirado' },
+          })
+          if (count === 0) return false
+          await devolverStock(tx, pedido.id, pedido.items)
+          await tx.pago.updateMany({
+            where: { pedidoId: pedido.id, estado: 'pendiente' },
+            data: { estado: 'expirado' },
+          })
+          return true
+        }),
+      )
       if (vencio) pedidos++
     }
 
@@ -82,15 +87,20 @@ export class VencimientoService {
     })
     for (const reserva of reservasVencidas) {
       if (tienePagoEnCurso(reserva.pagos, ahora)) continue
-      const vencio = await repetirSiChoca(() => this.prisma.$transaction(async tx => {
-        const { count } = await tx.reserva.updateMany({
-          where: { id: reserva.id, estado: 'pendiente_pago' },
-          data: { estado: 'expirada' },
-        })
-        if (count === 0) return false
-        await tx.pago.updateMany({ where: { reservaId: reserva.id, estado: 'pendiente' }, data: { estado: 'expirado' } })
-        return true
-      }))
+      const vencio = await repetirSiChoca(() =>
+        this.prisma.$transaction(async (tx) => {
+          const { count } = await tx.reserva.updateMany({
+            where: { id: reserva.id, estado: 'pendiente_pago' },
+            data: { estado: 'expirada' },
+          })
+          if (count === 0) return false
+          await tx.pago.updateMany({
+            where: { reservaId: reserva.id, estado: 'pendiente' },
+            data: { estado: 'expirado' },
+          })
+          return true
+        }),
+      )
       if (vencio) reservas++
     }
 

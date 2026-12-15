@@ -1,6 +1,15 @@
 import {
-  IsString, IsInt, IsNumber, IsBoolean, IsOptional, IsArray, IsNotEmpty,
-  Min, MaxLength, ArrayMaxSize, ArrayMinSize,
+  IsString,
+  IsInt,
+  IsNumber,
+  IsBoolean,
+  IsOptional,
+  IsArray,
+  IsNotEmpty,
+  Min,
+  MaxLength,
+  ArrayMaxSize,
+  ArrayMinSize,
 } from 'class-validator'
 
 /** Tope de fotos por ficha. Más que esto vuelve el detalle un ladrillo de descargar. */
@@ -32,7 +41,10 @@ export class CreateExperienciaDto {
 
   // El primer elemento es la portada. `imagen` no se acepta desde fuera: la
   // calcula el service a partir de esta lista para que no puedan separarse.
-  @IsArray() @IsString({ each: true }) @ArrayMinSize(1) @ArrayMaxSize(MAX_IMAGENES)
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_IMAGENES)
   imagenes: string[]
 
   @IsArray() @IsString({ each: true }) @ArrayMinSize(1) incluye: string[]

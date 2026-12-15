@@ -1,6 +1,13 @@
 import { HORAS_TOPE_PENDIENTE } from './config'
 
-export const ESTADOS_PAGO = ['pendiente', 'aprobado', 'rechazado', 'anulado', 'expirado', 'error'] as const
+export const ESTADOS_PAGO = [
+  'pendiente',
+  'aprobado',
+  'rechazado',
+  'anulado',
+  'expirado',
+  'error',
+] as const
 export type EstadoPago = (typeof ESTADOS_PAGO)[number]
 
 /**
@@ -37,8 +44,10 @@ type PagoResumen = { estado: string; proveedorTxId: string | null; createdAt: Da
  * no se abre un intento nuevo: dos en paralelo terminan en un cobro doble.
  */
 export function tienePagoEnCurso(pagos: PagoResumen[], ahora: Date): boolean {
-  return pagos.some(p =>
-    p.estado === 'pendiente' && p.proveedorTxId != null &&
-    ahora.getTime() - p.createdAt.getTime() < HORAS_TOPE_PENDIENTE * 3_600_000,
+  return pagos.some(
+    (p) =>
+      p.estado === 'pendiente' &&
+      p.proveedorTxId != null &&
+      ahora.getTime() - p.createdAt.getTime() < HORAS_TOPE_PENDIENTE * 3_600_000,
   )
 }

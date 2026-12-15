@@ -65,11 +65,11 @@ const AVES: Array<[string, string]> = [
   ['tángara urraca', 'Magpie Tanager'],
   ['tigana', 'Sunbittern'],
   ['currucutú', 'Tropical Screech-Owl'],
-  ['carriquí', 'Black-chested Jay'],        // REVISAR: «carriquí» cubre varios Cyanocorax
-  ['arasarí', 'Aracari'],                   // REVISAR: falta la especie exacta
-  ['carpintero', 'Woodpecker'],             // REVISAR: género, no especie
+  ['carriquí', 'Black-chested Jay'], // REVISAR: «carriquí» cubre varios Cyanocorax
+  ['arasarí', 'Aracari'], // REVISAR: falta la especie exacta
+  ['carpintero', 'Woodpecker'], // REVISAR: género, no especie
   ['colibrí', 'Hummingbird'],
-  ['coqueta', 'Coquette'],                  // REVISAR: especie exacta de colibrí
+  ['coqueta', 'Coquette'], // REVISAR: especie exacta de colibrí
   ['garza', 'Heron'],
   ['gavilán', 'Hawk'],
   ['loro', 'Parrot'],
@@ -173,7 +173,7 @@ const CATALOGO: Array<[string, string]> = [
 
 /** Los pares tal como los quiere la API de DeepL: { término es: término en }. */
 export const ENTRADAS_GLOSARIO: Record<string, string> = Object.fromEntries([
-  ...NOMBRES_PROPIOS.map(n => [n, n] as [string, string]),
+  ...NOMBRES_PROPIOS.map((n) => [n, n] as [string, string]),
   ...AVES,
   ...CACAO,
   ...CATALOGO,

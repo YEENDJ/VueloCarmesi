@@ -1,5 +1,9 @@
 import {
-  hoyBogota, fechaMinimaReserva, fechaMaximaReserva, fechaReservaValida, sumarDias,
+  hoyBogota,
+  fechaMinimaReserva,
+  fechaMaximaReserva,
+  fechaReservaValida,
+  sumarDias,
 } from './fecha-reserva.util'
 
 describe('fecha-reserva.util', () => {
@@ -30,8 +34,8 @@ describe('fecha-reserva.util', () => {
 
   it('valida los límites del rango de forma inclusiva', () => {
     expect(fechaReservaValida('2026-07-04')).toBe(false) // hoy: no
-    expect(fechaReservaValida('2026-07-05')).toBe(true)  // mañana: sí
-    expect(fechaReservaValida('2027-01-04')).toBe(true)  // límite superior: sí
+    expect(fechaReservaValida('2026-07-05')).toBe(true) // mañana: sí
+    expect(fechaReservaValida('2027-01-04')).toBe(true) // límite superior: sí
     expect(fechaReservaValida('2027-01-05')).toBe(false) // pasado el límite: no
     expect(fechaReservaValida('2026-01-01')).toBe(false) // pasado: no
   })

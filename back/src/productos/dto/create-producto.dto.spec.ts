@@ -36,6 +36,6 @@ describe('CreateProductoDto', () => {
   it('rechaza un precio con decimales', async () => {
     const dto = plainToInstance(CreateProductoDto, { ...BASE, precio: 22000.5 })
     const errores = await validate(dto)
-    expect(errores.map(e => e.property)).toContain('precio')
+    expect(errores.map((e) => e.property)).toContain('precio')
   })
 })

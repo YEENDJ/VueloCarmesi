@@ -1,6 +1,13 @@
 import {
-  BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException,
-  Optional, ServiceUnavailableException, type OnApplicationBootstrap,
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+  ServiceUnavailableException,
+  type OnApplicationBootstrap,
 } from '@nestjs/common'
 import { randomBytes } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
@@ -71,8 +78,9 @@ export class PagosService implements OnApplicationBootstrap {
     const problema = problemaDeCobro(this.proveedor)
     if (!problema) return
     this.logger.error(problema)
-    this.notificaciones.alertarConfiguracion(problema)
-      .catch(err => this.logger.error(`No se pudo avisar: ${(err as Error).message}`))
+    this.notificaciones
+      .alertarConfiguracion(problema)
+      .catch((err) => this.logger.error(`No se pudo avisar: ${(err as Error).message}`))
   }
 
   /** Si el sitio cobra en línea. Pedidos y reservas lo miran al crearse. */
@@ -101,7 +109,11 @@ export class PagosService implements OnApplicationBootstrap {
     const anterior = await this.prisma.pago.findUnique({ where: { referencia } })
     if (!anterior) throw new NotFoundException()
     return this.crearIntento(
-      { pedidoId: anterior.pedidoId ?? undefined, reservaId: anterior.reservaId ?? undefined, idioma },
+      {
+        pedidoId: anterior.pedidoId ?? undefined,
+        reservaId: anterior.reservaId ?? undefined,
+        idioma,
+      },
       ahora,
       false,
     )
@@ -125,7 +137,10 @@ export class PagosService implements OnApplicationBootstrap {
 
     const esPedido = Boolean(dueno.pedidoId)
     const registro = esPedido
-      ? await this.prisma.pedido.findUnique({ where: { id: dueno.pedidoId }, include: { pagos: true } })
+      ? await this.prisma.pedido.findUnique({
+          where: { id: dueno.pedidoId },
+          include: { pagos: true },
+        })
       : await this.prisma.reserva.findUnique({
           where: { id: dueno.reservaId },
           include: { pagos: true, experiencia: { select: { nombre: true } } },
@@ -145,7 +160,9 @@ export class PagosService implements OnApplicationBootstrap {
     }
 
     if (registro.pagos.length >= MAX_INTENTOS) {
-      throw new ConflictException('Demasiados intentos de pago. Escríbenos por WhatsApp y te ayudamos')
+      throw new ConflictException(
+        'Demasiados intentos de pago. Escríbenos por WhatsApp y te ayudamos',
+      )
     }
 
     const monto = esPedido
@@ -213,7 +230,7 @@ export class PagosService implements OnApplicationBootstrap {
     if (confirmado.proveedorTxId !== evento.proveedorTxId || confirmado.estado !== evento.estado) {
       this.logger.warn(
         `Webhook de ${evento.referencia}: decía ${evento.proveedorTxId} «${evento.estado}» y la pasarela dice ` +
-        `${confirmado.proveedorTxId} «${confirmado.estado}». Se aplica lo de la pasarela`,
+          `${confirmado.proveedorTxId} «${confirmado.estado}». Se aplica lo de la pasarela`,
       )
     }
     await this.aplicarEvento(confirmado)
@@ -244,10 +261,12 @@ export class PagosService implements OnApplicationBootstrap {
 
     const dueno = pago.pedidoId
       ? await this.prisma.pedido.findUnique({
-          where: { id: pago.pedidoId }, select: { id: true, estado: true, venceEn: true, total: true },
+          where: { id: pago.pedidoId },
+          select: { id: true, estado: true, venceEn: true, total: true },
         })
       : await this.prisma.reserva.findUnique({
-          where: { id: pago.reservaId! }, select: { id: true, estado: true, venceEn: true, total: true },
+          where: { id: pago.reservaId! },
+          select: { id: true, estado: true, venceEn: true, total: true },
         })
 
     return {
@@ -284,7 +303,8 @@ export class PagosService implements OnApplicationBootstrap {
     if (ultima !== undefined && t - ultima < espera) return false
     // Solo entran referencias que existen en la base; aun así, no crece sin fin.
     if (this.consultas.size >= 500) {
-      for (const [ref, cuando] of this.consultas) if (t - cuando >= espera) this.consultas.delete(ref)
+      for (const [ref, cuando] of this.consultas)
+        if (t - cuando >= espera) this.consultas.delete(ref)
     }
     this.consultas.set(referencia, t)
     return true
@@ -304,7 +324,9 @@ export class PagosService implements OnApplicationBootstrap {
     // Un pago abierto con las llaves de prueba no se aprueba con las de
     // producción puestas, ni al revés: la base es una sola para los dos.
     if (this.proveedor && pago.modo !== this.proveedor.modo) {
-      this.logger.error(`${pago.referencia} es de ${pago.modo} y el cobro está en ${this.proveedor.modo}. Se ignora`)
+      this.logger.error(
+        `${pago.referencia} es de ${pago.modo} y el cobro está en ${this.proveedor.modo}. Se ignora`,
+      )
       return
     }
     // Otra transacción con la misma referencia: el cliente reintentó dentro de
@@ -322,9 +344,10 @@ export class PagosService implements OnApplicationBootstrap {
       })
       return
     }
-    const reintento = pago.estado === 'pendiente'
-      ? evento.estado !== 'pendiente'
-      : evento.estado === 'aprobado' && ['rechazado', 'expirado', 'error'].includes(pago.estado)
+    const reintento =
+      pago.estado === 'pendiente'
+        ? evento.estado !== 'pendiente'
+        : evento.estado === 'aprobado' && ['rechazado', 'expirado', 'error'].includes(pago.estado)
     if (otra && !reintento) {
       this.logger.warn(
         `${pago.referencia}: llegó la transacción ${evento.proveedorTxId}, pero el pago ya es de ${pago.proveedorTxId}. Se ignora`,
@@ -338,7 +361,11 @@ export class PagosService implements OnApplicationBootstrap {
       if (!pago.proveedorTxId && pago.estado === 'pendiente') {
         await this.prisma.pago.updateMany({
           where: { id: pago.id, proveedorTxId: null },
-          data: { proveedorTxId: evento.proveedorTxId, metodo: evento.metodo, payload: jsonDe(evento.payload) },
+          data: {
+            proveedorTxId: evento.proveedorTxId,
+            metodo: evento.metodo,
+            payload: jsonDe(evento.payload),
+          },
         })
       }
       return
@@ -346,21 +373,27 @@ export class PagosService implements OnApplicationBootstrap {
 
     if (evento.estado === pago.estado) return
     if (!puedeTransicionar(pago.estado, evento.estado)) {
-      this.logger.warn(`${pago.referencia}: de «${pago.estado}» a «${evento.estado}» no se permite. Se ignora`)
+      this.logger.warn(
+        `${pago.referencia}: de «${pago.estado}» a «${evento.estado}» no se permite. Se ignora`,
+      )
       return
     }
 
     let efecto: Efecto | null
     try {
       efecto = await repetirSiChoca(() =>
-        this.prisma.$transaction(tx => this.transicionar(tx, pago.id, pago.estado, evento, true)))
+        this.prisma.$transaction((tx) => this.transicionar(tx, pago.id, pago.estado, evento, true)),
+      )
     } catch (err) {
       if (!(err instanceof StockInsuficienteError)) throw err
       // Caso 5 sin stock: la primera pasada se deshizo entera. La segunda
       // registra el pago igual —el dinero ya se cobró— y deja el pedido para
       // que lo resuelva una persona.
       efecto = await repetirSiChoca(() =>
-        this.prisma.$transaction(tx => this.transicionar(tx, pago.id, pago.estado, evento, false)))
+        this.prisma.$transaction((tx) =>
+          this.transicionar(tx, pago.id, pago.estado, evento, false),
+        ),
+      )
     }
     // Otro proceso movió el pago entre la lectura y el cambio: lo venció, o llegó
     // el mismo evento dos veces. Se decide de nuevo con lo que quedó; si ya está
@@ -375,7 +408,11 @@ export class PagosService implements OnApplicationBootstrap {
    * transacción. Devuelve null si otro proceso ya movió el pago primero.
    */
   private async transicionar(
-    tx: Tx, pagoId: string, desde: string, evento: EventoPago, intentarReapartar: boolean,
+    tx: Tx,
+    pagoId: string,
+    desde: string,
+    evento: EventoPago,
+    intentarReapartar: boolean,
   ): Promise<Efecto | null> {
     // El estado de origen va en el WHERE: si dos webhooks iguales llegan a la
     // vez, solo uno encuentra la fila como estaba.
@@ -398,7 +435,11 @@ export class PagosService implements OnApplicationBootstrap {
 
     if (evento.estado === 'aprobado') {
       if (evento.monto !== pago.monto) {
-        return this.aRevision(tx, pago, `La pasarela cobró ${evento.monto} y se esperaban ${pago.monto}`)
+        return this.aRevision(
+          tx,
+          pago,
+          `La pasarela cobró ${evento.monto} y se esperaban ${pago.monto}`,
+        )
       }
       return pago.pedido
         ? this.aprobarPedido(tx, pago.pedido, intentarReapartar)
@@ -427,13 +468,22 @@ export class PagosService implements OnApplicationBootstrap {
    * cobro doble. Si otro llegó antes, se vuelve a leer y se decide de nuevo.
    */
   private async aprobarPedido(
-    tx: Tx, pedido: { id: string; estado: string; items: { productoId: string | null; cantidad: number }[] },
+    tx: Tx,
+    pedido: {
+      id: string
+      estado: string
+      items: { productoId: string | null; cantidad: number }[]
+    },
     intentarReapartar: boolean,
   ): Promise<Efecto> {
     const mover = async (data: Prisma.PedidoUpdateManyMutationInput) =>
-      (await tx.pedido.updateMany({ where: { id: pedido.id, estado: pedido.estado }, data })).count > 0
+      (await tx.pedido.updateMany({ where: { id: pedido.id, estado: pedido.estado }, data }))
+        .count > 0
     const otraVez = async () => {
-      const { estado } = await tx.pedido.findUniqueOrThrow({ where: { id: pedido.id }, select: { estado: true } })
+      const { estado } = await tx.pedido.findUniqueOrThrow({
+        where: { id: pedido.id },
+        select: { estado: true },
+      })
       return this.aprobarPedido(tx, { ...pedido, estado }, intentarReapartar)
     }
 
@@ -456,18 +506,28 @@ export class PagosService implements OnApplicationBootstrap {
     }
     if (pedido.estado === 'cancelado') {
       if (!(await mover({ estado: 'requiere_revision' }))) return otraVez()
-      return { tipo: 'revision', motivo: 'Se aprobó un pago de un pedido cancelado. Reembolsar o reactivar' }
+      return {
+        tipo: 'revision',
+        motivo: 'Se aprobó un pago de un pedido cancelado. Reembolsar o reactivar',
+      }
     }
     // pagado, enviado, entregado, requiere_revision: ya había un pago bueno.
-    return { tipo: 'alerta', motivo: `Cobro doble: el pedido ya estaba «${pedido.estado}». Reembolsar uno` }
+    return {
+      tipo: 'alerta',
+      motivo: `Cobro doble: el pedido ya estaba «${pedido.estado}». Reembolsar uno`,
+    }
   }
 
   /** Con el estado de origen en el WHERE, por lo mismo que `aprobarPedido`. */
   private async aprobarReserva(tx: Tx, reserva: { id: string; estado: string }): Promise<Efecto> {
     const mover = async (data: Prisma.ReservaUpdateManyMutationInput) =>
-      (await tx.reserva.updateMany({ where: { id: reserva.id, estado: reserva.estado }, data })).count > 0
+      (await tx.reserva.updateMany({ where: { id: reserva.id, estado: reserva.estado }, data }))
+        .count > 0
     const otraVez = async () => {
-      const { estado } = await tx.reserva.findUniqueOrThrow({ where: { id: reserva.id }, select: { estado: true } })
+      const { estado } = await tx.reserva.findUniqueOrThrow({
+        where: { id: reserva.id },
+        select: { estado: true },
+      })
       return this.aprobarReserva(tx, { id: reserva.id, estado })
     }
 
@@ -483,18 +543,32 @@ export class PagosService implements OnApplicationBootstrap {
     }
     if (reserva.estado === 'cancelada') {
       if (!(await mover({ estado: 'requiere_revision' }))) return otraVez()
-      return { tipo: 'revision', motivo: 'Se aprobó el abono de una reserva cancelada. Reembolsar o reactivar' }
+      return {
+        tipo: 'revision',
+        motivo: 'Se aprobó el abono de una reserva cancelada. Reembolsar o reactivar',
+      }
     }
-    return { tipo: 'alerta', motivo: `Cobro doble: la reserva ya estaba «${reserva.estado}». Reembolsar uno` }
+    return {
+      tipo: 'alerta',
+      motivo: `Cobro doble: la reserva ya estaba «${reserva.estado}». Reembolsar uno`,
+    }
   }
 
   private async aRevision(
-    tx: Tx, pago: { pedidoId: string | null; reservaId: string | null }, motivo: string,
+    tx: Tx,
+    pago: { pedidoId: string | null; reservaId: string | null },
+    motivo: string,
   ): Promise<Efecto> {
     if (pago.pedidoId) {
-      await tx.pedido.update({ where: { id: pago.pedidoId }, data: { estado: 'requiere_revision' } })
+      await tx.pedido.update({
+        where: { id: pago.pedidoId },
+        data: { estado: 'requiere_revision' },
+      })
     } else {
-      await tx.reserva.update({ where: { id: pago.reservaId! }, data: { estado: 'requiere_revision' } })
+      await tx.reserva.update({
+        where: { id: pago.reservaId! },
+        data: { estado: 'requiere_revision' },
+      })
     }
     return { tipo: 'revision', motivo }
   }
@@ -524,7 +598,8 @@ export class PagosService implements OnApplicationBootstrap {
         // Solo si todavía puede reintentar. Un rechazo que llega cuando el
         // pedido ya venció, o ya se pagó con otro intento, no tiene nada que
         // ofrecerle.
-        if (dueno.estado !== 'pendiente_pago' || !dueno.venceEn || dueno.venceEn <= new Date()) return
+        if (dueno.estado !== 'pendiente_pago' || !dueno.venceEn || dueno.venceEn <= new Date())
+          return
         await this.notificaciones.enviarPagoRechazado({
           tipo,
           nombre: dueno.nombre,
@@ -542,12 +617,18 @@ export class PagosService implements OnApplicationBootstrap {
       if (efecto.tipo === 'revision' && evento.estado === 'aprobado') {
         await this.notificaciones
           .enviarPagoEnRevisionCliente({
-            tipo, id: dueno.id, nombre: dueno.nombre, email: dueno.email, monto: evento.monto,
+            tipo,
+            id: dueno.id,
+            nombre: dueno.nombre,
+            email: dueno.email,
+            monto: evento.monto,
           })
-          .catch(err => this.logger.error(
-            `Aviso al cliente del pago ${pago.referencia} fallido`,
-            err instanceof Error ? err.stack : String(err),
-          ))
+          .catch((err) =>
+            this.logger.error(
+              `Aviso al cliente del pago ${pago.referencia} fallido`,
+              err instanceof Error ? err.stack : String(err),
+            ),
+          )
       }
 
       await this.notificaciones.alertarPago({
@@ -562,7 +643,10 @@ export class PagosService implements OnApplicationBootstrap {
         monto: evento.monto,
       })
     } catch (err) {
-      this.logger.error(`Aviso del pago ${pagoId} fallido`, err instanceof Error ? err.stack : String(err))
+      this.logger.error(
+        `Aviso del pago ${pagoId} fallido`,
+        err instanceof Error ? err.stack : String(err),
+      )
     }
   }
 }

@@ -53,20 +53,27 @@ describe('ProveedorWompi', () => {
     })
 
     it('rechaza un secreto de otro ambiente: fallarían todos los cobros o todos los avisos', () => {
-      expect(() => new ProveedorWompi({ ...PRODUCCION, secretoIntegridad: CONFIG.secretoIntegridad }))
-        .toThrow(/secreto de integridad .* es de prueba/)
-      expect(() => new ProveedorWompi({ ...PRODUCCION, secretoEventos: CONFIG.secretoEventos }))
-        .toThrow(/secreto de eventos .* es de prueba/)
-      expect(() => new ProveedorWompi({ ...CONFIG, secretoEventos: PRODUCCION.secretoEventos }))
-        .toThrow(/secreto de eventos .* es de produccion/)
+      expect(
+        () => new ProveedorWompi({ ...PRODUCCION, secretoIntegridad: CONFIG.secretoIntegridad }),
+      ).toThrow(/secreto de integridad .* es de prueba/)
+      expect(
+        () => new ProveedorWompi({ ...PRODUCCION, secretoEventos: CONFIG.secretoEventos }),
+      ).toThrow(/secreto de eventos .* es de prueba/)
+      expect(
+        () => new ProveedorWompi({ ...CONFIG, secretoEventos: PRODUCCION.secretoEventos }),
+      ).toThrow(/secreto de eventos .* es de produccion/)
     })
 
     it('un secreto sin el formato conocido no apaga el cobro', () => {
-      expect(new ProveedorWompi({ ...PRODUCCION, secretoEventos: 'otro-formato' }).modo).toBe('produccion')
+      expect(new ProveedorWompi({ ...PRODUCCION, secretoEventos: 'otro-formato' }).modo).toBe(
+        'produccion',
+      )
     })
 
     it('rechaza llaves de ambientes distintos', () => {
-      expect(() => new ProveedorWompi({ ...CONFIG, llavePrivada: 'prv_prod_b' })).toThrow(/ambientes distintos/)
+      expect(() => new ProveedorWompi({ ...CONFIG, llavePrivada: 'prv_prod_b' })).toThrow(
+        /ambientes distintos/,
+      )
     })
 
     it('rechaza credenciales vacías o con formato raro', () => {
@@ -75,10 +82,19 @@ describe('ProveedorWompi', () => {
     })
 
     it('lee las variables de entorno', () => {
-      expect(configDesdeEnv({
-        WOMPI_LLAVE_PUBLICA: ' pub_test_abc ', WOMPI_LLAVE_PRIVADA: 'prv_test_xyz',
-        WOMPI_SECRETO_EVENTOS: 'e', WOMPI_SECRETO_INTEGRIDAD: 'i',
-      })).toEqual({ llavePublica: 'pub_test_abc', llavePrivada: 'prv_test_xyz', secretoEventos: 'e', secretoIntegridad: 'i' })
+      expect(
+        configDesdeEnv({
+          WOMPI_LLAVE_PUBLICA: ' pub_test_abc ',
+          WOMPI_LLAVE_PRIVADA: 'prv_test_xyz',
+          WOMPI_SECRETO_EVENTOS: 'e',
+          WOMPI_SECRETO_INTEGRIDAD: 'i',
+        }),
+      ).toEqual({
+        llavePublica: 'pub_test_abc',
+        llavePrivada: 'prv_test_xyz',
+        secretoEventos: 'e',
+        secretoIntegridad: 'i',
+      })
     })
   })
 
@@ -98,9 +114,12 @@ describe('ProveedorWompi', () => {
       expect(u.searchParams.get('amount-in-cents')).toBe('15000000')
       expect(u.searchParams.get('currency')).toBe('COP')
       expect(u.searchParams.get('reference')).toBe('VC-P-1')
-      expect(u.searchParams.get('signature:integrity'))
-        .toBe(sha256(`VC-P-115000000COP${CONFIG.secretoIntegridad}`))
-      expect(u.searchParams.get('redirect-url')).toBe('https://vuelocarmesi.com/checkout/resultado?ref=VC-P-1')
+      expect(u.searchParams.get('signature:integrity')).toBe(
+        sha256(`VC-P-115000000COP${CONFIG.secretoIntegridad}`),
+      )
+      expect(u.searchParams.get('redirect-url')).toBe(
+        'https://vuelocarmesi.com/checkout/resultado?ref=VC-P-1',
+      )
       expect(u.searchParams.get('customer-data:phone-number')).toBe('3001234567')
       expect(u.searchParams.get('customer-data:phone-number-prefix')).toBe('+57')
     })
@@ -108,19 +127,26 @@ describe('ProveedorWompi', () => {
     it('con vencimiento, lo manda y lo firma entre la moneda y el secreto', async () => {
       const venceEn = new Date('2026-12-15T20:28:50.000Z')
       const { url } = await wompi.crearCheckout(
-        { referencia: 'VC-P-1', monto: 150000, moneda: 'COP', descripcion: 'x', venceEn }, cliente, 'https://a.co/r',
+        { referencia: 'VC-P-1', monto: 150000, moneda: 'COP', descripcion: 'x', venceEn },
+        cliente,
+        'https://a.co/r',
       )
       const p = new URL(url).searchParams
       expect(p.get('expiration-time')).toBe('2026-12-15T20:28:50.000Z')
-      expect(p.get('signature:integrity'))
-        .toBe(sha256(`VC-P-115000000COP2026-12-15T20:28:50.000Z${CONFIG.secretoIntegridad}`))
+      expect(p.get('signature:integrity')).toBe(
+        sha256(`VC-P-115000000COP2026-12-15T20:28:50.000Z${CONFIG.secretoIntegridad}`),
+      )
     })
 
     it('sin cliente, la URL no lleva datos personales', async () => {
       const { url } = await wompi.crearCheckout(
-        { referencia: 'VC-P-1', monto: 150000, moneda: 'COP', descripcion: 'x' }, null, 'https://a.co/r',
+        { referencia: 'VC-P-1', monto: 150000, moneda: 'COP', descripcion: 'x' },
+        null,
+        'https://a.co/r',
       )
-      expect([...new URL(url).searchParams.keys()].filter(k => k.startsWith('customer-data'))).toEqual([])
+      expect(
+        [...new URL(url).searchParams.keys()].filter((k) => k.startsWith('customer-data')),
+      ).toEqual([])
     })
 
     it('omite el retorno local: Wompi bloquea el checkout entero con él', async () => {
@@ -133,9 +159,13 @@ describe('ProveedorWompi', () => {
     })
 
     it('no acepta montos con decimales: romperían la firma', async () => {
-      await expect(wompi.crearCheckout(
-        { referencia: 'VC-P-1', monto: 49999.5, moneda: 'COP', descripcion: 'x' }, cliente, 'https://a.co/r',
-      )).rejects.toThrow(/Monto inválido/)
+      await expect(
+        wompi.crearCheckout(
+          { referencia: 'VC-P-1', monto: 49999.5, moneda: 'COP', descripcion: 'x' },
+          cliente,
+          'https://a.co/r',
+        ),
+      ).rejects.toThrow(/Monto inválido/)
     })
   })
 
@@ -186,7 +216,9 @@ describe('ProveedorWompi', () => {
 
   describe('consultarTransaccion', () => {
     function conRespuesta(data: unknown[], status = 200) {
-      const http = jest.fn().mockResolvedValue({ ok: status < 400, status, json: async () => ({ data }) })
+      const http = jest
+        .fn()
+        .mockResolvedValue({ ok: status < 400, status, json: async () => ({ data }) })
       return { http, wompi: new ProveedorWompi(CONFIG, http as unknown as typeof fetch) }
     }
 
@@ -209,7 +241,10 @@ describe('ProveedorWompi', () => {
         { ...TX, id: 'tx-1', status: 'DECLINED', created_at: '2026-10-01T10:00:00Z' },
         { ...TX, id: 'tx-2', status: 'APPROVED', created_at: '2026-10-01T10:05:00Z' },
       ])
-      expect(await wompi.consultarTransaccion(TX.reference)).toMatchObject({ proveedorTxId: 'tx-2', estado: 'aprobado' })
+      expect(await wompi.consultarTransaccion(TX.reference)).toMatchObject({
+        proveedorTxId: 'tx-2',
+        estado: 'aprobado',
+      })
     })
 
     it('con dos aprobadas toma la última, para que se note el cobro doble', async () => {

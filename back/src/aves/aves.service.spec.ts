@@ -43,12 +43,19 @@ describe('AvesService', () => {
     jest.clearAllMocks()
     mockPrisma.ave.findUnique.mockResolvedValue(AVE)
     mockPrisma.ave.update.mockImplementation(({ data }) => Promise.resolve({ ...AVE, ...data }))
-    mockTraduccion.traducir.mockResolvedValue({ campos: { alt: 'Sunbittern on the shore' }, huellas: {} })
+    mockTraduccion.traducir.mockResolvedValue({
+      campos: { alt: 'Sunbittern on the shore' },
+      huellas: {},
+    })
   })
 
   it('retraduce el alt si cambió el español y el inglés quedó igual', async () => {
     await service.update('a1', { alt: 'Tigana en la orilla', altEn: AVE.altEn })
-    expect(mockTraduccion.traducir).toHaveBeenCalledWith({ alt: 'Tigana en la orilla' }, ['alt'], [])
+    expect(mockTraduccion.traducir).toHaveBeenCalledWith(
+      { alt: 'Tigana en la orilla' },
+      ['alt'],
+      [],
+    )
     expect(mockPrisma.ave.update.mock.calls[0][0].data.altEn).toBe('Sunbittern on the shore')
   })
 
@@ -77,14 +84,19 @@ describe('AvesService', () => {
     mockPrisma.ave.findFirst.mockResolvedValue({ orden: 2 })
     mockPrisma.ave.create.mockImplementation(({ data }) => Promise.resolve(data))
     const creada = await service.create({
-      cientifico: 'Piranga rubra', ingles: 'Summer Tanager', local: 'Piranga roja', tipo: 'migratoria',
+      cientifico: 'Piranga rubra',
+      ingles: 'Summer Tanager',
+      local: 'Piranga roja',
+      tipo: 'migratoria',
     })
     expect(creada.orden).toBe(3)
   })
 
   it('un nombre científico repetido es un 409, no un 500', async () => {
     mockPrisma.ave.update.mockRejectedValue(Object.assign(new Error('dup'), { code: 'P2002' }))
-    await expect(service.update('a1', { cientifico: 'Piranga rubra' })).rejects.toBeInstanceOf(ConflictException)
+    await expect(service.update('a1', { cientifico: 'Piranga rubra' })).rejects.toBeInstanceOf(
+      ConflictException,
+    )
   })
 
   it('en inglés el alt sale en inglés, y cae al español si falta', async () => {

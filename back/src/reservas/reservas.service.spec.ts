@@ -70,20 +70,23 @@ describe('ReservasService.cambiarEstado', () => {
 
   it('lanza NotFoundException si la reserva no existe', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue(null)
-    await expect(service.cambiarEstado('id-fake', { estado: 'confirmada' }))
-      .rejects.toThrow(NotFoundException)
+    await expect(service.cambiarEstado('id-fake', { estado: 'confirmada' })).rejects.toThrow(
+      NotFoundException,
+    )
   })
 
   it('lanza BadRequestException al cambiar de cancelada a confirmada', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({ ...reservaBase, estado: 'cancelada' })
-    await expect(service.cambiarEstado('1', { estado: 'confirmada' }))
-      .rejects.toThrow(BadRequestException)
+    await expect(service.cambiarEstado('1', { estado: 'confirmada' })).rejects.toThrow(
+      BadRequestException,
+    )
   })
 
   it('lanza BadRequestException al cambiar de cancelada a pendiente', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({ ...reservaBase, estado: 'cancelada' })
-    await expect(service.cambiarEstado('1', { estado: 'pendiente' }))
-      .rejects.toThrow(BadRequestException)
+    await expect(service.cambiarEstado('1', { estado: 'pendiente' })).rejects.toThrow(
+      BadRequestException,
+    )
   })
 
   it('actualiza estado a confirmada y llama enviarReservaConfirmadaCliente', async () => {
@@ -103,9 +106,9 @@ describe('ReservasService.cambiarEstado', () => {
       include: { experiencia: { select: { id: true, nombre: true } }, pagos: PAGOS_PANEL },
     })
     expect(result.estado).toBe('confirmada')
-    await new Promise(r => setImmediate(r))
+    await new Promise((r) => setImmediate(r))
     expect(mockNotificaciones.enviarReservaConfirmadaCliente).toHaveBeenCalledWith(
-      expect.objectContaining({ estado: 'confirmada' })
+      expect.objectContaining({ estado: 'confirmada' }),
     )
     expect(mockNotificaciones.enviarReservaCanceladaCliente).not.toHaveBeenCalled()
   })
@@ -117,10 +120,10 @@ describe('ReservasService.cambiarEstado', () => {
 
     await service.cambiarEstado('1', { estado: 'cancelada', motivo: 'Sin disponibilidad' })
 
-    await new Promise(r => setImmediate(r))
+    await new Promise((r) => setImmediate(r))
     expect(mockNotificaciones.enviarReservaCanceladaCliente).toHaveBeenCalledWith(
       expect.objectContaining({ estado: 'cancelada' }),
-      'Sin disponibilidad'
+      'Sin disponibilidad',
     )
     expect(mockNotificaciones.enviarReservaConfirmadaCliente).not.toHaveBeenCalled()
   })
@@ -128,36 +131,47 @@ describe('ReservasService.cambiarEstado', () => {
   it('si la reserva cambió mientras la editaban, no la pisa ni le escribe al cliente', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({ ...reservaBase, estado: 'pendiente_pago' })
     mockPrisma.reserva.updateMany.mockResolvedValueOnce({ count: 0 })
-    await expect(service.cambiarEstado('1', { estado: 'cancelada' })).rejects.toThrow(ConflictException)
+    await expect(service.cambiarEstado('1', { estado: 'cancelada' })).rejects.toThrow(
+      ConflictException,
+    )
     expect(mockNotificaciones.enviarReservaCanceladaCliente).not.toHaveBeenCalled()
   })
 
   it('una confirmada no vuelve a pendiente: el cliente ya tiene el correo', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({ ...reservaBase, estado: 'confirmada' })
-    await expect(service.cambiarEstado('1', { estado: 'pendiente' }))
-      .rejects.toThrow('La reserva está «Confirmada» y no puede pasar a «Pendiente»')
+    await expect(service.cambiarEstado('1', { estado: 'pendiente' })).rejects.toThrow(
+      'La reserva está «Confirmada» y no puede pasar a «Pendiente»',
+    )
     expect(mockPrisma.reserva.updateMany).not.toHaveBeenCalled()
   })
 
   it('una confirmada cuya fecha pasó ya se realizó: no se cancela', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({
-      ...reservaBase, estado: 'confirmada', fecha: new Date(sumarDias(hoyBogota(), -1)),
+      ...reservaBase,
+      estado: 'confirmada',
+      fecha: new Date(sumarDias(hoyBogota(), -1)),
     })
-    await expect(service.cambiarEstado('1', { estado: 'cancelada' })).rejects.toThrow('ya se realizó')
+    await expect(service.cambiarEstado('1', { estado: 'cancelada' })).rejects.toThrow(
+      'ya se realizó',
+    )
     expect(mockPrisma.reserva.updateMany).not.toHaveBeenCalled()
   })
 
   it('no se confirma a mano con un abono en curso en el banco', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({
-      ...reservaBase, estado: 'pendiente_pago',
+      ...reservaBase,
+      estado: 'pendiente_pago',
       pagos: [{ estado: 'pendiente', proveedorTxId: 'tx1', createdAt: new Date() }],
     })
-    await expect(service.cambiarEstado('1', { estado: 'confirmada' })).rejects.toThrow('pago en curso')
+    await expect(service.cambiarEstado('1', { estado: 'confirmada' })).rejects.toThrow(
+      'pago en curso',
+    )
   })
 
   it('sí se confirma a mano si el abono se pagó por fuera y no hay nada en curso', async () => {
     mockPrisma.reserva.findUnique.mockResolvedValue({
-      ...reservaBase, estado: 'pendiente_pago',
+      ...reservaBase,
+      estado: 'pendiente_pago',
       // Abrió la pasarela y la cerró: el banco nunca tuvo la transacción.
       pagos: [{ estado: 'pendiente', proveedorTxId: null, createdAt: new Date() }],
     })
@@ -193,7 +207,11 @@ describe('ReservasService.create', () => {
     }).compile()
     service = module.get(ReservasService)
     jest.clearAllMocks()
-    mockPrisma.experiencia.findUnique.mockResolvedValue({ capacidad: 12, archivada: false, precio: 95000 })
+    mockPrisma.experiencia.findUnique.mockResolvedValue({
+      capacidad: 12,
+      archivada: false,
+      precio: 95000,
+    })
     mockPrisma.reserva.create.mockResolvedValue({ ...reservaBase, estado: 'pendiente' })
     mockPrisma.siteConfig.findUnique.mockResolvedValue(null)
     mockPagos.activo = false
@@ -210,11 +228,19 @@ describe('ReservasService.create', () => {
 
   it('con pasarela congela el porcentaje y el abono, y espera el pago para avisar', async () => {
     mockPagos.activo = true
-    mockPrisma.siteConfig.findUnique.mockResolvedValue({ key: 'reservas_abono_porcentaje', value: '40' })
+    mockPrisma.siteConfig.findUnique.mockResolvedValue({
+      key: 'reservas_abono_porcentaje',
+      value: '40',
+    })
     mockPrisma.reserva.create.mockResolvedValue({ ...reservaBase, estado: 'pendiente_pago' })
     await service.create(dto)
     const data = mockPrisma.reserva.create.mock.calls[0][0].data
-    expect(data).toMatchObject({ total: 190000, porcentajeAbono: 40, montoAbono: 76000, estado: 'pendiente_pago' })
+    expect(data).toMatchObject({
+      total: 190000,
+      porcentajeAbono: 40,
+      montoAbono: 76000,
+      estado: 'pendiente_pago',
+    })
     expect(data.venceEn).toBeInstanceOf(Date)
     expect(mockNotificaciones.enviarConfirmacionReserva).not.toHaveBeenCalled()
   })
@@ -222,19 +248,32 @@ describe('ReservasService.create', () => {
   it('sin porcentaje configurado cobra el 30', async () => {
     mockPagos.activo = true
     await service.create(dto)
-    expect(mockPrisma.reserva.create.mock.calls[0][0].data).toMatchObject({ porcentajeAbono: 30, montoAbono: 57000 })
+    expect(mockPrisma.reserva.create.mock.calls[0][0].data).toMatchObject({
+      porcentajeAbono: 30,
+      montoAbono: 57000,
+    })
   })
 
   it('con un porcentaje dañado en la base cobra el 30, nunca cero', async () => {
     mockPagos.activo = true
-    mockPrisma.siteConfig.findUnique.mockResolvedValue({ key: 'reservas_abono_porcentaje', value: '30%' })
+    mockPrisma.siteConfig.findUnique.mockResolvedValue({
+      key: 'reservas_abono_porcentaje',
+      value: '30%',
+    })
     await service.create(dto)
-    expect(mockPrisma.reserva.create.mock.calls[0][0].data).toMatchObject({ porcentajeAbono: 30, montoAbono: 57000 })
+    expect(mockPrisma.reserva.create.mock.calls[0][0].data).toMatchObject({
+      porcentajeAbono: 30,
+      montoAbono: 57000,
+    })
   })
 
   it('una experiencia de precio cero no pasa por la pasarela', async () => {
     mockPagos.activo = true
-    mockPrisma.experiencia.findUnique.mockResolvedValue({ capacidad: 12, archivada: false, precio: 0 })
+    mockPrisma.experiencia.findUnique.mockResolvedValue({
+      capacidad: 12,
+      archivada: false,
+      precio: 0,
+    })
     await service.create(dto)
     const data = mockPrisma.reserva.create.mock.calls[0][0].data
     expect(data.estado).toBeUndefined()
@@ -255,19 +294,22 @@ describe('ReservasService.create', () => {
   })
 
   it('rechaza una fecha de hoy o anterior', async () => {
-    await expect(service.create({ ...dto, fecha: hoyBogota() }))
-      .rejects.toThrow(BadRequestException)
+    await expect(service.create({ ...dto, fecha: hoyBogota() })).rejects.toThrow(
+      BadRequestException,
+    )
     expect(mockPrisma.reserva.create).not.toHaveBeenCalled()
   })
 
   it('rechaza una fecha más allá del horizonte', async () => {
-    await expect(service.create({ ...dto, fecha: sumarDias(hoyBogota(), 400) }))
-      .rejects.toThrow(BadRequestException)
+    await expect(service.create({ ...dto, fecha: sumarDias(hoyBogota(), 400) })).rejects.toThrow(
+      BadRequestException,
+    )
   })
 
   it('rechaza más personas que la capacidad de la experiencia', async () => {
-    await expect(service.create({ ...dto, cantidadPersonas: 13 }))
-      .rejects.toThrow(BadRequestException)
+    await expect(service.create({ ...dto, cantidadPersonas: 13 })).rejects.toThrow(
+      BadRequestException,
+    )
   })
 
   it('responde 404 si la experiencia no existe', async () => {

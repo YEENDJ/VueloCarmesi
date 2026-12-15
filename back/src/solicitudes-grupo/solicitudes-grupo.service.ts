@@ -42,7 +42,7 @@ export class SolicitudesGrupoService {
 
     this.notificaciones
       .enviarNuevaSolicitudGrupo(solicitud)
-      .catch(err => this.logger.error('Notificación de solicitud de grupo fallida', err))
+      .catch((err) => this.logger.error('Notificación de solicitud de grupo fallida', err))
 
     // Solo el acuse. Devolver la fila entera reflejaría de vuelta los datos de
     // contacto sin que nadie los necesite.
@@ -70,7 +70,10 @@ export class SolicitudesGrupoService {
   }
 
   private async existeOFalla(id: string) {
-    const existe = await this.prisma.solicitudGrupo.findUnique({ where: { id }, select: { id: true } })
+    const existe = await this.prisma.solicitudGrupo.findUnique({
+      where: { id },
+      select: { id: true },
+    })
     if (!existe) throw new NotFoundException('La solicitud ya no existe')
   }
 }

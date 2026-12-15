@@ -20,7 +20,10 @@ export function porcentajeAbonoValido(valor: string): boolean {
  * una fila editada a mano en la base no puede hacer que se cobre 0 ni más del
  * total.
  */
-export function leerPorcentajeAbono(valor: string | null | undefined): { porcentaje: number; valido: boolean } {
+export function leerPorcentajeAbono(valor: string | null | undefined): {
+  porcentaje: number
+  valido: boolean
+} {
   if (valor != null && porcentajeAbonoValido(valor)) {
     return { porcentaje: Number(valor), valido: true }
   }

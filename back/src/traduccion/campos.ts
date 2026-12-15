@@ -44,12 +44,7 @@ export const TEXTO_EXPERIENCIA = [
 /** Campos `String[]`: cada viñeta se traduce por separado y vuelve a su sitio. */
 export const LISTA_EXPERIENCIA = ['incluye', 'queTraer', 'noIncluye'] as const
 
-export const TEXTO_PRODUCTO = [
-  'nombre',
-  'descripcion',
-  'descripcionLarga',
-  'categoria',
-] as const
+export const TEXTO_PRODUCTO = ['nombre', 'descripcion', 'descripcionLarga', 'categoria'] as const
 
 export const LISTA_PRODUCTO = [] as const
 
@@ -73,10 +68,7 @@ export function huellaDe(valor: string | string[] | null | undefined): string {
 }
 
 /** Huella de cada campo traducible del registro en español. */
-export function huellasDe(
-  origen: Record<string, unknown>,
-  campos: readonly string[],
-): MapaHuellas {
+export function huellasDe(origen: Record<string, unknown>, campos: readonly string[]): MapaHuellas {
   const out: MapaHuellas = {}
   for (const campo of campos) {
     out[campo] = huellaDe(origen[campo] as string | string[])
@@ -107,7 +99,7 @@ export function camposACambiar(
   revisados: MapaRevisados = {},
 ): string[] {
   const actuales = huellasDe(origen, campos)
-  return campos.filter(campo => {
+  return campos.filter((campo) => {
     if (revisados[campo]) return false
 
     // Un campo vacío en español no se manda a traducir: DeepL cobraría por nada
@@ -134,7 +126,5 @@ export function camposDesactualizados(
   revisados: MapaRevisados = {},
 ): string[] {
   const actuales = huellasDe(origen, campos)
-  return campos.filter(
-    campo => revisados[campo] && huellaGuardada[campo] !== actuales[campo],
-  )
+  return campos.filter((campo) => revisados[campo] && huellaGuardada[campo] !== actuales[campo])
 }

@@ -1,12 +1,23 @@
 import { Transform, Type } from 'class-transformer'
 import {
-  ArrayMaxSize, ArrayMinSize, IsArray, IsEmail, IsInt, IsNotEmpty, IsOptional,
-  IsString, Length, Matches, Max, MaxLength, Min, ValidateNested,
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
 } from 'class-validator'
 import { TELEFONO_REGEX } from '../../reservas/dto/create-reserva.dto'
 
-const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value
+const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value)
 
 /**
  * Tope por producto. Un pedido más grande es venta al por mayor y va por
@@ -19,7 +30,8 @@ export const MAX_CANTIDAD_POR_PRODUCTO = 10
 export const MAX_ITEMS_PEDIDO = 50
 
 export class ItemPedidoDto {
-  @IsString() @IsNotEmpty()
+  @IsString()
+  @IsNotEmpty()
   productoId: string
 
   // Entero y al menos 1. Con el antiguo @IsNumber() pasaban -100 y 0.5: una
@@ -68,13 +80,16 @@ export class CreatePedidoDto {
 
   @IsArray()
   @ArrayMinSize(1, { message: 'El pedido no tiene productos' })
-  @ArrayMaxSize(MAX_ITEMS_PEDIDO, { message: `El pedido no puede tener más de ${MAX_ITEMS_PEDIDO} productos` })
+  @ArrayMaxSize(MAX_ITEMS_PEDIDO, {
+    message: `El pedido no puede tener más de ${MAX_ITEMS_PEDIDO} productos`,
+  })
   @ValidateNested({ each: true })
   @Type(() => ItemPedidoDto)
   items: ItemPedidoDto[]
 
   // Honeypot anti-bots: los humanos nunca llenan este campo. Mismo patrón que
   // `create-reserva.dto.ts`.
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
   website?: string
 }

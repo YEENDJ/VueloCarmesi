@@ -30,8 +30,18 @@ const pedido = {
   codigoPostal: '050001',
   total: 55000,
   items: [
-    { cantidad: 2, precio: 20000, nombre: 'Café Premium 500g', producto: { nombre: 'Café Premium 500g' } },
-    { cantidad: 1, precio: 15000, nombre: 'Miel Orgánica 250g', producto: { nombre: 'Miel Orgánica 250g' } },
+    {
+      cantidad: 2,
+      precio: 20000,
+      nombre: 'Café Premium 500g',
+      producto: { nombre: 'Café Premium 500g' },
+    },
+    {
+      cantidad: 1,
+      precio: 15000,
+      nombre: 'Miel Orgánica 250g',
+      producto: { nombre: 'Miel Orgánica 250g' },
+    },
   ],
 }
 
@@ -101,7 +111,9 @@ describe('NotificacionesService.enviarConfirmacionPedido', () => {
 
     expect(mockTelegram.send).toHaveBeenCalledTimes(1)
     expect(mockEmail.send).toHaveBeenCalledWith(
-      'admin@vuelocarmesi.com', expect.any(String), '<html-admin>',
+      'admin@vuelocarmesi.com',
+      expect.any(String),
+      '<html-admin>',
     )
   })
 
@@ -144,8 +156,13 @@ describe('NotificacionesService: HTML del visitante en los correos', () => {
 
   it('escapa el nombre de la reserva en el acuse y en el aviso al admin', async () => {
     await service.enviarConfirmacionReserva({
-      id: 'r1', nombre: enlace, email: 'ana@example.com', telefono: '3001234567',
-      experiencia: { nombre: 'Ruta del cacao' }, fecha: new Date('2026-10-20'), cantidadPersonas: 2,
+      id: 'r1',
+      nombre: enlace,
+      email: 'ana@example.com',
+      telefono: '3001234567',
+      experiencia: { nombre: 'Ruta del cacao' },
+      fecha: new Date('2026-10-20'),
+      cantidadPersonas: 2,
     })
 
     const cliente = mockEmail.templateConfirmacionReserva.mock.calls[0][0]
@@ -173,7 +190,10 @@ describe('NotificacionesService.enviarNuevoContacto', () => {
 
   it('pone el radicado en el acuse, en el asunto, en Telegram y en el aviso al admin', async () => {
     await service.enviarNuevoContacto({
-      id: 'cmabcdef4f7k2q', nombre: 'Ana', email: 'ana@example.com', mensaje: 'Reclamo por un pedido',
+      id: 'cmabcdef4f7k2q',
+      nombre: 'Ana',
+      email: 'ana@example.com',
+      mensaje: 'Reclamo por un pedido',
       createdAt: new Date('2026-09-24T15:32:00Z'),
     })
 
@@ -186,7 +206,10 @@ describe('NotificacionesService.enviarNuevoContacto', () => {
   })
 
   const contacto = {
-    id: 'cmabcdef4f7k2q', nombre: 'Ana', email: 'ana@example.com', mensaje: 'Hola',
+    id: 'cmabcdef4f7k2q',
+    nombre: 'Ana',
+    email: 'ana@example.com',
+    mensaje: 'Hola',
     createdAt: new Date('2026-09-24T15:32:00Z'),
   }
 
@@ -209,12 +232,20 @@ describe('NotificacionesService.enviarNuevaSolicitudGrupo', () => {
   let service: NotificacionesService
 
   const solicitud = {
-    id: 'sol1', tipo: 'colegio', institucion: 'Colegio <San José> & Cía',
-    nit: null, contacto: 'Juan_Pérez', cargo: null,
-    email: 'juan_perez@colegio.edu.co', telefono: '+57 311 000 0000',
-    personas: 40, edades: null, fechaTentativa: new Date('2026-10-20T00:00:00.000Z'),
+    id: 'sol1',
+    tipo: 'colegio',
+    institucion: 'Colegio <San José> & Cía',
+    nit: null,
+    contacto: 'Juan_Pérez',
+    cargo: null,
+    email: 'juan_perez@colegio.edu.co',
+    telefono: '+57 311 000 0000',
+    personas: 40,
+    edades: null,
+    fechaTentativa: new Date('2026-10-20T00:00:00.000Z'),
     experiencias: ['experiencia-cacaotera', 'a-medida'],
-    requiereTransporte: false, requiereFactura: false,
+    requiereTransporte: false,
+    requiereFactura: false,
     mensaje: 'Somos *40* niños',
   }
 
@@ -225,9 +256,9 @@ describe('NotificacionesService.enviarNuevaSolicitudGrupo', () => {
   const prisma = {
     ...mockPrisma,
     experiencia: {
-      findMany: jest.fn().mockResolvedValue([
-        { slug: 'experiencia-cacaotera', nombre: 'Experiencia cacaotera' },
-      ]),
+      findMany: jest
+        .fn()
+        .mockResolvedValue([{ slug: 'experiencia-cacaotera', nombre: 'Experiencia cacaotera' }]),
     },
   }
 
@@ -288,9 +319,15 @@ describe('NotificacionesService: correos del cobro en línea', () => {
     templatePagoEnRevision: jest.fn().mockReturnValue('<html-revision>'),
   }
   const reserva = {
-    id: 'res_abc123', nombre: 'Luis', email: 'luis@example.com', telefono: '3007654321',
-    experiencia: { nombre: 'Ruta del cacao' }, fecha: new Date('2026-10-20'), cantidadPersonas: 2,
-    total: 200000, porcentajeAbono: 30,
+    id: 'res_abc123',
+    nombre: 'Luis',
+    email: 'luis@example.com',
+    telefono: '3007654321',
+    experiencia: { nombre: 'Ruta del cacao' },
+    fecha: new Date('2026-10-20'),
+    cantidadPersonas: 2,
+    total: 200000,
+    porcentajeAbono: 30,
   }
 
   beforeEach(async () => {
@@ -310,7 +347,9 @@ describe('NotificacionesService: correos del cobro en línea', () => {
   it('pedido sin pago en línea: el acuse sigue diciendo que se coordina el pago', async () => {
     await service.enviarConfirmacionPedido(pedido)
 
-    expect(email.templateConfirmacionPedido.mock.calls[0][0].notaPago).toContain('una vez confirmemos el pago')
+    expect(email.templateConfirmacionPedido.mock.calls[0][0].notaPago).toContain(
+      'una vez confirmemos el pago',
+    )
     expect(email.send.mock.calls[0][1]).toBe('Recibimos tu pedido — Vuelo Carmesí')
   })
 
@@ -352,20 +391,32 @@ describe('NotificacionesService: correos del cobro en línea', () => {
 
   it('pago rechazado: enlace a la página de resultado con la referencia y el plazo en hora de Colombia', async () => {
     await service.enviarPagoRechazado({
-      tipo: 'reserva', nombre: 'Luis', email: 'luis@example.com',
-      referencia: 'VC-R-ABC123-1F2E3D', monto: 60000, venceEn: new Date('2026-10-01T20:30:00Z'),
+      tipo: 'reserva',
+      nombre: 'Luis',
+      email: 'luis@example.com',
+      referencia: 'VC-R-ABC123-1F2E3D',
+      monto: 60000,
+      venceEn: new Date('2026-10-01T20:30:00Z'),
     })
 
     const vars = email.templatePagoRechazado.mock.calls[0][0]
     expect(vars.urlReintento).toMatch(/\/reservar\/resultado\?ref=VC-R-ABC123-1F2E3D$/)
     expect(vars.monto).toBe('$60.000')
     expect(vars.vence).toContain('3:30') // 20:30 UTC son las 3:30 p. m. en Bogotá
-    expect(email.send).toHaveBeenCalledWith('luis@example.com', expect.stringContaining('no se completó'), '<html-rechazo>')
+    expect(email.send).toHaveBeenCalledWith(
+      'luis@example.com',
+      expect.stringContaining('no se completó'),
+      '<html-rechazo>',
+    )
   })
 
   it('pago en revisión: le da al cliente el código corto que cita por WhatsApp', async () => {
     await service.enviarPagoEnRevisionCliente({
-      tipo: 'pedido', id: 'ped_xyz789', nombre: '<b>Ana</b>', email: 'ana@example.com', monto: 55000,
+      tipo: 'pedido',
+      id: 'ped_xyz789',
+      nombre: '<b>Ana</b>',
+      email: 'ana@example.com',
+      monto: 55000,
     })
 
     const vars = email.templatePagoEnRevision.mock.calls[0][0]
@@ -380,7 +431,8 @@ describe('NotificacionesService.alertarConfiguracion', () => {
   const montar = (value?: string) => {
     const siteConfig = {
       findUnique: jest.fn(({ where }: { where: { key: string } }) =>
-        Promise.resolve(where.key.startsWith('__') && value ? { value } : null)),
+        Promise.resolve(where.key.startsWith('__') && value ? { value } : null),
+      ),
       upsert: jest.fn().mockResolvedValue(undefined),
     }
     telegram.send.mockClear()
