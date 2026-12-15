@@ -158,7 +158,7 @@ describe('ProveedorWompi', () => {
       const evento = await wompi.consultarTransaccion(TX.reference)
       expect(http).toHaveBeenCalledWith(
         `https://sandbox.wompi.co/v1/transactions?reference=${TX.reference}`,
-        { headers: { Authorization: 'Bearer prv_test_xyz' } },
+        { headers: { Authorization: 'Bearer prv_test_xyz' }, signal: expect.any(AbortSignal) },
       )
       expect(evento?.estado).toBe('aprobado')
     })

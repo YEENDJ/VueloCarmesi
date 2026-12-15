@@ -10,6 +10,13 @@ const URL_API = {
   produccion: 'https://production.wompi.co/v1',
 } as const
 
+/**
+ * Sin tope, si Wompi se cuelga se cuelgan con él el webhook, la página de
+ * resultado y la conciliación. Al vencer, el webhook responde 500 y Wompi lo
+ * reintenta; nada se da por pagado ni por perdido.
+ */
+const ESPERA_MAXIMA_MS = 10_000
+
 export interface ConfigWompi {
   llavePublica: string
   llavePrivada: string
@@ -160,7 +167,10 @@ export class ProveedorWompi implements ProveedorPagos {
    */
   async consultarTransaccion(referencia: string): Promise<EventoPago | null> {
     const url = `${URL_API[this.modo]}/transactions?reference=${encodeURIComponent(referencia)}`
-    const res = await this.http(url, { headers: { Authorization: `Bearer ${this.config.llavePrivada}` } })
+    const res = await this.http(url, {
+      headers: { Authorization: `Bearer ${this.config.llavePrivada}` },
+      signal: AbortSignal.timeout(ESPERA_MAXIMA_MS),
+    })
     if (!res.ok) throw new Error(`Wompi respondió ${res.status} al consultar ${referencia}`)
 
     const { data } = (await res.json()) as { data?: TransaccionWompi[] }
