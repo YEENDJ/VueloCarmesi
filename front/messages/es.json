@@ -1313,7 +1313,7 @@
     "cofundadoraOperativo": "Cofundadora · Apoyo operativo",
     "guiaCacao": "Guía del cultivo de cacao",
     "guiaAves": "Guía de aviturismo",
-    "guiaInterprete": "Guía intérprete de inglés",
+    "guiaCatacion": "Guía profesional de turismo y especialista en catación de cacao",
     "cristian": {
       "alt": "Cristian Enciso con binoculares durante una salida de avistamiento de aves",
       "b1": "Guía Profesional de Turismo con 14 años de experiencia en turismo de naturaleza y especializado en avistamiento de aves. Administrador Ambiental y especialista en Agroecología y Desarrollo Agroecoturístico.",
@@ -1360,8 +1360,8 @@
     },
     "gabriela": {
       "alt": "Gabriela Romero con sombrero rojo y la camisa de Vuelo Carmesí, frente a un mural",
-      "b1": "Guía profesional de turismo, responsable de la experiencia de cata de chocolate y apoyo en las guianzas por el cultivo de cacao y las actividades de observación de aves.",
-      "b2": "Su experiencia como guía bilingüe fortalece la atención y el acompañamiento de turistas extranjeros, creando experiencias auténticas que conectan a los visitantes con la naturaleza, la cultura del cacao y la vida campesina, promoviendo un turismo responsable y sostenible."
+      "b1": "Gabriela es guía profesional de turismo en Vuelo Carmesí y se especializa en la catación de cacao. En sus experiencias sensoriales guía a los visitantes para que reconozcan los aromas, sabores y matices de nuestro cacao orgánico cultivado bajo sombra, y les explica cómo el origen del grano y su proceso influyen en lo que perciben en cada degustación.",
+      "b2": "Además, tiene habilidades en inglés, lo que le permite acompañar también a visitantes extranjeros."
     },
     "irAlGrupo": "Ir al grupo {n}"
   },

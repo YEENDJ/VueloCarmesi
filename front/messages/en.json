@@ -1313,7 +1313,7 @@
     "cofundadoraOperativo": "Co-founder · Operations Support",
     "guiaCacao": "Cacao Growing Guide",
     "guiaAves": "Birdwatching Guide",
-    "guiaInterprete": "English-Speaking Guide",
+    "guiaCatacion": "Professional Tourism Guide and Cacao Tasting Specialist",
     "cristian": {
       "alt": "Cristian Enciso with binoculars during a birding outing",
       "b1": "Professional Tourism Guide with 14 years of experience in nature tourism, specialised in birdwatching. Environmental Manager and specialist in Agroecology and Agro-ecotourism Development.",
@@ -1360,8 +1360,8 @@
     },
     "gabriela": {
       "alt": "Gabriela Romero in a red hat and a Vuelo Carmesí shirt, in front of a mural",
-      "b1": "Professional tourism guide who leads the chocolate tasting experience and supports the guided tours of the cacao plantation and the birdwatching activities.",
-      "b2": "Her experience as a bilingual guide strengthens the care and support given to international visitors, creating authentic experiences that connect them with nature, cacao culture and country life while promoting responsible, sustainable tourism."
+      "b1": "Gabriela is a professional tourism guide at Vuelo Carmesí who specialises in cacao tasting. In her sensory experiences she guides visitors to recognise the aromas, flavours and nuances of our organic, shade-grown cacao, and explains how the origin of the bean and the way it is processed influence what they perceive in each tasting.",
+      "b2": "She also has English skills, which allows her to accompany international visitors as well."
     },
     "irAlGrupo": "Go to group {n}"
   },
