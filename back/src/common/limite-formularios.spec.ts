@@ -32,4 +32,21 @@ describe('LimiteFormularios', () => {
     for (let i = 0; i < 5; i++) expect((await enviar()).status).toBe(201)
     expect((await enviar()).status).toBe(429)
   })
+
+  it('inventarse X-Forwarded-For no se salta el límite', async () => {
+    for (let i = 0; i < 5; i++) await enviar().set('X-Forwarded-For', `198.51.100.${i}`)
+    expect((await enviar().set('X-Forwarded-For', '198.51.100.99')).status).toBe(429)
+  })
+
+  it('en Render cuenta a cada cliente aparte, por la IP de Cloudflare', async () => {
+    process.env.RENDER = 'true'
+    try {
+      const desde = (ip: string) => enviar().set('CF-Connecting-IP', ip)
+      for (let i = 0; i < 5; i++) await desde('181.1.1.1')
+      expect((await desde('181.1.1.1')).status).toBe(429)
+      expect((await desde('181.2.2.2')).status).toBe(201)
+    } finally {
+      delete process.env.RENDER
+    }
+  })
 })

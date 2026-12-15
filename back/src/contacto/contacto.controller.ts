@@ -3,7 +3,7 @@ import { ContactoService } from './contacto.service'
 import { CreateContactoDto } from './dto/create-contacto.dto'
 import { UpdateEstadoContactoDto } from './dto/update-estado-contacto.dto'
 import { AdminGuard } from '../common/guards/admin.guard'
-import { LimiteFormularios } from '../common/limite-formularios'
+import { LimiteYCaptcha } from '../common/limite-formularios'
 
 /**
  * Solo el POST es público: es el formulario. Lo demás devuelve nombre, correo
@@ -15,7 +15,7 @@ export class ContactoController {
   constructor(private readonly service: ContactoService) {}
 
   @Post()
-  @LimiteFormularios()
+  @LimiteYCaptcha()
   create(@Body() dto: CreateContactoDto) {
     return this.service.create(dto)
   }
