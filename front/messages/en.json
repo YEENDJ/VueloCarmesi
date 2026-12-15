@@ -1226,25 +1226,44 @@
       "empleos": "jobs per project carried out"
     },
     "proceso": {
-      "genetico": {
-        "titulo": "Conserving the genetic material",
-        "texto": "We conserve 8 cacao varieties from the region — among them FEAR5 and FSV41 — part of the productive history of this land.",
-        "alt": "Cacao pods ripening on the tree"
+      "sigue": "Next: {paso}",
+      "volver": "Back to the first step",
+      "cierre": "At Finca Agroturística Vuelo Carmesí we invite our visitors to discover the magic of cacao, learn how it is transformed and appreciate the work of the farming families who make every product possible.",
+      "cta": "Explore our experiences",
+      "recoleccion": {
+        "titulo": "Harvesting",
+        "texto": "We carefully select and pick the cacao pods that have reached their ideal ripeness, ensuring the quality of our seeds.",
+        "alt": "Visitors holding freshly picked ripe pods in the grove"
       },
-      "cosecha": {
-        "titulo": "Harvest",
-        "texto": "We pick the ripe pods by hand and select the cacao that goes into our processes and experiences.",
-        "alt": "Visitors cutting ripe pods in the grove"
+      "despepitado": {
+        "titulo": "Pod opening",
+        "texto": "We open the pods and take out the seeds, still coated in mucilage, separating them from the shell to begin the transformation process.",
+        "alt": "Two visitors showing open pods with the seeds covered in mucilage"
       },
       "fermentacion": {
         "titulo": "Fermentation",
-        "texto": "We ferment the beans in wooden boxes, where the aromas and flavours of the cacao develop.",
-        "alt": "Cacao beans drying under the canopy"
+        "texto": "The seeds go through a natural fermentation process that develops the precursors of cacao's characteristic aroma and flavour and improves its quality.",
+        "alt": "María Umaña showing two visitors the wooden boxes used to ferment the cacao"
       },
-      "transformacion": {
-        "titulo": "Artisanal transformation",
-        "texto": "We roast and grind the beans to make artisanal chocolate, and visitors see it up close.",
+      "secado": {
+        "titulo": "Drying",
+        "texto": "We spread the cacao beans out in the sun to reduce their moisture, preserve their properties and prepare them for the next stages of transformation.",
+        "alt": "Visitors turning the cacao beans in the drying house"
+      },
+      "tostion": {
+        "titulo": "Roasting",
+        "texto": "The dried beans are exposed to heat to heighten their aromas and flavours, bringing out the distinctive character of our cacao.",
         "alt": "Roasting cacao beans in a pan over a wood fire"
+      },
+      "descascarillado": {
+        "titulo": "Winnowing",
+        "texto": "We carefully remove the husk from the roasted beans to obtain the nibs, small pieces of cacao that are the base for making other cacao products.",
+        "alt": "Group of visitors removing the husk from roasted beans by hand"
+      },
+      "molienda": {
+        "titulo": "Grinding",
+        "texto": "We crush and grind the cacao nibs into a fine-textured cacao paste, ready to be made into delicious cacao products.",
+        "alt": "María Umaña and a visitor grinding cacao in a hand mill"
       }
     },
     "finca": {

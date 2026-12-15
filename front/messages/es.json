@@ -1226,25 +1226,44 @@
       "empleos": "empleos por obra realizada"
     },
     "proceso": {
-      "genetico": {
-        "titulo": "Conservación del material genético",
-        "texto": "Conservamos 8 variedades de cacao de la región —entre ellas FEAR5 y FSV41—, parte de la historia productiva de nuestro territorio.",
-        "alt": "Mazorcas de cacao madurando en el árbol"
+      "sigue": "Sigue: {paso}",
+      "volver": "Volver al primer paso",
+      "cierre": "En Finca Agroturística Vuelo Carmesí invitamos a nuestros visitantes a descubrir la magia del cacao, conocer su proceso de transformación y valorar el trabajo de las familias campesinas que hacen posible cada producto.",
+      "cta": "Conoce nuestras experiencias",
+      "recoleccion": {
+        "titulo": "Recolección del cacao",
+        "texto": "Seleccionamos y recolectamos cuidadosamente los frutos de cacao que han alcanzado su punto óptimo de maduración, garantizando la calidad de nuestras semillas.",
+        "alt": "Visitantes con mazorcas maduras recién recolectadas en el cultivo"
       },
-      "cosecha": {
-        "titulo": "Cosecha",
-        "texto": "Recolectamos a mano los frutos maduros y seleccionamos el cacao que va a nuestros procesos y experiencias.",
-        "alt": "Visitantes cortando mazorcas maduras en el cultivo"
+      "despepitado": {
+        "titulo": "Despepitado",
+        "texto": "Abrimos las mazorcas y extraemos las semillas recubiertas de mucílago, separándolas de la cáscara para iniciar el proceso de transformación.",
+        "alt": "Pareja de visitantes mostrando mazorcas abiertas con las semillas cubiertas de mucílago"
       },
       "fermentacion": {
         "titulo": "Fermentación",
-        "texto": "Fermentamos el grano en cajones de madera, donde se desarrollan los aromas y sabores propios del cacao.",
-        "alt": "Grano de cacao secándose en la marquesina"
+        "texto": "Las semillas pasan por un proceso natural de fermentación que desarrolla los precursores del aroma y sabor característicos del cacao y mejora su calidad.",
+        "alt": "María Umaña explicando a dos visitantes los cajones de madera para fermentar el cacao"
       },
-      "transformacion": {
-        "titulo": "Transformación artesanal",
-        "texto": "Tostamos y molemos el grano para hacer chocolate artesanal, y los visitantes lo viven de cerca.",
+      "secado": {
+        "titulo": "Secado",
+        "texto": "Extendemos los granos de cacao al sol para reducir su humedad, conservar sus propiedades y prepararlos para las siguientes etapas de transformación.",
+        "alt": "Visitantes removiendo los granos de cacao en la marquesina de secado"
+      },
+      "tostion": {
+        "titulo": "Tostión",
+        "texto": "Los granos secos se someten al calor para potenciar sus aromas y sabores, resaltando las características propias de nuestro cacao.",
         "alt": "Tostión del grano de cacao en paila sobre fogón de leña"
+      },
+      "descascarillado": {
+        "titulo": "Descascarillado",
+        "texto": "Retiramos cuidadosamente la cascarilla de los granos tostados para obtener los nibs o trocitos de cacao, que son la base para elaborar productos derivados.",
+        "alt": "Grupo de visitantes quitando a mano la cascarilla de los granos tostados"
+      },
+      "molienda": {
+        "titulo": "Molienda",
+        "texto": "Trituramos y molemos los nibs de cacao hasta obtener una pasta de cacao de textura fina, lista para continuar con la elaboración de deliciosos productos derivados.",
+        "alt": "María Umaña y una visitante moliendo cacao en un molino manual"
       }
     },
     "finca": {
