@@ -245,6 +245,9 @@ cada paquete lista cuáles hacen falta.
 | `ADMIN_PASSWORD` | Vercel | Nadie puede entrar al panel. |
 | `ADMIN_SESSION_SECRET` | Vercel | El login responde «el panel no está configurado». Firma la cookie de sesión; cambiarla cierra todas las sesiones. |
 | `ADMIN_API_KEY` | Vercel **y** Render, con el mismo valor | El panel entra pero todo responde 401. Es la clave con la que el puente del front (`app/api/admin/`) le habla al backend; el navegador nunca la ve. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Vercel | Los formularios salen sin captcha. Si Render ya tiene `TURNSTILE_SECRET_KEY`, **nadie puede comprar**. |
+| `FRONT_API_KEY` | Vercel **y** Render, con el mismo valor | El límite del catálogo está apagado. Primero en Vercel: solo en Render, **la tienda podría salir vacía**. Ver [`docs/proteccion-backend.md`](docs/proteccion-backend.md). |
+| `TURNSTILE_SECRET_KEY` | Render | El captcha está apagado. Se pone **después** de publicar la anterior: ver [`docs/proteccion-backend.md`](docs/proteccion-backend.md). |
 
 > `NEXT_PUBLIC_*` **no es secreto**: Next incrusta esas variables en el
 > JavaScript que descarga cada visitante, así que cualquiera puede leerlas del
