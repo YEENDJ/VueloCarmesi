@@ -661,26 +661,255 @@ footer :focus-visible {
    Hero
    ───────────────────────────────────────────────────────── */
 .hero {
-  /* Menos alto que el viewport para que botón y foto quepan en la primera
-     pantalla junto al navbar sticky, sin scroll. */
-  min-height: 78dvh;
   background-color: var(--color-cream);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  /* Vertical propio; el lateral lo aporta .contenido del hijo. */
-  padding-block: clamp(24px, 4vw, 48px);
+  padding-block: 24px;
 }
 
-.hero-media {
-  flex: 1 1 300px;
-  /* La altura sale de la proporción, no de un alto fijo: sin el container
-     no distorsiona ni corta la foto en altura. 16:9 = el recorte del admin. */
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  border-radius: 12px;
+.hero-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.hero-texto {
+  min-width: 0;
+}
+
+.hero-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+.hero-nombre {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-brown);
+  font-size: clamp(19px, 2vw, 28px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.hero-eslogan {
+  display: block;
+  color: var(--color-crimson);
+  font-size: clamp(32px, 9.4vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  white-space: pre-line;
+}
+
+/* «with the taste of cacao» es más largo que en español: al mismo tamaño dejaba
+   «cacao» solo en un renglón */
+:lang(en) .hero-eslogan {
+  font-size: clamp(28px, 8.1vw, 49px);
+}
+
+.hero-subtitulo {
+  margin: 16px 0 20px;
+  max-width: 44ch;
+  color: var(--color-brown);
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.6;
+}
+
+/* Cuatro franjas, una abierta: el mismo gesto de .proceso-franjas. La foto mide
+   siempre lo que mide abierta y la franja la descubre, no la estira. */
+.hero-collage {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.hero-franjas {
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --cerrada: 44px;
+  --hueco: 6px;
+  --cerradas: calc(3 * var(--cerrada) + 3 * var(--hueco));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--hueco);
+  height: clamp(280px, 78vw, 460px);
+}
+
+.hero-franja {
+  position: relative;
+  flex: 0 0 var(--cerrada);
+  min-width: 0;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(135, 43, 19, 0.16);
+  border-radius: 10px;
+  background-color: #2b0c05;
+  transition: flex-basis 0.65s var(--curva);
+}
+
+.hero-franja[data-abierta] {
+  flex-basis: calc(100% - var(--cerradas));
+}
+
+.hero-foto {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(100cqw - var(--cerradas));
+  max-width: none;
+  height: 100%;
+  transform: translateX(-50%);
+  object-fit: cover;
+}
+
+/* Velo bajo el rótulo: más corto en la abierta, para no tapar la foto */
+.hero-franja::before,
+.hero-franja::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.hero-franja::before {
+  background: linear-gradient(to top, rgba(43, 12, 5, 0.78) 50%, rgba(43, 12, 5, 0.2));
+}
+
+.hero-franja::after {
+  background: linear-gradient(
+    to top,
+    rgba(43, 12, 5, 0.85),
+    rgba(43, 12, 5, 0.66) 70px,
+    rgba(43, 12, 5, 0) 150px
+  );
+  opacity: 0;
+}
+
+.hero-franja[data-abierta]::before {
+  opacity: 0;
+}
+
+.hero-franja[data-abierta]::after {
+  opacity: 1;
+}
+
+.hero-abrir {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 20px;
+  border: 0;
+  background: none;
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.hero-abrir span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.hero-franja[data-abierta] .hero-abrir {
+  justify-content: flex-start;
+  padding: 0 16px 14px;
+  font-size: 22px;
+}
+
+.hero-franja[data-abierta] .hero-abrir span {
+  writing-mode: horizontal-tb;
+  transform: none;
+  animation: hero-rotulo 0.5s 0.28s var(--curva) backwards;
+}
+
+@keyframes hero-rotulo {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.hero-pausa {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brown);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.hero-abrir:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    padding-block: 48px 32px;
+  }
+
+  .hero-rejilla {
+    grid-template-columns: minmax(0, 500fr) minmax(0, 588fr);
+    gap: clamp(28px, 4vw, 48px);
+  }
+
+  .hero-eslogan {
+    font-size: clamp(36px, 4vw, 57px);
+  }
+
+  :lang(en) .hero-eslogan {
+    font-size: clamp(34px, 3.4vw, 49px);
+  }
+
+  .hero-subtitulo {
+    margin: 20px 0 28px;
+  }
+
+  .hero-franjas {
+    --cerrada: 64px;
+    --hueco: 8px;
+    height: 490px;
+  }
+
+  .hero-abrir {
+    font-size: 18px;
+  }
+
+  .hero-franja[data-abierta] .hero-abrir {
+    padding: 0 22px 18px;
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-franja,
+  .hero-franja::before,
+  .hero-franja::after {
+    transition: none;
+  }
+
+  .hero-franja[data-abierta] .hero-abrir span {
+    animation: none;
+  }
+
+  /* No circulan: no hay nada que pausar */
+  .hero-pausa {
+    display: none;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────
@@ -3666,12 +3895,6 @@ html:has(.mini-carrito[open]) {
    MÓVIL — hasta 767px
    ═════════════════════════════════════════════════════════ */
 @media (max-width: 767px) {
-  .hero {
-    /* 86vh es poco fiable en móvil por la barra de direcciones,
-       y el contenido ya define una altura suficiente */
-    min-height: 0;
-  }
-
   .footer-legal {
     flex-direction: column;
     justify-content: center;
