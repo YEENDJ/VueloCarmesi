@@ -1,5 +1,6 @@
 import Button, { type Href } from '@/components/ui/Button'
 import HeroCollage from '@/components/layout/HeroCollage'
+import type { FotoPortada } from '@/lib/fotos-portada'
 
 interface HeroProps {
   /** Nombre completo de la finca: es como la buscan en Google. */
@@ -8,9 +9,10 @@ interface HeroProps {
   subtitulo: string
   ctaTexto: string
   ctaHref: Href
+  fotos: FotoPortada[]
 }
 
-export default function Hero({ nombre, titulo, subtitulo, ctaTexto, ctaHref }: HeroProps) {
+export default function Hero({ nombre, titulo, subtitulo, ctaTexto, ctaHref, fotos }: HeroProps) {
   return (
     <section className="hero">
       <div className="contenido hero-rejilla">
@@ -33,7 +35,7 @@ export default function Hero({ nombre, titulo, subtitulo, ctaTexto, ctaHref }: H
             {ctaTexto}
           </Button>
         </div>
-        <HeroCollage />
+        <HeroCollage fotos={fotos} />
       </div>
     </section>
   )

@@ -97,7 +97,7 @@ export async function revalidateAves() {
 
 export async function revalidateSiteConfig() {
   await exigirSesion()
-  // La portada (hero_image, about_image) y la ficha de experiencia (punto de
+  // La portada (sus cuatro fotos, about_image) y la ficha de experiencia (punto de
   // encuentro, resumen de cancelación, WhatsApp) leen de acá.
   invalidar('site-config')
 }

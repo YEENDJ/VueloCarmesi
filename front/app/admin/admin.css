@@ -106,6 +106,23 @@
   overflow: hidden;
 }
 
+/* Las cuatro fotos de la portada: lado a lado para verlas como conjunto. La que
+   se está recortando toma la fila entera, que en 220px no se puede ajustar. */
+.admin-fotos-portada {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 28px 24px;
+}
+.admin-foto-portada {
+  min-width: 0;
+}
+.admin-foto-portada:not(:has(.admin-cropper)) {
+  max-width: 255px;
+}
+.admin-foto-portada:has(.admin-cropper) {
+  grid-column: 1 / -1;
+}
+
 /* Nav item */
 .admin-nav-item {
   display: flex;

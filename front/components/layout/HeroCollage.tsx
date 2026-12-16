@@ -2,23 +2,18 @@
 
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
+import type { FotoPortada } from '@/lib/fotos-portada'
 
 /** Lo que cada foto queda abierta antes de pasar a la siguiente. */
 const ESPERA_MS = 3500
 
-const FOTOS = [
-  { clave: 'cacao', imagen: '/images/cacao/mazorca-abierta.jpg', ancho: 1080, alto: 1201, foco: '46% 45%' },
-  { clave: 'aves', imagen: '/images/aves/carpintero.jpg', ancho: 1152, alto: 864, foco: '58% 50%' },
-  { clave: 'proceso', imagen: '/images/cacao/molienda-molino.jpg', ancho: 960, alto: 1280, foco: '50% 30%' },
-  { clave: 'chocolate', imagen: '/images/experiencias/paso-5.jpg', ancho: 1040, alto: 1280, foco: '50% 60%' },
-] as const
-
 /** Cuatro franjas de foto, una abierta a la vez, con el movimiento de
  *  ProcesoLinea. Circulan solas y se detienen con el puntero encima, que abre
  *  la foto que señala; en pantallas táctiles se abren al tocarlas. */
-export default function HeroCollage() {
+export default function HeroCollage({ fotos }: { fotos: FotoPortada[] }) {
   const t = useTranslations('portada.collage')
 
+  const total = fotos.length
   const [abierta, setAbierta] = useState(0)
   // Puntero encima o foco de teclado dentro: la persona está mirando una foto
   const [retenida, setRetenida] = useState(false)
@@ -38,9 +33,9 @@ export default function HeroCollage() {
   useEffect(() => {
     if (retenida || pausada || !aLaVista) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const reloj = window.setTimeout(() => setAbierta((abierta + 1) % FOTOS.length), ESPERA_MS)
+    const reloj = window.setTimeout(() => setAbierta((abierta + 1) % total), ESPERA_MS)
     return () => window.clearTimeout(reloj)
-  }, [abierta, retenida, pausada, aLaVista])
+  }, [abierta, retenida, pausada, aLaVista, total])
 
   return (
     <div className="hero-collage">
@@ -53,17 +48,17 @@ export default function HeroCollage() {
         }}
         onBlur={() => setRetenida(false)}
       >
-        {FOTOS.map((f, i) => (
+        {fotos.map((f, i) => (
           <li key={f.clave} className="hero-franja" data-abierta={i === abierta || undefined}>
-            {/* El JPEG de `public/` tal cual, como en ProcesoLinea: recomprimido
-                se notaba. La primera es la que se ve al entrar. */}
+            {/* El archivo tal cual, como en ProcesoLinea: recomprimido se
+                notaba. La primera es la que se ve al entrar. El alto lo reserva
+                la franja, así que aquí no hacen falta medidas. Una foto del
+                panel sin describir se queda con su rótulo. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="hero-foto"
               src={f.imagen}
-              alt={t(`${f.clave}.alt`)}
-              width={f.ancho}
-              height={f.alto}
+              alt={f.descripcion === undefined ? t(`${f.clave}.alt`) : f.descripcion || t(`${f.clave}.titulo`)}
               fetchPriority={i === 0 ? 'high' : 'low'}
               decoding="async"
               style={{ objectPosition: f.foco }}

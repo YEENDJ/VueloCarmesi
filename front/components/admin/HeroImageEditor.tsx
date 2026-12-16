@@ -11,14 +11,17 @@ const ASPECTOS: { label: string; value: number | undefined }[] = [
   { label: 'Libre', value: undefined },
 ]
 
-async function cropImageToBlob(src: string, px: Area): Promise<Blob> {
+async function cropImageToBlob(src: string, px: Area, anchoMax = Infinity): Promise<Blob> {
   const img = new window.Image()
   img.src = src
   await new Promise<void>(r => { img.onload = () => r() })
   const canvas = document.createElement('canvas')
-  canvas.width = px.width
-  canvas.height = px.height
-  canvas.getContext('2d')!.drawImage(img, px.x, px.y, px.width, px.height, 0, 0, px.width, px.height)
+  const escala = Math.min(1, anchoMax / px.width)
+  canvas.width = Math.round(px.width * escala)
+  canvas.height = Math.round(px.height * escala)
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img, px.x, px.y, px.width, px.height, 0, 0, canvas.width, canvas.height)
   return new Promise((res, rej) =>
     canvas.toBlob(b => (b ? res(b) : rej(new Error('canvas empty'))), 'image/jpeg', 0.92)
   )
@@ -30,6 +33,14 @@ interface Props {
   onSave?: (url: string) => Promise<void>
   defaultAspect?: number
   previewAspect?: string
+  /** Las proporciones que se ofrecen. Con una sola no se muestra el selector. */
+  aspectos?: { label: string; value: number | undefined }[]
+  /** Reduce el recorte si sale más ancho que esto. Sin él, va al tamaño de la foto. */
+  anchoMax?: number
+  /** La foto que el sitio usa cuando no hay una propia: se ve en la vista previa. */
+  respaldo?: string
+  /** Con respaldo, quitar la foto es volver a la original, y eso se guarda solo. */
+  onRestaurar?: () => Promise<void>
 }
 
 export default function HeroImageEditor({
@@ -38,7 +49,12 @@ export default function HeroImageEditor({
   onSave,
   defaultAspect = 16 / 9,
   previewAspect = '16 / 9',
+  aspectos = ASPECTOS,
+  anchoMax,
+  respaldo,
+  onRestaurar,
 }: Props) {
+  const visible = value || respaldo
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [srcLocal, setSrcLocal] = useState<string | null>(null)
@@ -72,7 +88,7 @@ export default function HeroImageEditor({
     setSaving(true)
     setError('')
     try {
-      const blob = await cropImageToBlob(srcLocal, croppedAreaPx)
+      const blob = await cropImageToBlob(srcLocal, croppedAreaPx, anchoMax)
       const file = new File([blob], 'hero.jpg', { type: 'image/jpeg' })
       const { url } = await uploadImage(file)
       onChange(url)
@@ -84,6 +100,19 @@ export default function HeroImageEditor({
       setError(err instanceof Error && err.message
         ? err.message
         : 'No se pudo guardar la imagen. Inténtalo de nuevo.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleQuitar() {
+    if (!onRestaurar) return onChange('')
+    setSaving(true)
+    setError('')
+    try {
+      await onRestaurar()
+    } catch {
+      setError('No se pudo volver a la foto original. Inténtalo de nuevo.')
     } finally {
       setSaving(false)
     }
@@ -119,9 +148,9 @@ export default function HeroImageEditor({
 
         {/* Controles */}
         <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          {aspectos.length > 1 && <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--admin-text-muted)' }}>Proporción:</span>
-            {ASPECTOS.map(a => (
+            {aspectos.map(a => (
               <button
                 key={a.label}
                 type="button"
@@ -131,7 +160,7 @@ export default function HeroImageEditor({
                 {a.label}
               </button>
             ))}
-          </div>
+          </div>}
 
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flex: '1 1 200px', minWidth: 180 }}>
             <span style={{ fontSize: 13, color: 'var(--admin-text-muted)', whiteSpace: 'nowrap' }}>Zoom:</span>
@@ -174,7 +203,7 @@ export default function HeroImageEditor({
         borderRadius: 10,
         overflow: 'hidden',
         border: '1px solid #e0d0c0',
-        background: value
+        background: visible
           ? undefined
           : 'repeating-linear-gradient(135deg, #F0D6A8 0 14px, #E9CB97 14px 28px)',
         display: 'flex',
@@ -182,11 +211,11 @@ export default function HeroImageEditor({
         justifyContent: 'center',
         marginBottom: 14,
       }}>
-        {value ? (
+        {visible ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={value}
-            alt="Hero"
+            src={visible}
+            alt="Vista previa"
             decoding="async"
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
@@ -208,22 +237,23 @@ export default function HeroImageEditor({
         style={{ display: 'none' }}
       />
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
         <button
           type="button"
           className="btn-secondary btn-sm"
           onClick={() => inputRef.current?.click()}
         >
-          {value ? 'Cambiar imagen' : 'Subir imagen'}
+          {visible ? 'Cambiar imagen' : 'Subir imagen'}
         </button>
         {value && (
           <button
             type="button"
             className="btn-ghost btn-sm"
-            onClick={() => onChange('')}
+            onClick={handleQuitar}
+            disabled={saving}
             style={{ color: 'var(--color-crimson)' }}
           >
-            Quitar
+            {onRestaurar ? 'Volver a la original' : 'Quitar'}
           </button>
         )}
       </div>
@@ -231,6 +261,9 @@ export default function HeroImageEditor({
       <div style={{ fontSize: 12, color: 'var(--admin-text-muted)', marginTop: 6 }}>
         JPG, PNG o WebP · máx. 4 MB
       </div>
+      {error && (
+        <div role="alert" style={{ color: 'var(--color-crimson)', fontSize: 13, marginTop: 8 }}>{error}</div>
+      )}
     </div>
   )
 }

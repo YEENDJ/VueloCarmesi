@@ -11,7 +11,13 @@ const filas = [
   { key: 'punto_encuentro__en', value: 'Cubarral main square' },
 ]
 
-const prisma = { siteConfig: { findMany: jest.fn().mockResolvedValue(filas), upsert: jest.fn() } }
+const prisma = {
+  siteConfig: {
+    findMany: jest.fn().mockResolvedValue(filas),
+    upsert: jest.fn(),
+    deleteMany: jest.fn(),
+  },
+}
 const service = new SiteConfigService(
   prisma as unknown as PrismaService,
   { disponible: false } as unknown as TraduccionService,
@@ -30,6 +36,22 @@ describe('SiteConfigService.getAll', () => {
 
   it('el panel sí la recibe', async () => {
     expect((await service.getAll(undefined, true)).admin_email).toBe('alertas@example.com')
+  })
+})
+
+describe('SiteConfigService.patch · textos traducibles', () => {
+  beforeEach(() => prisma.siteConfig.deleteMany.mockClear())
+
+  it('al vaciar un texto borra también su versión inglesa', async () => {
+    await service.patch({ portada_foto_aves: 'https://x/a.jpg', portada_foto_aves_alt: '' })
+    expect(prisma.siteConfig.deleteMany).toHaveBeenCalledWith({
+      where: { key: { in: ['portada_foto_aves_alt__en'] } },
+    })
+  })
+
+  it('no borra nada si el texto trae contenido o no viene', async () => {
+    await service.patch({ punto_encuentro: 'Parque', whatsapp: '' })
+    expect(prisma.siteConfig.deleteMany).not.toHaveBeenCalled()
   })
 })
 

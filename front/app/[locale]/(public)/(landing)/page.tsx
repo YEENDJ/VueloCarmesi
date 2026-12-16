@@ -11,6 +11,7 @@ import { getSiteConfig } from '@/lib/api/site-config'
 import { getExperienciasDestacadas } from '@/lib/api/experiencias'
 import { getProductos } from '@/lib/api/productos'
 import { productosDePortada } from '@/lib/productos-portada'
+import { fotosDePortada } from '@/lib/fotos-portada'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { tarjetaOg } from '@/lib/og'
 import { alternatesDeIdioma } from '@/lib/i18n/alternates'
@@ -92,6 +93,7 @@ export default async function HomePage({
         subtitulo={t('heroSubtitulo')}
         ctaTexto={t('heroCta')}
         ctaHref="/experiencias"
+        fotos={fotosDePortada(config)}
       />
 
       {preview.length > 0 && (
