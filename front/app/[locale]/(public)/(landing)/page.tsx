@@ -11,6 +11,7 @@ import { getSiteConfig } from '@/lib/api/site-config'
 import { getExperienciasDestacadas } from '@/lib/api/experiencias'
 import { getProductos } from '@/lib/api/productos'
 import { productosDePortada } from '@/lib/productos-portada'
+import { fotosDePortada } from '@/lib/fotos-portada'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { tarjetaOg } from '@/lib/og'
 import { alternatesDeIdioma } from '@/lib/i18n/alternates'
@@ -24,14 +25,16 @@ export const revalidate = 60
  * archivos, y mientras el texto fuera el mismo el argumento valía. Ya no lo es:
  * heredar significaba servir «Vuelo Carmesí» y «Experiencias agroecológicas con
  * sabor a cacao» en la URL de más autoridad del sitio, sin que Cubarral, el
- * Meta ni Colombia aparecieran en ninguna señal. El nombre de la marca no es
- * una consulta que nadie busque todavía.
+ * Meta ni Colombia aparecieran en ninguna señal.
  *
- * El título dice «cacao y visitas», no «cacao y aviturismo», a propósito:
- * /aviturismo ya se titula «Aviturismo en Cubarral, Meta · 180 especies
- * registradas». Repetir ese sintagma aquí pondría dos URLs propias a competir
- * por la misma consulta, y la portada, con más autoridad y menos contenido de
- * aves, taparía a la página que sí tiene el hotspot de eBird y los horarios.
+ * El título abre con el nombre completo porque así buscan la finca: con «vuelo
+ * carmesi» salía de primera en Google, pero con «finca agroturistica vuelo
+ * carmesi» ganaban Instagram y Turismo Meta, que sí lo llevan en el título
+ * (comprobado en dic-2026).
+ *
+ * Dice «cacao» y no «cacao y aves» a propósito: /aviturismo ya se titula
+ * «Aviturismo en Cubarral, Meta», y dos URLs propias competirían por la misma
+ * consulta.
  * Las aves y los grupos van en la descripción, que no compite: reclama la
  * consulta paraguas de la finca y reparte hacia las hijas especializadas.
  *
@@ -48,11 +51,9 @@ export async function generateMetadata({
 
   return {
     alternates: alternatesDeIdioma('/', locale),
-    // Sin la marca: el layout ya la añade con title.template («%s · Vuelo
-    // Carmesí»), y el resultado queda en 58 caracteres. Ojo: `title.default`
-    // del layout NO pasa por el template, así que hasta ahora la portada era
-    // la única página que servía la marca a secas.
-    title: t('titulo'),
+    // `absolute` para que el layout no le añada «· Vuelo Carmesí»: el nombre
+    // completo ya la trae, y repetida se saldría de lo que Google muestra.
+    title: { absolute: t('titulo') },
     description: t('descripcion'),
     openGraph: {
       title: t('titulo'),
@@ -87,11 +88,12 @@ export default async function HomePage({
   return (
     <>
       <Hero
+        nombre={t('heroNombre')}
         titulo={t('heroTitulo')}
         subtitulo={t('heroSubtitulo')}
         ctaTexto={t('heroCta')}
         ctaHref="/experiencias"
-        imagen={config.hero_image || undefined}
+        fotos={fotosDePortada(config)}
       />
 
       {preview.length > 0 && (

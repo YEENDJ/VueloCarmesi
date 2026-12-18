@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { getSiteConfigAdmin, patchSiteConfig } from '@/lib/admin/api'
 import { revalidateSiteConfig } from '@/app/actions/revalidate'
 import HeroImageEditor from '@/components/admin/HeroImageEditor'
+import { FOTOS_PORTADA, claveDescripcion, claveImagen } from '@/lib/fotos-portada'
 
 /**
  * Las ocho cifras de impacto y su rótulo en el panel.
@@ -154,24 +155,75 @@ export default function ConfigPage() {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {/* Sección: Hero */}
-        <div style={{ background: '#fff', borderRadius: 14, padding: 32, boxShadow: '0 2px 8px rgba(135,43,19,.06)' }}>
+        {/* Sección: Fotos de la portada */}
+        <div style={{ background: '#fff', borderRadius: 14, padding: 'clamp(16px, 4vw, 32px)', boxShadow: '0 2px 8px rgba(135,43,19,.06)' }}>
           <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: 'var(--color-brown)' }}>
-            Imagen principal (Hero)
+            Fotos de la portada
           </div>
-          <div style={{ fontSize: 13, color: 'var(--admin-text-muted)', marginBottom: 24 }}>
-            Sube la foto y ajusta el recorte antes de guardar
+          <div style={{ fontSize: 13, color: 'var(--admin-text-muted)', marginBottom: 24, maxWidth: '60ch' }}>
+            Las cuatro que circulan al entrar al sitio. El nombre de cada una es
+            fijo, así que sube una foto de ese mismo tema. Deja lo importante en
+            el centro: es lo que se ve cuando la foto está cerrada.
           </div>
-          <HeroImageEditor
-            value={config.hero_image ?? ''}
-            onChange={url => set('hero_image', url)}
-            onSave={async url => {
-              await patchSiteConfig({ hero_image: url })
-              await revalidateSiteConfig()
-              setToast('Guardado correctamente')
-              setTimeout(() => setToast(''), 3000)
-            }}
-          />
+          <div className="admin-fotos-portada">
+            {FOTOS_PORTADA.map(({ clave, rotulo, imagen }) => {
+              const kImagen = claveImagen(clave)
+              const kTexto = claveDescripcion(clave)
+              // Cambiar la foto borra la descripción: hablaba de la anterior
+              const guardarFoto = async (url: string) => {
+                const datos = { [kImagen]: url, [kTexto]: '' }
+                await patchSiteConfig(datos)
+                setConfig(prev => ({ ...prev, ...datos }))
+                await revalidateSiteConfig()
+                setToast(url ? 'Foto guardada. Ahora describe qué se ve.' : 'Volvió la foto original')
+                setTimeout(() => setToast(''), 3000)
+              }
+              return (
+                <div key={clave} className="admin-foto-portada">
+                  <div className="admin-field-label">{rotulo}</div>
+                  <HeroImageEditor
+                    value={config[kImagen] ?? ''}
+                    onChange={() => {}}
+                    onSave={guardarFoto}
+                    onRestaurar={() => guardarFoto('')}
+                    respaldo={imagen}
+                    defaultAspect={3 / 4}
+                    previewAspect="3 / 4"
+                    aspectos={[{ label: '3:4', value: 3 / 4 }]}
+                    anchoMax={1200}
+                  />
+                  {config[kImagen] && (
+                    <div style={{ marginTop: 16 }}>
+                      <label className="admin-field-label" htmlFor={kTexto} style={{ display: 'block' }}>
+                        Qué se ve en la foto
+                      </label>
+                      <textarea
+                        id={kTexto}
+                        className="admin-input"
+                        rows={2}
+                        value={config[kTexto] ?? ''}
+                        onChange={e => set(kTexto, e.target.value)}
+                        placeholder="Tucán posado en la rama de un cacao"
+                        style={{ resize: 'vertical' }}
+                      />
+                      <div style={{ fontSize: 12, color: 'var(--admin-text-muted)', margin: '4px 0 10px' }}>
+                        La leen Google y las personas que no ven la pantalla. Se
+                        traduce sola al inglés.
+                      </div>
+                      <button
+                        className="btn-primary"
+                        onClick={() => guardar([kTexto])}
+                        disabled={saving === kTexto}
+                        style={{ minHeight: 44 }}
+                      >
+                        {saving === kTexto ? 'Guardando…' : 'Guardar descripción'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
 
         {/* Sección: Sobre Nosotros */}

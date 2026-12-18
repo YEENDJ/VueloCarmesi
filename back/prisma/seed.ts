@@ -15,7 +15,6 @@ async function main() {
 
   const { count } = await prisma.siteConfig.createMany({
     data: [
-      { key: 'hero_image', value: '' },
       { key: 'about_image', value: '' },
       { key: 'gallery_images', value: '[]' },
       { key: 'admin_email', value: '' },

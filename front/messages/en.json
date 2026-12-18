@@ -1436,14 +1436,34 @@
   },
   "portada": {
     "meta": {
-      "titulo": "Cacao farm visits in Cubarral, Colombia",
+      "titulo": "Finca Agroturística Vuelo Carmesí · Cacao farm, Colombia",
       "descripcion": "Harvest, ferment and taste cacao on a working agroecological farm in Cubarral, Meta. A day trip from Bogotá or Villavicencio, with birding and group visits.",
       "ogAlt": "Vuelo Carmesí: agroecological experiences with the taste of cacao in Cubarral, Meta. A cacao plantation with red pods and a hummingbird at a red flower"
     },
     "heroTitulo": "Agroecological experiences\nwith the taste of cacao\nin Cubarral, Meta.",
     "heroSubtitulo": "We harvest, ferment and taste alongside you. Get to know cacao from its roots, on a farm full of life and tradition.",
     "heroCta": "Choose your experience",
-    "heroPlaceholder": "PHOTO · OPEN CACAO POD",
+    "heroNombre": "Finca Agroturística Vuelo Carmesí",
+    "collage": {
+      "cacao": {
+        "titulo": "The cacao",
+        "alt": "Hand holding an open cacao pod in the farm’s cacao grove"
+      },
+      "aves": {
+        "titulo": "The birds",
+        "alt": "Crimson-crested Woodpecker on a tree trunk at the farm"
+      },
+      "proceso": {
+        "titulo": "The process",
+        "alt": "María Umaña and a visitor grinding cacao in a hand mill"
+      },
+      "chocolate": {
+        "titulo": "The chocolate",
+        "alt": "Visiting couple with chocolate, cacao beans and pods on the table"
+      },
+      "pausar": "Pause photos",
+      "reanudar": "Resume photos"
+    },
     "experiencias": "Our Experiences",
     "verTodas": "See all experiences",
     "productos": "Take the taste of the farm home",

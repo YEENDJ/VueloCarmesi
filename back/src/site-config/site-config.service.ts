@@ -20,6 +20,12 @@ const CLAVES_TRADUCIBLES = [
   'grupos_aseguradora',
   'grupos_facturacion',
   'grupos_transporte',
+  // Qué se ve en cada foto de la portada. Las fotos en sí son URLs y no se
+  // traducen. Los nombres salen de front/lib/fotos-portada.ts.
+  'portada_foto_cacao_alt',
+  'portada_foto_aves_alt',
+  'portada_foto_proceso_alt',
+  'portada_foto_chocolate_alt',
 ] as const
 
 /**
@@ -106,6 +112,15 @@ export class SiteConfigService {
         }),
       ),
     )
+
+    // Vaciar un texto vacía también su inglés. Si no, /en seguiría mostrando la
+    // versión vieja: con las fotos, la descripción de una que ya no está.
+    const vaciadas = CLAVES_TRADUCIBLES.filter((c) => data[c] != null && !data[c].trim())
+    if (vaciadas.length > 0) {
+      await this.prisma.siteConfig.deleteMany({
+        where: { key: { in: vaciadas.map((c) => claveEn(c, 'en')) } },
+      })
+    }
 
     await this.traducirCambios(data)
     return this.getAll(IDIOMA_ORIGEN, true)
